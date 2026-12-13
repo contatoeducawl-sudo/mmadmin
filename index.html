@@ -908,7 +908,7 @@ function mig(s){if(!s.real){const n=ST0();n.nome=s.nome==="Sua Administradora"?n
 function limpa(s){if(!s.limpo5){s.equipe=EQ0();s.os=[];s.convs=[];s.osN=1000;s.mor={};(s.condos||[]).forEach(c=>{c.docs=(c.docs||[]).filter(d=>!/^Exemplo:/.test(d.t))});s.limpo2=true;s.limpo5=true}return s}
 function mig2(s){if(!s.limpo){s.equipe=(s.equipe||[]).filter(p=>!["Carla","Bruno","Ana"].includes(p.n));s.os=(s.os||[]).filter(o=>o.n>1004);s.convs=(s.convs||[]).filter(c=>!["c1","c2"].includes(c.id));s.limpo=true}if(s.servicos&&s.servicos[0]&&s.servicos[0].n==="Síndico profissional")s.servicos[0]={n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"};if(s.nome==="Sua Administradora"){s.nome="MM Administração";s.servicos=[{n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"},{n:"Gestão financeira",d:"Especialistas em finanças para gerir e melhorar a saúde financeira: contabilidade precisa, controle de despesas e orçamento.",s:"Financeiro"},{n:"Manutenção predial",d:"Inspeções regulares, reparos e manutenção preventiva para preservar a segurança e valorizar o patrimônio.",s:"Manutenção"},{n:"Atendimento personalizado",d:"Atendimento e suporte 24h para o seu condomínio, com respostas rápidas aos moradores.",s:"Administrativo"},{n:"Assessoria jurídica condominial",d:"Assessoria jurídica para condomínios desde 2009: notificações, cobranças e regulamentos.",s:"Jurídico"},{n:"Gestão de contratos e compras",d:"Contratos com fornecedores, compras e processos organizados e transparentes.",s:"Administrativo"}]}s.equipe=s.equipe.filter(p=>p.n!=="Diego");if(!s.equipe.some(p=>p.n==="Jefferson Moreira"))s.equipe.splice(1,0,{n:"Jefferson Moreira",p:"admin",s:"Manutenção"});s.os.forEach(o=>{if(o.r==="Diego")o.r="Elisangela Medina"});if(!s.equipe.some(p=>p.n==="Elisangela Medina"))s.equipe.unshift({n:"Elisangela Medina",p:"admin",s:"Administrativo"});if(!s.condos.some(c=>c.torres)){const seed=condosSeed();s.condos=s.condos.map(c=>{const m=seed.find(x=>x.id===c.id);return m?{...m,docs:c.docs}:{...c,bairro:c.bairro||"",torres:[{n:"Torre única",a:Math.max(1,Math.ceil((+c.un||40)/4)),p:4}]}});seed.forEach(x=>{if(!s.condos.find(c=>c.id===x.id))s.condos.push(x)})}s.mor=s.mor||{};s.os.forEach(o=>{o.pr=o.pr||"Média";o.hist=o.hist||[{t:"",k:0,x:"OS aberta via "+o.o}];o.com=o.com||[]});s.v=2;return s}
 if(!st||!st.os)st=ST0();st=mig(st);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}try{window.__dbsave&&window.__dbsave()}catch(e){}};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -933,7 +933,7 @@ function renderSite(){
 }
 $("lead").onsubmit=e=>{e.preventDefault();newOS({t:`Proposta comercial: ${$("ln").value} (${$("lt").value})`,s:"Comercial",c:$("lc").value,o:"Site"});$("lok").textContent="Pedido recebido! A equipe vai entrar em contato.";e.target.reset()};
 
-function newOS(o){st.osN++;const os={n:st.osN,t:o.t,s:o.s,r:o.r||respDe(o.s),st:"Aberta",c:o.c||"",un:o.un||"",o:o.o||"Interna",d:o.d||"",pr:o.pr||"Média",com:[],hist:[{t:now(),k:Date.now(),x:"OS aberta via "+(o.o||"Interna")}]};st.os.unshift(os);save();if(view==="painel")renderPainel();toast("OS "+os.n+" criada para "+os.s);return os}
+function newOS(o){if(window.__db&&window.__db.publico()){const tmp={n:"",r:respDe(o.s),s:o.s};tmp.p=window.__db.osPublica(o).then(n=>{tmp.n=n;return n});return tmp}st.osN=Math.max(st.osN,...st.os.map(x=>+x.n||0))+1;const os={n:st.osN,t:o.t,s:o.s,r:o.r||respDe(o.s),st:"Aberta",c:o.c||"",un:o.un||"",o:o.o||"Interna",d:o.d||"",pr:o.pr||"Média",com:[],hist:[{t:now(),k:Date.now(),x:"OS aberta via "+(o.o||"Interna")}]};st.os.unshift(os);save();if(view==="painel")renderPainel();toast("OS "+os.n+" criada para "+os.s);return os}
 
 /* ---------- CHAT ---------- */
 let C=null;
@@ -956,7 +956,7 @@ Dívidas, acordos e parcelamento são sempre tratados pelo setor Financeiro. Not
 const SUG=["Como alugo o salão de festas?","Quero a segunda via do boleto","Posso fazer obra no sábado?","Quando é a próxima assembleia?","Quero negociar uma dívida"];
 function conv(){return st.convs.find(c=>c.id===C.id)}
 function startChat(){
-  C={id:"c"+Date.now(),step:"nome"};
+  C={id:"c"+Date.now()+Math.random().toString(36).slice(2,8),step:"nome"};
   st.convs.unshift({id:C.id,nome:"",cond:"",un:"",st:"IA",msgs:[]});save();
   bot("Oi! Aqui é o atendimento da "+st.nome+". Para começar, qual é o seu nome?");
 }
@@ -1029,8 +1029,8 @@ function deliver(r){
 function handoff(s,escolha){
   const cv=conv();C.step="livre";cv.st="Equipe";cv.setor=s;
   const os=newOS({t:`${C.resumo||escolha} (${cv.nome}, ${cv.un})`,s,c:cv.cond,o:"WhatsApp"});
-  cv.os=os.n;save();
-  bot(`Combinado, ${cv.nome}! Abri o atendimento nº ${os.n} para o setor ${s}. ${os.r} continua com você por aqui.`);
+  const fim=()=>{cv.os=os.n;save();bot(`Combinado, ${cv.nome}! Abri o atendimento ${os.n?"nº "+os.n+" ":""}para o setor ${s}. ${os.r} continua com você por aqui.`)};
+  if(os.p)os.p.then(fim,fim);else fim();
 }
 function docsOf(nome){const c=st.condos.find(c=>c.nome===nome);return c?c.docs:[]}
 function prompt(q){
@@ -1087,6 +1087,7 @@ let view="site",tab="geral",role="admin",selConv=null,selCond=null,user=null;
 try{user=sessionStorage.getItem("painelUser")}catch(e){}
 const mail=n=>norm(n).replace(/ /g,".")+"@mmadministracao.com.br";
 const ME=()=>st.equipe.find(p=>p.n===user);window.__pw={ME:()=>ME(),save:()=>save(),toast:t=>toast(t),render:()=>{try{renderPainel()}catch(e){}}};
+window.__S={get st(){return st},set st(v){st=v},login:(n,p)=>{cg=null;selCond=null;user=n;role=p;try{sessionStorage.setItem("painelUser",n)}catch(e){};route()},logout:()=>{user=null;try{sessionStorage.removeItem("painelUser")}catch(e){};route()},renderPainel:()=>{try{if(view==="painel")renderPainel()}catch(e){}},renderSite:()=>{try{brand();renderSite()}catch(e){}},route:()=>route(),toast:t=>toast(t),respDe:s=>respDe(s),get user(){return user}};
 function doLogin(n){const p=st.equipe.find(x=>x.n===n);if(!p)return;cg=null;selCond=null;user=p.n;role=p.p;try{sessionStorage.setItem("painelUser",user)}catch(e){};route()}
 $("role").innerHTML=Object.entries(PAPEIS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join("");
 $("role").onchange=()=>{role=$("role").value;const t=PAPEIS[role].tabs;if(!t.includes(tab))location.hash="painel-"+t[0];else renderPainel()};
@@ -1273,7 +1274,7 @@ $("pv").addEventListener("click",e=>{
   if(d.mv){const o=st.os.find(o=>o.n==d.mv);o.st=d.to;save();renderPainel();return}
   if(d.deldoc){st.condos.find(c=>c.id===selCond).docs.splice(+d.deldoc,1)}
   if(d.delsv){st.servicos.splice(+d.delsv,1);renderSite()}
-  if(d.delp){if(st.equipe[+d.delp]&&st.equipe[+d.delp].n===user)return;st.equipe.splice(+d.delp,1)}
+  if(d.delp){if(st.equipe[+d.delp]&&st.equipe[+d.delp].n===user)return;if(window.__db&&window.__db.on()){window.__db.delPessoa(st.equipe[+d.delp]);return}st.equipe.splice(+d.delp,1)}
   if(d.delst)st.estilo.splice(+d.delst,1);
   if(d.modo)st.modo=d.modo;
   const c=st.convs.find(c=>c.id===selConv);
@@ -1307,7 +1308,7 @@ $("pv").addEventListener("submit",e=>{
   if(k==="mor"){const c=st.condos.find(c=>c.id===selCond),t=c.torres[ctorre];st.mor[c.id+"|"+t.n+"|"+cap]={nome:v("nome"),tipo:v("tipo")};toast("Morador salvo.")}
   if(k==="doc"){st.condos.find(c=>c.id===selCond).docs.push({t:v("t"),x:v("x")});toast("Documento adicionado. A IA já pode usar.")}
   if(k==="sv"){st.servicos.push({n:v("n"),d:v("d"),s:v("s")});renderSite()}
-  if(k==="p"){const em=v("e").trim().toLowerCase();if(st.equipe.some(x=>(x.e||"")===em)){toast("Esse e-mail já está cadastrado");return}if(v("h").length<8){toast("A senha provisória precisa ter 8 caracteres ou mais");return}st.equipe.push({n:v("n"),p:v("p"),s:v("s"),e:em,h:SHA(v("h")),tr:true})}
+  if(k==="p"){const em=v("e").trim().toLowerCase();if(st.equipe.some(x=>(x.e||"")===em)){toast("Esse e-mail já está cadastrado");return}if(v("h").length<8){toast("A senha provisória precisa ter 8 caracteres ou mais");return}if(window.__db&&window.__db.on()){window.__db.addPessoa({n:v("n"),p:v("p"),s:v("s"),e:em,h:f.elements.namedItem("h").value},f);return}st.equipe.push({n:v("n"),p:v("p"),s:v("s"),e:em,h:SHA(v("h")),tr:true})}
   if(k==="st")st.estilo.push(v("x"));
   save();renderPainel();renderLog();
 });
@@ -1370,5 +1371,135 @@ $("pwf").onsubmit=e=>{e.preventDefault();const me=__pw.ME();if(!me)return;
  if(a==="123456"||a==="12345678"){$("pwerr").textContent="Escolha uma senha menos óbvia.";return}
  me.h=SHA(a);me.tr=false;__pw.save();$("pwbox").hidden=true;__pw.toast("Senha alterada");__pw.render()};
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>{
+/* ---------- BANCO DE DADOS (Supabase) ---------- */
+const URL_="https://owkrmspsecirmoovuzeo.supabase.co",KEY_="sb_publishable_sJZC2ygD0_LiVXUp1n_nRA_Dmd7LiED";
+const $=id=>document.getElementById(id),S=window.__S;
+if(window.supabase&&S){
+const sb=window.supabase.createClient(URL_,KEY_);
+let eu=null,carregando=false,last={},timer=null,avisou=false;
+const J=x=>JSON.stringify(x);
+const db={on:()=>!!eu,publico:()=>!eu,sb};window.__db=db;
+const erro=(e,t)=>{console.warn("[banco]",t||"",e);if(!avisou){avisou=true;S.toast("Não consegui salvar no banco agora. Tente de novo em instantes.");setTimeout(()=>avisou=false,8000)}};
+/* conversão portal <-> tabelas */
+const CF=["id","nome","bairro","end","cnpj","gestor","resp","site","docs"];
+const condRow=c=>{const d={};Object.keys(c).forEach(k=>{if(!CF.includes(k))d[k]=c[k]});return{id:c.id,nome:c.nome,bairro:c.bairro||null,endereco:c.end||null,cnpj:c.cnpj||null,gestor:c.gestor||null,responsavel:c.resp||null,mostrar_no_site:!!c.site,dados:d}};
+const condDe=(r,docs)=>({...(r.dados||{}),id:r.id,nome:r.nome,bairro:r.bairro||"",end:r.endereco||"",cnpj:r.cnpj||"",gestor:r.gestor||"",resp:r.responsavel||"",site:!!r.mostrar_no_site,torres:(r.dados&&r.dados.torres)||[],forn:(r.dados&&r.dados.forn)||[],docs:docs||[]});
+const idDe=nome=>{const c=S.st.condos.find(c=>c.nome===nome);return c?c.id:null};
+const osRow=o=>({numero:+o.n,titulo:o.t||"",setor:o.s||"Administrativo",responsavel:o.r||null,status:o.st||"Aberta",prioridade:o.pr||"Média",condominio_id:idDe(o.c),unidade:o.un||null,origem:o.o||"Interna",comentarios:o.com||[],historico:o.hist||[],extra:{c:o.c||"",d:o.d||""},atualizado_em:new Date().toISOString()});
+const osDe=r=>({n:r.numero,t:r.titulo,s:r.setor,r:r.responsavel||(r.extra&&r.extra.r)||S.respDe(r.setor),st:r.status,pr:r.prioridade,c:(r.extra&&r.extra.c)||((S.st.condos.find(c=>c.id===r.condominio_id)||{}).nome)||"",un:r.unidade||"",o:r.origem,d:(r.extra&&r.extra.d)||"",com:r.comentarios||[],hist:(r.historico||[]).map(h=>({k:0,...h}))});
+const cvRow=c=>({id:c.id,nome:c.nome||"",condominio:c.cond||"",unidade:c.un||"",status:c.st||"IA",setor:c.setor||null,os_numero:c.os?+c.os||null:null,mensagens:c.msgs||[],rascunho:c.draft||null,atualizado_em:new Date().toISOString()});
+const cvDe=r=>({id:r.id,nome:r.nome||"",cond:r.condominio||"",un:r.unidade||"",st:r.status||"IA",setor:r.setor||"",os:r.os_numero||"",msgs:r.mensagens||[],draft:r.rascunho||null});
+const morRows=()=>Object.entries(S.st.mor||{}).map(([k,v])=>{const[c,t,a]=k.split("|");return{condominio_id:c,torre:t,unidade:a,nome:v.nome||null,tipo:v.tipo||null,dados:v,atualizado_em:new Date().toISOString()}});
+const CFG=["servicos","estilo","modo","nome","voz"];
+/* site e atendimento: dados públicos */
+async function publico(){
+ try{
+  const[a,b,c]=await Promise.all([sb.rpc("atendimento_condominios"),sb.from("condominios").select("id,dados").eq("mostrar_no_site",true),sb.from("config").select("chave,valor").eq("chave","servicos")]);
+  if(eu)return;
+  if(a.data&&a.data.length){const vis=new Map((b.data||[]).map(x=>[x.id,x.dados||{}]));const st=S.st;
+   st.condos=a.data.map(x=>{const o=st.condos.find(c=>c.id===x.id)||{};const dv=vis.get(x.id);return{...o,id:x.id,nome:x.nome,bairro:x.bairro||"",end:x.end||"",torres:x.torres||[],docs:x.docs||[],site:vis.has(x.id),foto:dv&&dv.foto?dv.foto:o.foto}})}
+  if(c.data&&c.data[0]&&Array.isArray(c.data[0].valor)&&c.data[0].valor.length)S.st.servicos=c.data[0].valor;
+  localStorage.setItem("portal-administradora-v1",J(S.st));S.renderSite();
+ }catch(e){console.warn("[banco] público",e)}
+}
+/* equipe: tudo do banco */
+async function puxar(){
+ carregando=true;
+ try{
+  const q=t=>sb.from(t).select("*");
+  const[eq,co,dc,os,cv,mo,cf]=await Promise.all([q("equipe"),q("condominios"),sb.from("documentos").select("*").order("ordem").order("id"),sb.from("ordens_servico").select("*").order("numero",{ascending:false}),sb.from("conversas").select("*").order("atualizado_em",{ascending:false}),q("moradores"),q("config")]);
+  [eq,co,dc,os,cv,mo,cf].forEach(r=>{if(r.error)throw r.error});
+  const st=S.st,docs={};dc.data.forEach(d=>{(docs[d.condominio_id]=docs[d.condominio_id]||[]).push({t:d.titulo,x:d.texto})});
+  st.equipe=eq.data.map(p=>({id:p.user_id,n:p.nome,e:p.email,p:p.papel,s:p.setor,tr:p.trocar_senha}));
+  st.condos=co.data.map(r=>{const o=st.condos.find(c=>c.id===r.id)||{};const c=condDe(r,docs[r.id]);if(!c.foto&&o.foto)c.foto=o.foto;return c}).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+  st.os=os.data.map(osDe);let mx=0;try{const r=await sb.rpc("os_maximo");mx=+r.data||0}catch(e){}st.osN=Math.max(1000,mx,...st.os.map(o=>+o.n||0));
+  st.convs=cv.data.map(cvDe);
+  st.mor={};mo.data.forEach(m=>{st.mor[m.condominio_id+"|"+m.torre+"|"+m.unidade]={...(m.dados||{}),nome:m.nome||"",tipo:m.tipo||""}});
+  cf.data.forEach(r=>{if(CFG.includes(r.chave))st[r.chave]=r.valor});
+  last=foto();localStorage.setItem("portal-administradora-v1",J(st));
+ }catch(e){erro(e,"puxar")}
+ carregando=false;
+}
+/* o que está no banco, para mandar só o que mudou */
+function foto(){const st=S.st,f={c:{},d:{},o:{},v:{},m:{},g:{}};
+ st.condos.forEach(c=>{f.c[c.id]=J(condRow(c));f.d[c.id]=J(c.docs||[])});
+ st.os.forEach(o=>{if(o.n)f.o[o.n]=J({...osRow(o),atualizado_em:0})});
+ st.convs.forEach(c=>{f.v[c.id]=J({...cvRow(c),atualizado_em:0})});
+ morRows().forEach(m=>{f.m[m.condominio_id+"|"+m.torre+"|"+m.unidade]=J({...m,atualizado_em:0})});
+ CFG.forEach(k=>{if(st[k]!==undefined)f.g[k]=J(st[k])});return f}
+async function enviar(){
+ if(!eu||carregando)return;const st=S.st,now=foto(),L=last,ops=[];
+ const ch=(t,k)=>now[t][k]!==L[t]?.[k];
+ const pa=eu.papel,podeC=pa==="admin"||pa==="gestor";
+ if(podeC){const cs=st.condos.filter(c=>ch("c",c.id)).map(condRow);if(cs.length)ops.push(sb.from("condominios").upsert(cs));
+ Object.keys(L.c||{}).filter(k=>!(k in now.c)).forEach(k=>ops.push(sb.from("condominios").delete().eq("id",k)))}else{now.c=L.c||{}}
+ st.condos.filter(c=>ch("d",c.id)&&L.d&&L.d[c.id]!==undefined||ch("d",c.id)&&(c.docs||[]).length).forEach(c=>ops.push((async()=>{const r=await sb.from("documentos").delete().eq("condominio_id",c.id);if(r.error)return r;if((c.docs||[]).length)return sb.from("documentos").insert(c.docs.map((d,i)=>({condominio_id:c.id,titulo:d.t||"Documento",texto:d.x||"",ordem:i})));return r})()));
+ const os=st.os.filter(o=>o.n&&ch("o",o.n)).map(osRow);if(os.length)ops.push(sb.from("ordens_servico").upsert(os));
+ Object.keys(L.o||{}).filter(k=>!(k in now.o)).forEach(k=>ops.push(sb.from("ordens_servico").delete().eq("numero",+k)));
+ const cv=st.convs.filter(c=>ch("v",c.id)).map(cvRow);if(cv.length)ops.push(sb.from("conversas").upsert(cv));
+ Object.keys(L.v||{}).filter(k=>!(k in now.v)).forEach(k=>ops.push(sb.from("conversas").delete().eq("id",k)));
+ const mr=morRows().filter(m=>ch("m",m.condominio_id+"|"+m.torre+"|"+m.unidade));if(mr.length)ops.push(sb.from("moradores").upsert(mr,{onConflict:"condominio_id,torre,unidade"}));
+ if(pa==="admin"){const cg=CFG.filter(k=>st[k]!==undefined&&ch("g",k)).map(k=>({chave:k,valor:st[k]}));if(cg.length)ops.push(sb.from("config").upsert(cg))}else{now.g=L.g||{}}
+ if(!ops.length)return;
+ const rs=await Promise.all(ops);const bad=rs.find(r=>r&&r.error);
+ if(bad)erro(bad.error,"enviar");else last=now;
+}
+/* morador sem login: grava a conversa dele */
+const env={};
+async function enviarPublico(){
+ const st=S.st;for(const c of st.convs){const n=env[c.id]||0,novas=(c.msgs||[]).slice(n);const sig=J([c.nome,c.cond,c.un,c.setor,c.os,novas.length]);if(!novas.length&&env[c.id+"s"]===sig)continue;
+  env[c.id+"s"]=sig;env[c.id]=(c.msgs||[]).length;
+  const r=await sb.rpc("atendimento_salvar",{p:{id:c.id,nome:c.nome,cond:c.cond,un:c.un,setor:c.setor||null,os:c.os?String(c.os):"",novas}});if(r.error){env[c.id]=n;console.warn("[banco] conversa",r.error)}}
+}
+window.__dbsave=()=>{clearTimeout(timer);timer=setTimeout(()=>{eu?enviar():enviarPublico()},700)};
+db.osPublica=async o=>{const r=await sb.rpc("atendimento_os",{p:{t:o.t,s:o.s,c:o.c||"",un:o.un||"",o:o.o||"Site",r:S.respDe(o.s)}});if(r.error){console.warn("[banco] os",r.error);return""}return r.data};
+/* entrar e sair */
+async function entrar(sess){
+ const u=sess&&sess.user;if(!u)return false;
+ const r=await sb.from("equipe").select("*").eq("user_id",u.id).maybeSingle();
+ if(r.error||!r.data){await sb.auth.signOut();return"sem"}
+ eu={id:u.id,email:u.email,...r.data};await puxar();
+ S.login(r.data.nome,r.data.papel);if(r.data.trocar_senha)setTimeout(()=>window.pwOpen&&window.pwOpen(true),300);return true;
+}
+$("lform").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button[type=submit]");const em=$("lu").value.trim().toLowerCase(),pw=$("lp").value;
+ $("lerr").textContent="";b.disabled=true;b.textContent="Entrando...";
+ try{const r=await sb.auth.signInWithPassword({email:em,password:pw});
+  if(r.error){$("lerr").textContent=/confirm/i.test(r.error.message)?"Esse e-mail ainda não foi confirmado.":"E-mail ou senha incorretos.";return}
+  const ok=await entrar(r.data.session);if(ok==="sem"){$("lerr").textContent="Seu acesso ainda não foi liberado. Fale com o síndico.";return}
+  $("lp").value="";
+ }catch(x){$("lerr").textContent="Não consegui conectar. Verifique a internet e tente de novo."}
+ finally{b.disabled=false;b.textContent="Entrar"}};
+$("logout").onclick=async()=>{try{await sb.auth.signOut()}catch(e){}eu=null;last={};$("lform").reset();
+ const st=S.st;st.os=[];st.convs=[];st.mor={};st.equipe=[];localStorage.setItem("portal-administradora-v1",J(st));S.logout();publico()};
+/* trocar senha */
+$("pwf").onsubmit=async e=>{e.preventDefault();if(!eu)return;const a=$("pw1").value,b2=$("pw2").value,er=$("pwerr");
+ if(a.length<8){er.textContent="A nova senha precisa ter pelo menos 8 caracteres.";return}
+ if(a!==b2){er.textContent="As duas senhas novas não são iguais.";return}
+ if(a==="123456"||a==="12345678"){er.textContent="Escolha uma senha menos óbvia.";return}
+ const v=await sb.auth.signInWithPassword({email:eu.email,password:$("pw0").value});if(v.error){er.textContent="A senha atual não confere.";return}
+ const r=await sb.auth.updateUser({password:a});if(r.error){er.textContent="Não consegui trocar a senha: "+(/same/i.test(r.error.message)?"escolha uma senha diferente da atual.":"tente de novo.");return}
+ await sb.rpc("senha_trocada");eu.trocar_senha=false;const me=S.st.equipe.find(p=>p.id===eu.id);if(me)me.tr=false;
+ $("pwbox").hidden=true;S.toast("Senha alterada");S.renderPainel()};
+/* equipe: cadastrar e remover pessoas */
+const sb2=window.supabase.createClient(URL_,KEY_,{auth:{persistSession:false,autoRefreshToken:false,storageKey:"mm-cadastro"}});
+db.addPessoa=async(p,form)=>{
+ const r=await sb2.auth.signUp({email:p.e,password:p.h});
+ const id=r.data&&r.data.user&&r.data.user.id;
+ if(r.error||!id){S.toast(/registered|exists/i.test(r.error&&r.error.message||"")?"Esse e-mail já tem cadastro no sistema.":"Não consegui cadastrar: "+((r.error&&r.error.message)||"tente de novo"));return}
+ if(r.data.user.identities&&r.data.user.identities.length===0){S.toast("Esse e-mail já tem cadastro no sistema.");return}
+ try{await sb2.auth.signOut()}catch(e){}
+ const w=await sb.from("equipe").insert({user_id:id,nome:p.n,email:p.e,papel:p.p,setor:p.s||"Administrativo",trocar_senha:true});
+ if(w.error){erro(w.error,"equipe");return}
+ S.st.equipe.push({id,n:p.n,e:p.e,p:p.p,s:p.s,tr:true});if(form)form.reset();S.toast(p.n+" cadastrado(a). Passe o e-mail e a senha provisória para a pessoa.");S.renderPainel()};
+db.delPessoa=async p=>{if(!p||!p.id)return;const r=await sb.from("equipe").delete().eq("user_id",p.id);if(r.error){erro(r.error,"remover");return}
+ S.st.equipe=S.st.equipe.filter(x=>x.id!==p.id);S.toast(p.n+" não tem mais acesso ao painel.");S.renderPainel()};
+/* ao abrir a página */
+(async()=>{try{const{data}=await sb.auth.getSession();if(data&&data.session){const ok=await entrar(data.session);if(ok===true)return}}catch(e){}
+ if(S.user&&!eu){S.logout()}publico()})();
+}
+}</script>
+
 </body>
 </html>
