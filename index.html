@@ -742,7 +742,7 @@ section.s{padding-inline:20px}
       <select id="role" hidden aria-hidden="true"></select>
       <div class="who"><span class="avatar" id="sav">A</span><div><b id="sname"></b><small id="srole"></small></div></div>
       <a href="#site">Ver o site</a>
-      <button type="button" id="pwbtn">Trocar senha</button><button type="button" id="logout">Sair</button>
+      <button type="button" id="pwbtn">Meus dados</button><button type="button" id="logout">Sair</button>
     </div>
   </aside>
   <div class="mainp">
@@ -756,12 +756,12 @@ section.s{padding-inline:20px}
 
 <!-- CHAT -->
 <div id="pwbox" hidden role="dialog" aria-modal="true" aria-labelledby="pwt"><form id="pwf" class="card">
-  <h3 id="pwt">Trocar senha</h3><p class="note" id="pwmsg">Escolha uma senha nova, com pelo menos 8 caracteres.</p>
+  <h3 id="pwt">Meus dados</h3><dl class="kv" id="pwme"></dl><h4 style="margin:14px 0 2px;font-size:16px">Trocar senha</h4><p class="note" id="pwmsg">Se quiser, escolha uma senha nova, com pelo menos 8 caracteres.</p>
   <label for="pw0">Senha atual</label><input id="pw0" type="password" autocomplete="current-password" required>
   <label for="pw1">Nova senha</label><input id="pw1" type="password" autocomplete="new-password" minlength="8" required>
   <label for="pw2">Repita a nova senha</label><input id="pw2" type="password" autocomplete="new-password" minlength="8" required>
   <p id="pwerr" role="alert"></p>
-  <div class="row"><button class="pri" type="submit">Salvar nova senha</button><button type="button" id="pwx">Agora não</button></div></form></div>
+  <div class="row"><button class="pri" type="submit">Salvar nova senha</button><button type="button" id="pwx">Fechar</button></div></form></div>
 <button id="fab" class="pri" type="button" data-open>Atendimento</button>
 <div id="chat" hidden role="dialog" aria-label="Atendimento">
   <div class="ctop"><span class="logo"><img class="mk" src="img/logo-mm-claro.png" alt="" width="228" height="150"></span><div class="ctt"><b>Atendimento <span class="bname">MM Administração</span></b><small><i class="dot"></i><span id="csub">online</span></small></div><div class="cact"><button type="button" id="cnew" class="ib" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="cclose" class="ib" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
@@ -879,9 +879,7 @@ const nuCard=c=>{const L=NOTION_UN[c.id]||[];return L.length?`<div class="card" 
 const nUn=c=>(c.torres||[]).reduce((a,t)=>a+t.a*t.p,0);
 const aptos=t=>{const r=[];for(let a=t.a;a>=1;a--){const f=[];for(let k=1;k<=t.p;k++)f.push(a*10+k);r.push([a,f])}return r};
 const unLabel=(c,t,ap)=>(c.torres.length>1?t.n+", ":"")+"apto "+ap;
-function morador(c,t,ap){const ov=(st.mor||{})[c.id+"|"+t.n+"|"+ap];const h=hsh(c.id+t.n+ap);
-  const base=h%11===0?null:{nome:NOMES[h%NOMES.length]+" "+SOBRE[(h>>5)%SOBRE.length],tipo:h%4===0?"Inquilino":"Proprietário",tel:"(11) 9"+String(1000+h%9000)+"-"+String(1000+(h>>9)%9000),atraso:h%13===0};
-  return ov?{...base,...ov}:base}
+function morador(c,t,ap){const ov=(st.mor||{})[c.id+"|"+t.n+"|"+ap];return ov&&ov.nome?ov:null}
 function osDaUn(c,t,ap){const re=new RegExp("apto "+ap+"\\b");return st.os.filter(o=>o.c===c.nome&&re.test((o.un||"")+" "+o.t)&&(c.torres.length<2||((o.un||o.t).includes(t.n))))}
 const SETORES=["Financeiro","Administrativo","Manutenção","Jurídico","Comercial"];
 const PAPEIS={admin:{n:"Administração geral",tabs:["geral","conversas","os","moradores","condominios","servicos","equipe","assistente"]},atend:{n:"Atendente",tabs:["conversas","os","moradores","condominios"]},fin:{n:"Financeiro",setor:"Financeiro",tabs:["os","conversas"]},man:{n:"Manutenção",setor:"Manutenção",tabs:["os"]},gestor:{n:"Gestor de carteira",tabs:["geral","conversas","os","moradores","condominios"]}};
@@ -1226,8 +1224,8 @@ function vCond(){
   let side='<div class="card"><h3>Escolha um apartamento</h3><p class="note">Toque num número para ver o morador, as conversas e as OS da unidade.</p></div>';
   if(cap){const m=morador(c,t,cap),lab=unLabel(c,t,cap),ou=osDaUn(c,t,cap),cs=st.convs.filter(v=>v.cond===c.nome&&new RegExp("apto "+cap+"\\b").test(v.un)&&(c.torres.length<2||v.un.includes(t.n)));
     side=`<div class="card"><span class="note">${esc(c.nome)}</span><h3>${esc(lab)}</h3>
-    ${m?`<dl class="kv"><dt>Morador</dt><dd><b>${esc(m.nome)}</b></dd><dt>Tipo</dt><dd>${esc(m.tipo)}</dd><dt>Telefone</dt><dd>${esc(m.tel)}</dd><dt>Situação</dt><dd>${m.atraso?'<span class="late">Taxa em atraso</span>':"Em dia"}</dd></dl>`:'<p class="note">Unidade sem morador cadastrado.</p>'}
-    <form data-form="mor" style="display:grid;gap:8px"><label for="mn">${m?"Atualizar morador":"Cadastrar morador"}</label><input id="mn" name="nome" placeholder="Nome completo" value="${m?esc(m.nome):""}" required><div class="row"><select name="tipo" aria-label="Tipo" style="flex:1"><option ${m&&m.tipo==="Proprietário"?"selected":""}>Proprietário</option><option ${m&&m.tipo==="Inquilino"?"selected":""}>Inquilino</option></select><button type="submit" class="sm">Salvar</button></div></form>
+    ${m?`<dl class="kv"><dt>Morador</dt><dd><b>${esc(m.nome)}</b></dd><dt>Tipo</dt><dd>${esc(m.tipo)}</dd><dt>Telefone</dt><dd>${esc(m.tel||"—")}</dd>${m.email?`<dt>E-mail</dt><dd>${esc(m.email)}</dd>`:""}<dt>Situação</dt><dd>${m.atraso?'<span class="late">Taxa em atraso</span>':"Em dia"}</dd></dl>`:'<p class="note">Unidade sem morador cadastrado.</p>'}
+    <form data-form="mor" style="display:grid;gap:8px"><label for="mn">${m?"Atualizar morador":"Cadastrar morador"}</label><input id="mn" name="nome" placeholder="Nome completo" value="${m?esc(m.nome):""}" required><input name="tel" type="tel" placeholder="Telefone / WhatsApp" aria-label="Telefone" value="${m?esc(m.tel||""):""}"><input name="email" type="email" placeholder="E-mail" aria-label="E-mail" value="${m?esc(m.email||""):""}"><div class="row"><select name="tipo" aria-label="Tipo" style="flex:1"><option ${m&&m.tipo==="Proprietário"?"selected":""}>Proprietário</option><option ${m&&m.tipo==="Inquilino"?"selected":""}>Inquilino</option></select><select name="sit" aria-label="Situação" style="flex:1"><option value="ok">Em dia</option><option value="atraso" ${m&&m.atraso?"selected":""}>Taxa em atraso</option></select></div><button type="submit" class="sm">Salvar</button></form>
     ${(NOTION_UN[c.id]||[]).filter(([a])=>a===String(cap)).map(([,x])=>`<p class="pill warn" style="display:block;margin:8px 0">Notion: ${esc(x)}</p>`).join("")}<h3 style="margin:14px 0 6px;font-size:16px">OS da unidade</h3>${ou.map(o=>`<button class="sm" type="button" data-os="${o.n}" style="margin:0 6px 6px 0">OS ${o.n} · ${esc(o.st)}</button>`).join("")||'<p class="note">Nenhuma.</p>'}
     <h3 style="margin:10px 0 6px;font-size:16px">Conversas no WhatsApp</h3>${cs.map(v=>`<button class="sm" type="button" data-goconv="${v.id}" style="margin:0 6px 6px 0">${esc(v.nome)} · ${v.msgs.length} mensagens</button>`).join("")||'<p class="note">Nenhuma.</p>'}
     <button type="button" class="pri" data-act="osun" style="margin-top:10px;width:100%">Abrir OS para esta unidade</button></div>`}
@@ -1242,7 +1240,7 @@ function vServ(){return`<p class="note" style="margin-top:-6px">Aparecem no site
   <form data-form="sv" class="grid" style="margin-top:12px"><input name="n" placeholder="Nome do serviço" aria-label="Nome do serviço" required><input name="d" placeholder="Descrição curta" aria-label="Descrição" required><select name="s" aria-label="Setor">${SETORES.map(s=>`<option>${s}</option>`).join("")}</select><button class="pri" type="submit">Adicionar serviço</button></form></div>`}
 function vEquipe(){return`
   <div class="card scroll"><table class="stack"><thead><tr><th>Pessoa</th><th>E-mail de acesso</th><th>Perfil</th><th>Setor</th><th></th></tr></thead><tbody>${st.equipe.length?st.equipe.map((p,i)=>`<tr><td><b>${esc(p.n)}</b>${p.n===user?` <span class="note">(você)</span>`:""}</td><td>${esc(p.e||"sem acesso")}${p.tr?` <span class="note">· senha provisória</span>`:""}</td><td>${esc(PAPEIS[p.p].n)}</td><td>${esc(p.s)}</td><td>${p.n===user?"":`<button class="sm" type="button" data-delp="${i}">Remover</button>`}</td></tr>`).join(""):`<tr><td colspan="5">Ninguém cadastrado ainda.</td></tr>`}</tbody></table>
-  <p class="note" style="margin-top:12px">Cadastre cada pessoa com o e-mail dela e uma senha provisória. No primeiro acesso o sistema pede para ela trocar.</p><form data-form="p" class="grid" style="margin-top:8px"><input name="n" placeholder="Nome" aria-label="Nome" required><input name="e" type="email" placeholder="E-mail de acesso" aria-label="E-mail de acesso" required><input name="h" type="password" minlength="8" placeholder="Senha provisória (mín. 8)" aria-label="Senha provisória" required><select name="p" aria-label="Perfil">${Object.entries(PAPEIS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join("")}</select><select name="s" aria-label="Setor">${SETORES.map(s=>`<option>${s}</option>`).join("")}</select><button class="pri" type="submit">Adicionar pessoa</button></form></div>
+  <p class="note" style="margin-top:12px">Cadastre cada pessoa com o e-mail dela e uma senha provisória. Depois, se quiser, ela troca a senha em <b>Meus dados</b>, no menu.</p><form data-form="p" class="grid" style="margin-top:8px"><input name="n" placeholder="Nome" aria-label="Nome" required><input name="e" type="email" placeholder="E-mail de acesso" aria-label="E-mail de acesso" required><input name="h" type="password" minlength="8" placeholder="Senha provisória (mín. 8)" aria-label="Senha provisória" required><select name="p" aria-label="Perfil">${Object.entries(PAPEIS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join("")}</select><select name="s" aria-label="Setor">${SETORES.map(s=>`<option>${s}</option>`).join("")}</select><button class="pri" type="submit">Adicionar pessoa</button></form></div>
   <div class="card scroll" style="margin-top:16px"><h3 style="margin-bottom:8px">O que cada perfil vê</h3><table><thead><tr><th>Área</th>${Object.values(PAPEIS).map(p=>`<th>${p.n}</th>`).join("")}</tr></thead><tbody>${Object.entries(TABS).map(([k,n])=>`<tr><td>${n}</td>${Object.values(PAPEIS).map(p=>`<td>${p.tabs.includes(k)?(p.setor&&(k==="os"||k==="conversas")?"Só "+p.setor:"Sim"):"·"}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="note">Para ver o painel de outra pessoa, clique em Sair e entre com a conta dela.</p></div>`}
 function vAssist(){return`<div class="grid">
   <div class="card"><label id="lm">Modo</label><div class="seg" role="group" aria-labelledby="lm"><button type="button" data-modo="obs" aria-pressed="${st.modo==="obs"}">Fase 1: só sugere</button><button type="button" data-modo="auto" aria-pressed="${st.modo==="auto"}">Fase 2: responde</button></div>
@@ -1305,7 +1303,7 @@ $("pv").addEventListener("submit",e=>{
   if(k==="cond"){const id="c"+Date.now(),nt=Math.max(1,+v("nt")||1),na=Math.max(1,+v("na")||10),np=Math.min(9,Math.max(1,+v("np")||4));st.condos.push({id,nome:v("nome"),bairro:v("bairro"),end:v("end"),gestor:v("gestor"),cnpj:v("cnpj"),forn:[],site:false,torres:Array.from({length:nt},(_,k)=>({n:nt>1?"Torre "+String.fromCharCode(65+k):"Torre única",a:na,p:np})),docs:[]});selCond=id;ctab="info";renderSite()}
   if(k==="cedit"){const c=st.condos.find(c=>c.id===selCond);const old=c.nome;["nome","bairro","end","gestor","cnpj","resp","adm"].forEach(f=>c[f]=v(f));if(old!==c.nome){st.os.forEach(o=>{if(o.c===old)o.c=c.nome});st.convs.forEach(x=>{if(x.cond===old)x.cond=c.nome})}renderSite();toast("Dados salvos.")}
   if(k==="torre"){const c=st.condos.find(c=>c.id===selCond);c.torres.push({n:v("n"),a:Math.max(1,+v("a")),p:Math.min(9,Math.max(1,+v("p")))});if(c.torres.length===1){}else if(c.torres[0].n==="Torre única")c.torres[0].n="Torre A";renderSite()}
-  if(k==="mor"){const c=st.condos.find(c=>c.id===selCond),t=c.torres[ctorre];st.mor[c.id+"|"+t.n+"|"+cap]={nome:v("nome"),tipo:v("tipo")};toast("Morador salvo.")}
+  if(k==="mor"){const c=st.condos.find(c=>c.id===selCond),t=c.torres[ctorre];st.mor[c.id+"|"+t.n+"|"+cap]={nome:v("nome"),tipo:v("tipo"),tel:v("tel"),email:v("email"),atraso:v("sit")==="atraso"};toast("Morador salvo.")}
   if(k==="doc"){st.condos.find(c=>c.id===selCond).docs.push({t:v("t"),x:v("x")});toast("Documento adicionado. A IA já pode usar.")}
   if(k==="sv"){st.servicos.push({n:v("n"),d:v("d"),s:v("s")});renderSite()}
   if(k==="p"){const em=v("e").trim().toLowerCase();if(st.equipe.some(x=>(x.e||"")===em)){toast("Esse e-mail já está cadastrado");return}if(v("h").length<8){toast("A senha provisória precisa ter 8 caracteres ou mais");return}if(window.__db&&window.__db.on()){window.__db.addPessoa({n:v("n"),p:v("p"),s:v("s"),e:em,h:f.elements.namedItem("h").value},f);return}st.equipe.push({n:v("n"),p:v("p"),s:v("s"),e:em,h:SHA(v("h")),tr:true})}
@@ -1317,7 +1315,7 @@ function renderLogin(){
   if($("demo"))$("demo").innerHTML=st.equipe.map(p=>`<button type="button" data-u="${esc(p.n)}"><span class="avatar">${esc(p.n[0])}</span><span><b>${esc(p.n)}</b><small>${esc(PAPEIS[p.p]?PAPEIS[p.p].n:p.p)}</small></span></button>`).join("");
 }
 if($("demo"))$("demo").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;$("lu").value=mail(b.dataset.u);$("lp").value="teste";$("lp").focus()};
-$("lform").onsubmit=e=>{e.preventDefault();const em=$("lu").value.trim().toLowerCase(),p=st.equipe.find(x=>(x.e||"").toLowerCase()===em);if(!p||!p.h||SHA($("lp").value)!==p.h){$("lerr").textContent="E-mail ou senha incorretos.";return}$("lerr").textContent="";$("lp").value="";doLogin(p.n);if(p.tr)setTimeout(()=>pwOpen(true),300)};
+$("lform").onsubmit=e=>{e.preventDefault();const em=$("lu").value.trim().toLowerCase(),p=st.equipe.find(x=>(x.e||"").toLowerCase()===em);if(!p||!p.h||SHA($("lp").value)!==p.h){$("lerr").textContent="E-mail ou senha incorretos.";return}$("lerr").textContent="";$("lp").value="";doLogin(p.n)};
 $("logout").onclick=()=>{user=null;try{sessionStorage.removeItem("painelUser")}catch(e){};$("lform").reset();route()};
 function route(){
   const h=location.hash.slice(1);
@@ -1362,7 +1360,7 @@ B.forEach((b,k)=>b.onclick=()=>{user=true;clearInterval(tm);set(k)});set(0);
 }</script>
 <script>{const n=document.querySelector("#site .nav"),b=n&&n.querySelector(".mbtn");if(b){b.onclick=()=>{const o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)};n.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{n.classList.remove("open");b.setAttribute("aria-expanded",false)}))}}</script>
 <script>{const $=id=>document.getElementById(id);
-window.pwOpen=f=>{$("pwbox").hidden=false;$("pwmsg").textContent=f?"Você entrou com a senha provisória. Troque agora por uma senha só sua, com pelo menos 8 caracteres.":"Escolha uma senha nova, com pelo menos 8 caracteres.";$("pwf").reset();$("pwerr").textContent="";$("pw0").focus()};
+window.pwOpen=f=>{$("pwbox").hidden=false;const me=__pw.ME()||{},PN={admin:"Administração geral",atend:"Atendente",fin:"Financeiro",man:"Manutenção",gestor:"Gestor de carteira"},E=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));$("pwme").innerHTML=`<dt>Nome</dt><dd><b>${E(me.n)}</b></dd><dt>E-mail</dt><dd>${E(me.e)}</dd><dt>Perfil</dt><dd>${E(PN[me.p]||me.p)}</dd><dt>Setor</dt><dd>${E(me.s)}</dd>`;$("pwf").reset();$("pwerr").textContent="";$("pw0").focus()};
 $("pwbtn").onclick=()=>pwOpen(false);$("pwx").onclick=()=>{$("pwbox").hidden=true};
 $("pwf").onsubmit=e=>{e.preventDefault();const me=__pw.ME();if(!me)return;
  if(SHA($("pw0").value)!==me.h){$("pwerr").textContent="A senha atual não confere.";return}
@@ -1461,7 +1459,7 @@ async function entrar(sess){
  const r=await sb.from("equipe").select("*").eq("user_id",u.id).maybeSingle();
  if(r.error||!r.data){await sb.auth.signOut();return"sem"}
  eu={id:u.id,email:u.email,...r.data};await puxar();
- S.login(r.data.nome,r.data.papel);if(r.data.trocar_senha)setTimeout(()=>window.pwOpen&&window.pwOpen(true),300);return true;
+ S.login(r.data.nome,r.data.papel);return true;
 }
 $("lform").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button[type=submit]");const em=$("lu").value.trim().toLowerCase(),pw=$("lp").value;
  $("lerr").textContent="";b.disabled=true;b.textContent="Entrando...";
