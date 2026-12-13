@@ -265,6 +265,47 @@ footer.foot{background:#06222e;color:#cfe6ee;border:0;padding:48px 0 0;margin-to
 .card{box-shadow:0 1px 2px rgba(6,34,46,.04)}
 section.s h2{margin-bottom:6px}
 .mapbtn{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;margin-top:10px;border:1px solid var(--hot);border-radius:10px;color:var(--hotink);font-weight:600;font-size:14px;text-decoration:none}.mapbtn:hover{background:var(--hot);color:#fff}.mapbtn.sm{min-height:34px;padding:4px 12px;font-size:13px}
+
+/* redesign */
+#site h1,#site h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.005em}
+#site h2{font-size:clamp(34px,4.4vw,54px);line-height:1.02}
+#site .hero h1{font-size:clamp(46px,7vw,88px);line-height:.98;max-width:13ch}
+#site .hero{grid-template-columns:minmax(0,1fr);padding:88px 0 56px;min-height:0}
+#site .hero p{font-size:19px;max-width:58ch}
+.eyebrow::before{display:none}.eyebrow{font-size:14px;letter-spacing:.02em;margin-bottom:10px}
+.hfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid rgba(255,255,255,.22);margin-top:8px;padding:22px 0 40px}
+.hfacts div{padding-right:20px}.hfacts div+div{border-left:1px solid rgba(255,255,255,.22);padding-left:24px}
+.hfacts b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(36px,4.5vw,56px);line-height:1;color:#fff}.hfacts span{font-size:14px;color:#b6d3dc}
+@media(max-width:600px){.hfacts{grid-template-columns:minmax(0,1fr)}.hfacts div+div{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.18);padding-top:12px;margin-top:12px}}
+.navfix{position:fixed;top:0;left:0;right:0;z-index:30;background:rgba(6,34,46,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.2);padding-inline:max(16px,calc((100vw - 1240px)/2 + 16px))!important;animation:nd .25s ease}
+@keyframes nd{from{transform:translateY(-100%)}to{transform:none}}
+.navfix a{color:#fff}.nav a:not(.pill){position:relative}.nav a:not(.pill)::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:#7fe0d8;transform:scaleX(0);transition:transform .2s}.nav a:not(.pill):hover::after{transform:scaleX(1)}
+.mq{background:#0e7c7b;color:#fff;overflow:hidden;white-space:nowrap;padding:16px 0}
+.mqt{display:inline-flex;gap:38px;align-items:center;animation:mq 38s linear infinite;padding-left:38px}.mqt span{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;font-weight:600}.mqt b{font-size:13px;font-weight:600;color:#c9efe9;letter-spacing:.04em}.mqt span::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#7fe0d8;margin-left:38px;vertical-align:middle}
+.mq:hover .mqt{animation-play-state:paused}@keyframes mq{to{transform:translateX(-50%)}}
+.svx{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:28px;margin-top:30px;align-items:stretch}@media(max-width:820px){.svx{grid-template-columns:minmax(0,1fr)}}
+.svl{display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,.16)}
+.svl button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 4px;border-bottom:1px solid rgba(255,255,255,.16);font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(22px,2.4vw,28px);font-weight:600;color:#9ab8c3;transition:color .2s,padding .2s}
+.svl button:focus-visible{outline:2px solid #7fe0d8;outline-offset:2px}
+.svl button i{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:linear-gradient(currentColor,currentColor) center/12px 1.5px no-repeat,linear-gradient(currentColor,currentColor) 60% 50%/1.5px 0 no-repeat;transition:all .2s}
+.svl button[aria-selected=true]{color:#fff;padding-left:14px}.svl button[aria-selected=true] i{background:#7fe0d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306222e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat;border-color:#7fe0d8}
+.svp{position:relative;border-radius:22px;overflow:hidden;min-height:420px;display:flex;align-items:flex-end;isolation:isolate}
+.svp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:fz .6s ease}.svp::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(4,26,36,.95) 10%,rgba(4,26,36,.35) 60%,rgba(4,26,36,.1))}
+.svc{padding:32px;animation:fu .45s ease}.svc h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(30px,3.2vw,42px);font-weight:600;color:#fff}.svc p{color:#d7ecf2;font-size:17px;max-width:52ch;margin:10px 0 18px}
+.svlink{display:inline-flex;align-items:center;gap:8px;color:#7fe0d8;font-weight:600;text-decoration:none;border-bottom:1px solid #7fe0d8;padding-bottom:2px}
+@keyframes fz{from{opacity:.4;transform:scale(1.05)}to{opacity:1;transform:none}}@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.difs>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;transition:transform .25s,box-shadow .25s,border-color .25s}.difs>div:hover{transform:translateY(-4px);box-shadow:0 24px 44px rgba(6,34,46,.12);border-color:#0e7c7b}
+.difs svg{width:46px;height:46px;padding:10px;border-radius:14px;background:#e3f3f1;fill:none;stroke:#0a5f5e;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:18px;transition:background .25s}.difs>div:hover svg{background:#0e7c7b;stroke:#fff}
+.difs b{font-family:"Cormorant Garamond",Georgia,serif!important;font-size:26px!important;font-weight:600!important}
+.stx{margin-top:34px}.stbar{height:2px;background:rgba(255,255,255,.15);border-radius:2px;position:relative;margin:0 12.5%}.stbar span{position:absolute;left:0;top:0;bottom:0;background:#7fe0d8;border-radius:2px;transition:width .4s ease}
+.stb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:-13px}
+.stb button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:0 6px}.stb button:focus-visible{outline:2px solid #7fe0d8;outline-offset:4px;border-radius:8px}
+.stb i{width:24px;height:24px;border-radius:50%;background:#06222e;border:2px solid rgba(255,255,255,.35);transition:all .25s}.stb b{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(20px,2.4vw,28px);font-weight:600;color:#9ab8c3;transition:color .2s}.stb small{font-size:13px;color:#7d9aa3}
+.stb button[aria-pressed=true] i,.stb button.done i{background:#7fe0d8;border-color:#7fe0d8;box-shadow:0 0 0 6px rgba(127,224,216,.18)}.stb button[aria-pressed=true] b{color:#fff}
+.stp{max-width:640px;margin:28px auto 0;text-align:center;font-size:19px;color:#d7ecf2;min-height:3em}.stp p{margin:0;animation:fu .35s ease}
+.split img{transition:transform .6s ease}.split:hover img{transform:scale(1.02)}
+#contato .contato{border-radius:28px!important;padding:clamp(24px,4vw,48px)!important;background:linear-gradient(135deg,#06222e,#0a3d4a)!important}
+@media(prefers-reduced-motion:reduce){.mqt,.navfix,.svp img,.svc,.stp p{animation:none}.difs>div,.split img{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -290,53 +331,33 @@ section.s h2{margin-bottom:6px}
           <button type="button" data-open>Falar com o atendimento</button>
         </div>
       </div>
-      <div class="glass" aria-hidden="true">
-        <div class="gh"><span class="logo"><svg class="mk" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#06222e"/><circle cx="80" cy="80" r="70" fill="none" stroke="#7fe0d8" stroke-width="4"/><circle cx="80" cy="80" r="62" fill="none" stroke="#7fe0d8" stroke-width="1.5"/><path d="M46 54 80 33 114 54" fill="none" stroke="#7fe0d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="111" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="62" fill="#fff" letter-spacing="-3">MM</text><path d="M52 124h56" stroke="#7fe0d8" stroke-width="2.5"/></svg></span><div><b>Atendimento <span class="bname">MM Administração</span></b><small>online agora</small></div></div>
-        <div class="gl">
-          <div class="m me">Posso fazer mudança no sábado?</div>
-          <div class="m bot">Pode sim! Mudanças são de segunda a sábado, das 8h às 17h, com agendamento de 48h.<span class="src">Fonte: Regulamento Interno</span></div>
-          <div class="m me">Preciso da 2ª via do boleto</div>
-          <div class="m bot">Aqui está o boleto de dezembro, com vencimento dia 10.</div>
-        </div>
-      </div>
+      <div class="hfacts"><div><b>2009</b><span>assessoria jurídica condominial</span></div><div><b>2014</b><span>na função de síndica profissional</span></div><div><b>24h</b><span>atendimento ao morador pelo WhatsApp</span></div></div>
     </div>
   </div>
   </header>
-  <div class="wrap">
-    <div class="stats">
-      <div><b>15+ anos</b><span>de experiência em gestão condominial</span></div>
-      <div><b>24h</b><span>atendimento e suporte para o seu condomínio</span></div>
-      <div><b>Desde 2009</b><span>em assessoria jurídica condominial</span></div>
-      <div><b>10 bairros</b><span>de São Paulo com condomínios sob nossa gestão</span></div>
-    </div>
-  </div>
+  <div class="mq" aria-label="Bairros onde atuamos"><div class="mqt" aria-hidden="true"><b>Onde estamos</b><span>Ipiranga</span><span>Vila Mariana</span><span>Perdizes</span><span>Higienópolis</span><span>Itaim Bibi</span><span>Vila Madalena</span><span>Bela Vista</span><span>Consolação</span><span>Chácara Klabin</span><span>Planalto Paulista</span><b>Onde estamos</b><span>Ipiranga</span><span>Vila Mariana</span><span>Perdizes</span><span>Higienópolis</span><span>Itaim Bibi</span><span>Vila Madalena</span><span>Bela Vista</span><span>Consolação</span><span>Chácara Klabin</span><span>Planalto Paulista</span></div></div>
 
   <div class="band photo" id="servicos" style="margin-top:56px"><div class="wrap">
     <span class="eyebrow">Serviços</span>
     <h2>O que fazemos pelo seu condomínio</h2>
-    <div class="grid" id="sv" style="margin-top:22px"></div>
+    <div class="svx" id="sv"></div>
   </div></div>
 
   <section class="s wrap" id="diferenciais">
     <span class="eyebrow" style="color:var(--hotink)">Por que a MM</span>
     <h2>Um síndico que trata o condomínio como empresa</h2>
     <div class="difs">
-      <div><b>Contas abertas</b><p>Prestação de contas mensal ao conselho, com balancete, extratos e comprovantes organizados por condomínio.</p></div>
-      <div><b>Segurança jurídica</b><p>Contratos, notificações, multas e assembleias conduzidos com assessoria jurídica condominial desde 2009.</p></div>
-      <div><b>Manutenção preventiva</b><p>Vistorias com checklist, calendário de manutenções obrigatórias e orçamentos comparados antes de cada contratação.</p></div>
-      <div><b>Atendimento que não para</b><p>Moradores atendidos a qualquer hora pelo WhatsApp, com respostas baseadas na convenção e no regulamento do prédio.</p></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 16V9m4 7V5m4 11v-5m4 5V8"/></svg><b>Contas abertas</b><p>Prestação de contas mensal ao conselho, com balancete, extratos e comprovantes organizados por condomínio.</p></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><b>Segurança jurídica</b><p>Contratos, notificações, multas e assembleias conduzidos com assessoria jurídica condominial desde 2009.</p></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><b>Manutenção preventiva</b><p>Vistorias com checklist, calendário de manutenções obrigatórias e orçamentos comparados antes de cada contratação.</p></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4l2.5 1.5"/></svg><b>Atendimento que não para</b><p>Moradores atendidos a qualquer hora pelo WhatsApp, com respostas baseadas na convenção e no regulamento do prédio.</p></div>
     </div>
   </section>
 
   <div class="band" id="contratacao"><div class="wrap">
     <span class="eyebrow">Como funciona</span>
     <h2>Da proposta à posse, em quatro etapas</h2>
-    <div class="steps flow">
-      <div><b>Diagnóstico</b>Conversamos com o conselho e visitamos o prédio para entender contratos, contas e pendências.</div>
-      <div><b>Proposta</b>Apresentamos o plano de trabalho e os honorários, por escrito, para análise do condomínio.</div>
-      <div><b>Assembleia</b>A MM é eleita em assembleia, como qualquer síndico, e assume com ata registrada.</div>
-      <div><b>Transição</b>Recebemos documentos, contas e contratos do síndico anterior e começamos a gestão no mesmo mês.</div>
-    </div>
+    <div class="stx"><div class="stbar"><span id="stfill"></span></div><div class="stb"><button type="button" data-st="0" aria-pressed="true"><i></i><b>Diagnóstico</b><small>Semana 1</small></button><button type="button" data-st="1" aria-pressed="false"><i></i><b>Proposta</b><small>Semana 2</small></button><button type="button" data-st="2" aria-pressed="false"><i></i><b>Assembleia</b><small>Data da assembleia</small></button><button type="button" data-st="3" aria-pressed="false"><i></i><b>Transição</b><small>Primeiro mês</small></button></div><div class="stp"><p data-sp="0">Conversamos com o conselho e visitamos o prédio para entender contratos, contas e pendências.</p><p data-sp="1" hidden>Apresentamos o plano de trabalho e os honorários, por escrito, para análise do condomínio.</p><p data-sp="2" hidden>A MM é eleita em assembleia, como qualquer síndico, e assume com ata registrada.</p><p data-sp="3" hidden>Recebemos documentos, contas e contratos do síndico anterior e começamos a gestão no mesmo mês.</p></div></div>
   </div></div>
 
   <section class="s wrap">
@@ -630,7 +651,9 @@ function brand(){document.querySelectorAll(".bname").forEach(e=>e.textContent=st
 
 /* ---------- SITE ---------- */
 function renderSite(){
-  $("sv").innerHTML=st.servicos.map(s=>`<div class="card"><h3>${esc(s.n)}</h3><p class="note" style="font-size:15px;margin:8px 0 0">${esc(s.d)}</p></div>`).join("");
+  {const P=["img/portaria.jpg","img/paulista.jpg","img/skyline.jpg","img/rua.jpg"];if(typeof svi!=="number"||svi>=st.servicos.length)window.svi=0;const s0=st.servicos[svi]||{n:"",d:""};
+  $("sv").innerHTML=`<div class="svl" role="tablist" aria-label="Serviços">${st.servicos.map((s,i)=>`<button type="button" role="tab" aria-selected="${i===svi}" data-svi="${i}"><span>${esc(s.n)}</span><i aria-hidden="true"></i></button>`).join("")}</div><div class="svp" role="tabpanel"><img src="${P[svi%P.length]}" alt=""><div class="svc"><h3>${esc(s0.n)}</h3><p>${esc(s0.d)}</p><a href="#contato" class="svlink">Incluir na proposta</a></div></div>`;
+  $("sv").querySelectorAll("[data-svi]").forEach(b=>{const go=()=>{window.svi=+b.dataset.svi;renderSite()};b.onclick=go;b.onmouseenter=()=>{if(window.matchMedia&&matchMedia("(hover:hover)").matches&&window.svi!==+b.dataset.svi)go()}})}
   const vis=st.condos.map((c,i)=>({c,i})).filter(x=>x.c.site);$("condominios").hidden=!vis.length;document.querySelectorAll('a[href="#condominios"]').forEach(a=>a.hidden=!vis.length);
   $("cl").innerHTML=vis.map(({c,i})=>`<div class="card ccard"><div class="ph"><img src="${FOTOV(c)}" alt="" loading="lazy"><span class="pill">${esc(c.bairro||"São Paulo")}</span></div><div class="cb"><h3>${esc(c.nome)}</h3><p class="note" style="margin:6px 0 0">${esc(c.end||"")}</p>${c.end?`<a class="mapbtn sm" href="${MAPA(c)}" target="_blank" rel="noopener">Ver no mapa</a>`:""}</div></div>`).join("");
 }
@@ -1031,5 +1054,13 @@ q.addEventListener("input",run);
 document.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{cat=b.dataset.fc;document.querySelectorAll("[data-fc]").forEach(x=>x.setAttribute("aria-pressed",x===b));run()});
 const ask=()=>{H.dataset.ask=q.value.trim()||"Tenho uma dúvida sobre a sindicatura profissional";H.click()};
 document.getElementById("faqask").onclick=ask;document.getElementById("faqask2").onclick=ask;run()}</script>
+<script>{
+const nav=document.querySelector("#site .nav"),ph=document.createElement("div");nav.after(ph);
+const onS=()=>{const on=scrollY>160&&!document.getElementById("site").hidden;if(on!==nav.classList.contains("navfix")){nav.classList.toggle("navfix",on);ph.style.height=on?nav.offsetHeight+"px":"0"}};addEventListener("scroll",onS,{passive:true});
+const B=[...document.querySelectorAll("[data-st]")],P=[...document.querySelectorAll("[data-sp]")],F=document.getElementById("stfill");let cur=0,tm=null,user=false;
+const set=i=>{cur=i;B.forEach((b,k)=>{b.setAttribute("aria-pressed",k===i);b.classList.toggle("done",k<i)});P.forEach((p,k)=>p.hidden=k!==i);F.style.width=(i/(B.length-1)*100)+"%"};
+B.forEach((b,k)=>b.onclick=()=>{user=true;clearInterval(tm);set(k)});set(0);
+if(window.IntersectionObserver&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&!user&&!tm)tm=setInterval(()=>set((cur+1)%B.length),3500);else if(!e[0].isIntersecting){clearInterval(tm);tm=null}});io.observe(document.getElementById("contratacao"))}
+}</script>
 </body>
 </html>
