@@ -326,6 +326,35 @@ html{scroll-padding-top:96px}
 #morador .quick b{font-family:Manrope,Inter,sans-serif;font-size:17px}
 .foot .wm b{font-family:"Cormorant Garamond",Georgia,serif}
 @media(prefers-reduced-motion:reduce){#morador .quick{transition:none}}
+
+/* refino 3 */
+#site .eyebrow{text-transform:uppercase;font-size:12px;letter-spacing:.16em;font-weight:700}
+#site .eyebrow::before{display:block;content:"";width:28px;height:1.5px;background:currentColor;opacity:.7}
+#diferenciais .difs{counter-reset:d;gap:0;margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));border-top:1px solid var(--line)}
+#diferenciais .difs>div{counter-increment:d;background:none;border:0;border-radius:0;padding:28px 28px 8px 0;box-shadow:none!important;transform:none!important;position:relative}
+#diferenciais .difs>div+div{padding-left:28px;border-left:1px solid var(--line)}
+#diferenciais .difs>div::before{content:counter(d,decimal-leading-zero);display:block;font-family:Newsreader,Georgia,serif;font-size:15px;color:#0e7c7b;margin-bottom:34px;letter-spacing:.04em}
+#diferenciais .difs>div::after{content:"";position:absolute;left:0;top:-1px;height:2px;width:0;background:#0e7c7b;transition:width .35s ease}
+#diferenciais .difs>div:hover::after{width:100%}
+#diferenciais .difs svg{display:none}
+#diferenciais .difs b{font-family:Newsreader,Georgia,serif!important;font-size:27px!important;font-weight:500!important;line-height:1.15;margin-bottom:12px}
+@media(max-width:560px){#diferenciais .difs>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+.bairros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-top:22px}
+.bairros span{border:0;border-bottom:1px solid var(--line);background:none;border-radius:0;padding:11px 0;font-size:16px;color:#06222e;display:flex;align-items:center;gap:10px}
+.bairros span::before{content:"";width:6px;height:6px;border-radius:50%;background:#0e7c7b;flex:none}
+#sobre .pcard{grid-template-columns:150px minmax(0,1fr);gap:22px;padding:20px;border-radius:20px}
+#sobre .pcard img{width:150px;height:170px;border-radius:14px}
+#sobre .pcard h3{font-family:Newsreader,Georgia,serif;font-size:26px;font-weight:500;margin:2px 0 0}
+#sobre .pcard .note{text-transform:uppercase;font-size:11.5px;letter-spacing:.14em;font-weight:700;color:#0e7c7b}
+@media(max-width:480px){#sobre .pcard{grid-template-columns:minmax(0,1fr)}#sobre .pcard img{width:100%;height:auto;aspect-ratio:1}}
+.lf{display:grid;gap:6px}.lf span{font-size:13px;font-weight:600;color:#b6d3dc;letter-spacing:.02em}
+#contato .lf input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:12px;min-height:48px;padding:10px 14px;color:#fff}
+#contato .lf input::placeholder{color:#7d9aa3}
+#contato .lf input:focus{outline:none;border-color:#7fe0d8;box-shadow:0 0 0 3px rgba(127,224,216,.18)}
+#contato form .pri{min-height:50px;border-radius:12px;margin-top:6px}
+.wa{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:10px 18px;border:1px solid rgba(127,224,216,.5);border-radius:999px;color:#7fe0d8;text-decoration:none;font-weight:600}
+.wa:hover{background:#7fe0d8;color:#06222e}.wa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+@media(prefers-reduced-motion:reduce){#diferenciais .difs>div::after{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -410,7 +439,7 @@ html{scroll-padding-top:96px}
       <div>
         <span class="eyebrow" style="color:var(--hotink)">Sobre nós</span>
         <h2>Compromisso com a excelência e a transparência</h2>
-        <p style="color:var(--muted);font-size:17px">A M.M. Administração faz a sindicatura profissional de condomínios residenciais e comerciais: assume a função de síndico, com uma equipe de profissionais especializados e serviços personalizados que facilitam a vida de moradores e proprietários.</p>
+        <p style="color:var(--muted);font-size:17px">A MM Administração faz a sindicatura profissional de condomínios residenciais e comerciais: assume a função de síndico, com uma equipe de profissionais especializados e serviços personalizados que facilitam a vida de moradores e proprietários.</p>
         <p style="color:var(--muted);font-size:17px">Nossa abordagem é proativa: segurança, limpeza e manutenção contínua, tecnologia para otimizar processos e uma gestão financeira transparente que garante a estabilidade do condomínio no longo prazo.</p>
       </div>
       <div class="team">
@@ -464,11 +493,11 @@ html{scroll-padding-top:96px}
 
   <section class="s wrap" id="contato" style="padding-top:0">
     <div class="card contato" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));padding:32px">
-      <div><h2>Solicite uma proposta para o seu condomínio</h2><p class="note" style="font-size:16px">Conte um pouco sobre o seu condomínio. A equipe retorna para marcar uma conversa com o conselho e preparar a proposta.</p><p style="margin:14px 0 4px;font-size:17px"><b>contato@mmadministracao.com.br</b></p><p style="margin:0;font-size:17px"><b>+55 (11) 99589-2222</b></p></div>
+      <div><h2>Solicite uma proposta para o seu condomínio</h2><p class="note" style="font-size:16px">Conte um pouco sobre o seu condomínio. A equipe retorna para marcar uma conversa com o conselho e preparar a proposta.</p><p style="margin:14px 0 4px;font-size:17px"><b>contato@mmadministracao.com.br</b></p><p style="margin:0;font-size:17px"><b>+55 (11) 99589-2222</b></p><a class="wa" href="https://wa.me/5511995892222" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Conversar pelo WhatsApp</a></div>
       <form id="lead" style="display:grid;gap:10px">
-        <input id="ln" placeholder="Seu nome" aria-label="Seu nome" required>
-        <input id="lc" placeholder="Condomínio, bairro e número de unidades" aria-label="Condomínio, bairro e número de unidades" required>
-        <input id="lt" placeholder="Telefone ou e-mail" aria-label="Telefone ou e-mail" required>
+        <label class="lf"><span>Seu nome</span><input id="ln" placeholder="Nome e função no condomínio" required></label>
+        <label class="lf"><span>Condomínio</span><input id="lc" placeholder="Nome, bairro e número de unidades" required></label>
+        <label class="lf"><span>Telefone ou e-mail</span><input id="lt" placeholder="Para retornarmos o contato" required></label>
         <button class="pri" type="submit">Solicitar proposta</button>
         <p class="note" id="lok" role="status"></p>
       </form>
