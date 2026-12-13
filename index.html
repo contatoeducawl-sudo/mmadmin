@@ -384,6 +384,16 @@ html{scroll-padding-top:96px}
 .wm b,.wm small{white-space:nowrap}
 #site .top .nav.navfix{position:fixed;z-index:40;padding:10px max(16px,calc((100vw - 1240px)/2 + 16px))!important}
 #site .top .nav.navfix .mk{height:42px!important}
+
+/* cabeçalho do chat */
+.ctop{padding:14px 14px 14px 16px!important;gap:12px!important}
+.ctop .ctt{min-width:0;flex:1}.ctop .ctt b{font-size:15px;line-height:1.25}
+.ctop small{display:flex;align-items:center;gap:6px;margin-top:2px}
+.ctop .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.2)}
+.cact{display:flex;gap:6px;flex:none}
+.ctop .ib{margin:0!important;width:36px;height:36px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important}
+.ctop .ib:hover{background:rgba(255,255,255,.18)!important}
+.ctop .ib svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -583,7 +593,7 @@ html{scroll-padding-top:96px}
 <!-- CHAT -->
 <button id="fab" class="pri" type="button" data-open>Atendimento</button>
 <div id="chat" hidden role="dialog" aria-label="Atendimento">
-  <div class="ctop"><span class="logo"><img class="mk" src="img/logo-mm-claro.png" alt="" width="228" height="150"></span><div><b>Atendimento <span class="bname">MM Administração</span></b><small id="csub">online</small></div><button type="button" id="cnew">Nova</button><button type="button" id="cclose" aria-label="Fechar">Fechar</button></div>
+  <div class="ctop"><span class="logo"><img class="mk" src="img/logo-mm-claro.png" alt="" width="228" height="150"></span><div class="ctt"><b>Atendimento <span class="bname">MM Administração</span></b><small><i class="dot"></i><span id="csub">online</span></small></div><div class="cact"><button type="button" id="cnew" class="ib" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="cclose" class="ib" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
   <div id="log" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
   <form class="send" id="send">
