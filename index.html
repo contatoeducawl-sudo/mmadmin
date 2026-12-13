@@ -466,6 +466,83 @@ footer.foot .fbase{border-top:1px solid rgba(255,255,255,.12)!important;margin-t
 footer.foot{border-top:3px solid var(--gold)}
 .fbrand .wm b{color:#fff!important}.fbrand .brand .wm small{letter-spacing:.14em!important}
 .wa{border-color:rgba(201,164,92,.6)!important;color:var(--gold)!important}.wa:hover{background:var(--gold)!important;color:#022541!important}
+
+/* celular */
+section.s{padding-inline:20px}
+.mbtn{display:none}
+@media(max-width:860px){
+ .wrap{padding-left:20px!important;padding-right:20px!important}
+ section.s.wrap{padding-left:20px!important;padding-right:20px!important}
+ #site .top .nav{flex-wrap:wrap;gap:0!important;padding:10px 0!important}
+ #site .top .nav .brand{margin-right:auto}
+ #site .top .nav .mk{height:40px!important}
+ #site .top .nav .wm b{font-size:14px!important;letter-spacing:.1em!important}
+ #site .top .nav .wm small{font-size:7.5px!important;letter-spacing:.1em!important}
+ #site .top .nav>a{display:none}
+ .mbtn{display:grid;gap:5px;place-content:center;width:44px;height:44px;border-radius:12px;border:1px solid #d9dcdf!important;background:#fff!important;padding:0!important;min-height:0!important;margin-left:10px}
+ .mbtn span{display:block;width:20px;height:2px;background:#022541;border-radius:2px;transition:transform .2s,opacity .2s}
+ .nav.open .mbtn span:nth-child(1){transform:translateY(7px) rotate(45deg)}.nav.open .mbtn span:nth-child(2){opacity:0}.nav.open .mbtn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+ #site .top .nav.open>a{display:block;width:100%;padding:14px 4px!important;border-top:1px solid #eceef0;font-size:17px}
+ #site .top .nav.open>a.pill{text-align:center;margin:10px 0 6px;padding:12px!important;border-radius:12px}
+ #site .nav a:not(.pill)::after{display:none}
+ .tbar span:last-child{font-size:12px}
+ #site .hero{padding:44px 0 32px!important}
+ #site .hero h1{font-size:40px!important}
+ #site .hero p{font-size:17px!important}
+ #site .hero .row{flex-direction:column;align-items:stretch}#site .hero .row a,#site .hero .row button{width:100%}#site .hero .row a button{width:100%}
+ .mf{padding:56px 20px 48px!important}
+ .mfq{font-size:25px!important}
+ #site h2{font-size:32px!important}
+ .svp{min-height:340px}.svc{padding:22px}
+ #sobre .split{gap:28px}
+ #sobre .pcard{grid-template-columns:88px minmax(0,1fr)!important;gap:16px!important;padding:16px!important}
+ #sobre .pcard img{width:88px!important;height:104px!important;aspect-ratio:auto!important}
+ #sobre .pcard h3{font-size:22px!important}
+ #contato .contato{padding:24px 20px!important;border-radius:22px!important}
+ .fcta{padding-block:40px!important}.fbt{width:100%}.fb1,.fb2{flex:1;justify-content:center}
+ .fbrand .brand .wm small{font-size:7.5px!important;letter-spacing:.1em!important}
+ .fbase{flex-direction:column;gap:4px}
+ .faq .fcard,.faq aside{margin-bottom:8px}
+}
+
+#pwbox{position:fixed;inset:0;z-index:60;background:rgba(2,37,65,.55);display:grid;place-items:center;padding:16px}
+#pwbox[hidden]{display:none}
+#pwf{width:min(420px,100%);display:grid;gap:8px;padding:24px}#pwf h3{margin:0}#pwerr{color:#c1121f;margin:0;min-height:1.2em;font-size:14px}
+#pwbtn{margin-bottom:6px}
+
+/* prioridade das OS */
+.osp{border-left:5px solid #9a9da1!important;transition:transform .15s,box-shadow .15s}.osp:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(2,37,65,.1)}
+.osp-Baixa{border-left-color:#2e8b57!important}
+.osp-Media{border-left-color:#2f6fae!important}
+.osp-Alta{border-left-color:#e07b00!important;background:linear-gradient(90deg,rgba(224,123,0,.07),transparent 60%),var(--card)!important}
+.osp-Urgente{border-left-color:#c1121f!important;background:linear-gradient(90deg,rgba(193,18,31,.09),transparent 65%),var(--card)!important}
+.osur{animation:urg 1.6s ease-in-out infinite;border-color:#c1121f!important}
+@keyframes urg{0%,100%{box-shadow:0 0 0 0 rgba(193,18,31,.0)}50%{box-shadow:0 0 0 4px rgba(193,18,31,.28)}}
+.osdone{opacity:.7}
+.prb{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;border:1px solid transparent}
+.prb-Baixa{background:#e3f3ea;color:#1f6b42;border-color:#b5dcc6}
+.prb-Media{background:#e4eef8;color:#1e4f80;border-color:#bcd3ea}
+.prb-Alta{background:#fdeedc;color:#9a5200;border-color:#f4c78f}
+.prb-Urgente{background:#c1121f;color:#fff;border-color:#c1121f}
+.blink{width:8px;height:8px;border-radius:50%;background:#fff;animation:bl 1s steps(2,start) infinite}
+@keyframes bl{to{visibility:hidden}}
+.prleg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.alert-urg{border-left:5px solid #c1121f!important;background:#fdecee!important;animation:urg 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.osur,.alert-urg{animation:none}.blink{animation:none}}
+
+/* luz de alerta */
+.urgb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;margin-left:auto;margin-right:12px;padding:8px 16px 8px 12px;border-radius:999px;background:#fdecee;border:1px solid #f3b3b9;color:#a00d18;font-weight:700;font-size:14px;animation:urg 1.6s ease-in-out infinite}
+.urgb:hover{background:#fbd9dd}.urgb:focus-visible{outline:2px solid #c1121f;outline-offset:2px}
+.beacon{position:relative;width:12px;height:12px;border-radius:50%;background:#e0101f;box-shadow:0 0 8px 2px rgba(224,16,31,.7);flex:none}
+.beacon::before,.beacon::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #e0101f;animation:ring 1.6s ease-out infinite}
+.beacon::after{animation-delay:.8s}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+.osur{position:relative}
+.osur::after{content:"";position:absolute;top:-6px;right:-6px;width:14px;height:14px;border-radius:50%;background:#e0101f;box-shadow:0 0 0 0 rgba(224,16,31,.7),0 0 10px 3px rgba(224,16,31,.6);animation:siren 1.2s ease-out infinite;z-index:2}
+@keyframes siren{0%{box-shadow:0 0 0 0 rgba(224,16,31,.75),0 0 10px 3px rgba(224,16,31,.6)}70%{box-shadow:0 0 0 14px rgba(224,16,31,0),0 0 14px 4px rgba(224,16,31,.3)}100%{box-shadow:0 0 0 0 rgba(224,16,31,0),0 0 10px 3px rgba(224,16,31,.6)}}
+@media(max-width:700px){.urgb{order:3;width:100%;justify-content:center;margin:8px 0 0}}
+@media(prefers-reduced-motion:reduce){.urgb,.beacon::before,.beacon::after,.osur::after{animation:none}}
+#login .lph .wm small{color:#d2d5d9!important}#login .lph .wm b{color:#fff!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -480,6 +557,7 @@ footer.foot{border-top:3px solid var(--gold)}
       <span class="brand"><img class="mk" src="img/logo-mm.png" alt="" width="228" height="150"><span class="wm"><b class="bname">MM Administração</b><small>Gestão condominial · Síndico profissional</small></span></span>
       <a href="#servicos">Serviços</a><a href="#contratacao">Como funciona</a><a href="#sobre">Quem somos</a><a href="#condominios">Condomínios</a><a href="#morador">Moradores</a><a href="#contato">Contato</a>
       <a href="#painel" class="pill" style="padding:6px 12px">Área da equipe</a>
+      <button type="button" class="mbtn" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </nav>
     <div class="hero">
       <div>
@@ -639,7 +717,6 @@ footer.foot{border-top:3px solid var(--gold)}
       <p id="lerr" role="alert"></p>
       <button class="pri" type="submit">Entrar</button>
     </form>
-    <div><label>Contas de teste (toque para preencher, qualquer senha serve)</label><div class="demo" id="demo"></div></div>
     <a href="#site">Voltar ao site</a>
   </div>
 </div>
@@ -654,11 +731,11 @@ footer.foot{border-top:3px solid var(--gold)}
       <select id="role" hidden aria-hidden="true"></select>
       <div class="who"><span class="avatar" id="sav">A</span><div><b id="sname"></b><small id="srole"></small></div></div>
       <a href="#site">Ver o site</a>
-      <button type="button" id="logout">Sair</button>
+      <button type="button" id="pwbtn">Trocar senha</button><button type="button" id="logout">Sair</button>
     </div>
   </aside>
   <div class="mainp">
-    <div class="ptopbar"><h1 id="ptitle">Painel</h1><input id="q" type="search" placeholder="Buscar morador, OS, condomínio" aria-label="Buscar"><span class="avatar" id="av">A</span></div>
+    <div class="ptopbar"><h1 id="ptitle">Painel</h1><button type="button" id="urgb" class="urgb" hidden><span class="beacon" aria-hidden="true"></span><span id="urgt"></span></button><input id="q" type="search" placeholder="Buscar morador, OS, condomínio" aria-label="Buscar"><span class="avatar" id="av">A</span></div>
     <div id="pv"></div>
   </div>
  </div>
@@ -667,6 +744,13 @@ footer.foot{border-top:3px solid var(--gold)}
 <div id="toast" hidden role="status"></div>
 
 <!-- CHAT -->
+<div id="pwbox" hidden role="dialog" aria-modal="true" aria-labelledby="pwt"><form id="pwf" class="card">
+  <h3 id="pwt">Trocar senha</h3><p class="note" id="pwmsg">Escolha uma senha nova, com pelo menos 8 caracteres.</p>
+  <label for="pw0">Senha atual</label><input id="pw0" type="password" autocomplete="current-password" required>
+  <label for="pw1">Nova senha</label><input id="pw1" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="pw2">Repita a nova senha</label><input id="pw2" type="password" autocomplete="new-password" minlength="8" required>
+  <p id="pwerr" role="alert"></p>
+  <div class="row"><button class="pri" type="submit">Salvar nova senha</button><button type="button" id="pwx">Agora não</button></div></form></div>
 <button id="fab" class="pri" type="button" data-open>Atendimento</button>
 <div id="chat" hidden role="dialog" aria-label="Atendimento">
   <div class="ctop"><span class="logo"><img class="mk" src="img/logo-mm-claro.png" alt="" width="228" height="150"></span><div class="ctt"><b>Atendimento <span class="bname">MM Administração</span></b><small><i class="dot"></i><span id="csub">online</span></small></div><div class="cact"><button type="button" id="cnew" class="ib" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="cclose" class="ib" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
@@ -794,17 +878,24 @@ const TABS={geral:"Visão geral",conversas:"Conversas",os:"Ordens de serviço",m
 const ST0=()=>({v:1,real:1,nome:"MM Administração",modo:"auto",voz:"",
  condos:condosSeed(),mor:{},
  servicos:[{n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"},{n:"Gestão financeira",d:"Especialistas em finanças para gerir e melhorar a saúde financeira: contabilidade precisa, controle de despesas e orçamento.",s:"Financeiro"},{n:"Manutenção predial",d:"Inspeções regulares, reparos e manutenção preventiva para preservar a segurança e valorizar o patrimônio.",s:"Manutenção"},{n:"Atendimento personalizado",d:"Atendimento e suporte 24h para o seu condomínio, com respostas rápidas aos moradores.",s:"Administrativo"},{n:"Assessoria jurídica condominial",d:"Assessoria jurídica para condomínios desde 2009: notificações, cobranças e regulamentos.",s:"Jurídico"},{n:"Gestão de contratos e compras",d:"Contratos com fornecedores, compras e processos organizados e transparentes.",s:"Administrativo"}],
- equipe:[{n:"Elisangela Medina",p:"admin",s:"Administrativo"},{n:"Jefferson Moreira",p:"admin",s:"Manutenção"},{n:"Rodolfo",p:"gestor",s:"Manutenção"},{n:"Guilherme",p:"gestor",s:"Manutenção"},{n:"Amanda",p:"atend",s:"Administrativo"},{n:"Nathalia",p:"atend",s:"Administrativo"},{n:"Carla",p:"fin",s:"Financeiro"},{n:"Bruno",p:"man",s:"Manutenção"}],
+ equipe:EQ0(),
  estilo:["Chamamos o morador pelo primeiro nome.","Frases curtas e simpáticas, sem linguagem de robô.","Quando tem link, mandamos o link e explicamos em uma frase o que fazer.","Nunca prometemos prazo que não está escrito nos documentos."],
- osN:1004,
- os:[{n:1001,pr:"Urgente",t:"Vazamento na garagem, subsolo 2",s:"Manutenção",r:"Bruno",st:"Em andamento",c:"Nex One Vila Madalena",o:"WhatsApp",d:"2026-12-15"},{n:1002,pr:"Alta",t:"Acordo de taxas em atraso, apto 34",s:"Financeiro",r:"Carla",st:"Aberta",c:"My One Perdizes",o:"WhatsApp",d:"2026-12-11"},{n:1003,pr:"Baixa",t:"Comprar computador para a recepção",s:"Administrativo",r:"Amanda",st:"Aberta",c:"",o:"Interna",d:"2026-12-20"},{n:1004,t:"Enviar edital da AGE de janeiro",s:"Administrativo",r:"Amanda",st:"Concluída",c:"Nex One Vila Madalena",o:"Interna",d:"2026-12-10"}],
- convs:[{id:"c1",nome:"Paula",cond:"Nex One Vila Madalena",un:"apto 81",st:"IA",res:true,msgs:[{f:"me",x:"Posso fazer mudança no sábado?"},{f:"bot",x:"Pode sim, Paula! Mudanças são de segunda a sábado, das 8h às 17h, com agendamento de 48h pelo aplicativo ou na portaria.",src:"Regulamento Interno (2024)"}]},
-        {id:"c2",nome:"Marcos",cond:"My One Perdizes",un:"apto 34",st:"Equipe",setor:"Financeiro",msgs:[{f:"me",x:"Quero negociar as taxas atrasadas"},{f:"bot",x:"Marcos, acordos são feitos pelo nosso financeiro. Já passei sua conversa para a Carla, ela continua por aqui."}]}]
+ osN:1000,
+ os:[],
+ convs:[]
 });
+function SHA(m){function r(n,x){return(x>>>n)|(x<<(32-n))}const K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+let h=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];const b=typeof TextEncoder!=="undefined"?Array.from(new TextEncoder().encode(m)):unescape(encodeURIComponent(m)).split("").map(c=>c.charCodeAt(0));const l=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(Math.floor(l/2**(8*i))&255);
+for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];for(let i=16;i<64;i++){const s0=r(7,w[i-15])^r(18,w[i-15])^(w[i-15]>>>3),s1=r(17,w[i-2])^r(19,w[i-2])^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+let[a,bb,c,d,e,f,g,hh]=h;for(let i=0;i<64;i++){const S1=r(6,e)^r(11,e)^r(25,e),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=r(2,a)^r(13,a)^r(22,a),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+h=h.map((x,i)=>(x+[a,bb,c,d,e,f,g,hh][i])|0)}return h.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
+const ADM0=()=>({n:"Síndico",p:"admin",s:"Administrativo",e:"sindico@mmadministracao.com.br",h:"8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",tr:true});
+const EQ0=()=>[ADM0()];
 const KEY="portal-administradora-v1";
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-function mig(s){if(!s.real){const n=ST0();n.nome=s.nome==="Sua Administradora"?n.nome:s.nome;return mig2(n)}return mig2(s)}
-function mig2(s){if(s.servicos&&s.servicos[0]&&s.servicos[0].n==="Síndico profissional")s.servicos[0]={n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"};if(s.nome==="Sua Administradora"){s.nome="MM Administração";s.servicos=[{n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"},{n:"Gestão financeira",d:"Especialistas em finanças para gerir e melhorar a saúde financeira: contabilidade precisa, controle de despesas e orçamento.",s:"Financeiro"},{n:"Manutenção predial",d:"Inspeções regulares, reparos e manutenção preventiva para preservar a segurança e valorizar o patrimônio.",s:"Manutenção"},{n:"Atendimento personalizado",d:"Atendimento e suporte 24h para o seu condomínio, com respostas rápidas aos moradores.",s:"Administrativo"},{n:"Assessoria jurídica condominial",d:"Assessoria jurídica para condomínios desde 2009: notificações, cobranças e regulamentos.",s:"Jurídico"},{n:"Gestão de contratos e compras",d:"Contratos com fornecedores, compras e processos organizados e transparentes.",s:"Administrativo"}]}s.equipe=s.equipe.filter(p=>p.n!=="Diego");if(!s.equipe.some(p=>p.n==="Jefferson Moreira"))s.equipe.splice(1,0,{n:"Jefferson Moreira",p:"admin",s:"Manutenção"});s.os.forEach(o=>{if(o.r==="Diego")o.r="Elisangela Medina"});if(!s.equipe.some(p=>p.n==="Elisangela Medina"))s.equipe.unshift({n:"Elisangela Medina",p:"admin",s:"Administrativo"});if(!s.condos.some(c=>c.torres)){const seed=condosSeed();s.condos=s.condos.map(c=>{const m=seed.find(x=>x.id===c.id);return m?{...m,docs:c.docs}:{...c,bairro:c.bairro||"",torres:[{n:"Torre única",a:Math.max(1,Math.ceil((+c.un||40)/4)),p:4}]}});seed.forEach(x=>{if(!s.condos.find(c=>c.id===x.id))s.condos.push(x)})}s.mor=s.mor||{};s.os.forEach(o=>{o.pr=o.pr||"Média";o.hist=o.hist||[{t:"",k:0,x:"OS aberta via "+o.o}];o.com=o.com||[]});s.v=2;return s}
+function mig(s){if(!s.real){const n=ST0();n.nome=s.nome==="Sua Administradora"?n.nome:s.nome;return limpa(mig2(n))}return limpa(mig2(s))}
+function limpa(s){if(!s.limpo4){s.equipe=EQ0();s.os=[];s.convs=[];s.osN=1000;s.mor={};s.limpo2=true;s.limpo4=true}return s}
+function mig2(s){if(!s.limpo){s.equipe=(s.equipe||[]).filter(p=>!["Carla","Bruno","Ana"].includes(p.n));s.os=(s.os||[]).filter(o=>o.n>1004);s.convs=(s.convs||[]).filter(c=>!["c1","c2"].includes(c.id));s.limpo=true}if(s.servicos&&s.servicos[0]&&s.servicos[0].n==="Síndico profissional")s.servicos[0]={n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"};if(s.nome==="Sua Administradora"){s.nome="MM Administração";s.servicos=[{n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"},{n:"Gestão financeira",d:"Especialistas em finanças para gerir e melhorar a saúde financeira: contabilidade precisa, controle de despesas e orçamento.",s:"Financeiro"},{n:"Manutenção predial",d:"Inspeções regulares, reparos e manutenção preventiva para preservar a segurança e valorizar o patrimônio.",s:"Manutenção"},{n:"Atendimento personalizado",d:"Atendimento e suporte 24h para o seu condomínio, com respostas rápidas aos moradores.",s:"Administrativo"},{n:"Assessoria jurídica condominial",d:"Assessoria jurídica para condomínios desde 2009: notificações, cobranças e regulamentos.",s:"Jurídico"},{n:"Gestão de contratos e compras",d:"Contratos com fornecedores, compras e processos organizados e transparentes.",s:"Administrativo"}]}s.equipe=s.equipe.filter(p=>p.n!=="Diego");if(!s.equipe.some(p=>p.n==="Jefferson Moreira"))s.equipe.splice(1,0,{n:"Jefferson Moreira",p:"admin",s:"Manutenção"});s.os.forEach(o=>{if(o.r==="Diego")o.r="Elisangela Medina"});if(!s.equipe.some(p=>p.n==="Elisangela Medina"))s.equipe.unshift({n:"Elisangela Medina",p:"admin",s:"Administrativo"});if(!s.condos.some(c=>c.torres)){const seed=condosSeed();s.condos=s.condos.map(c=>{const m=seed.find(x=>x.id===c.id);return m?{...m,docs:c.docs}:{...c,bairro:c.bairro||"",torres:[{n:"Torre única",a:Math.max(1,Math.ceil((+c.un||40)/4)),p:4}]}});seed.forEach(x=>{if(!s.condos.find(c=>c.id===x.id))s.condos.push(x)})}s.mor=s.mor||{};s.os.forEach(o=>{o.pr=o.pr||"Média";o.hist=o.hist||[{t:"",k:0,x:"OS aberta via "+o.o}];o.com=o.com||[]});s.v=2;return s}
 if(!st||!st.os)st=ST0();st=mig(st);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
@@ -973,6 +1064,7 @@ $("mic").onclick=()=>{if(!dict)return;if($("mic").classList.contains("on")){dict
 const ICON={geral:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',conversas:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',os:'<path d="M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"/>',moradores:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/>',condominios:'<path d="M4 21V5l8-3v19M12 21h8V9l-8-2M8 8v1M8 12v1M8 16v1M16 12v1M16 16v1"/>',servicos:'<path d="M14 7l3-3 3 3-3 3zM4 20l9-9M7 4a3 3 0 0 0 4 4L4 15l2 2 7-7a3 3 0 0 0 4 4"/>',equipe:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',assistente:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h0M15 13h0"/>'};
 const PRS=["Baixa","Média","Alta","Urgente"];
 let q="",fs="",fr="",fp="",drawerOS=null;
+document.addEventListener("click",e=>{if(e.target.closest("#urgb")){fp="Urgente";if(location.hash==="#painel-os")renderPainel();else location.hash="painel-os"}});
 const now=()=>new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const has=(...xs)=>!q||xs.some(x=>norm(x||"").includes(norm(q)));
 const late=o=>o.d&&o.st!=="Concluída"&&o.d<hoje();
@@ -983,7 +1075,7 @@ function counts(){return{conversas:st.convs.filter(c=>c.draft||(c.st==="Equipe"&
 let view="site",tab="geral",role="admin",selConv=null,selCond=null,user=null;
 try{user=sessionStorage.getItem("painelUser")}catch(e){}
 const mail=n=>norm(n).replace(/ /g,".")+"@mmadministracao.com.br";
-const ME=()=>st.equipe.find(p=>p.n===user);
+const ME=()=>st.equipe.find(p=>p.n===user);window.__pw={ME:()=>ME(),save:()=>save(),toast:t=>toast(t),render:()=>{try{renderPainel()}catch(e){}}};
 function doLogin(n){const p=st.equipe.find(x=>x.n===n);if(!p)return;cg=null;selCond=null;user=p.n;role=p.p;try{sessionStorage.setItem("painelUser",user)}catch(e){};route()}
 $("role").innerHTML=Object.entries(PAPEIS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join("");
 $("role").onchange=()=>{role=$("role").value;const t=PAPEIS[role].tabs;if(!t.includes(tab))location.hash="painel-"+t[0];else renderPainel()};
@@ -994,6 +1086,7 @@ function renderPainel(){
   const P=PAPEIS[role],cn=counts();
   $("pnav").innerHTML=P.tabs.map(t=>`<a href="#painel-${t}" ${t===tab?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[t]}</svg>${TABS[t]}${cn[t]?`<span class="cnt">${cn[t]}</span>`:""}</a>`).join("");
   $("ptitle").textContent=TABS[tab];
+  {const nu=st.os.filter(o=>o.pr==="Urgente"&&o.st!=="Concluída"&&(!P.setor||o.s===P.setor)).length;$("urgb").hidden=!nu;$("urgt").textContent=nu?`Atenção: ${nu} OS urgente${nu>1?"s":""}`:"";}
   const me=ME();$("av").textContent=(me?me.n:P.n)[0];$("av").title=(me?me.n+" · ":"")+P.n;
   const f={geral:vGeral,conversas:vConv,os:vOS,moradores:vMor,condominios:vCond,servicos:vServ,equipe:vEquipe,assistente:vAssist}[tab];
   $("pv").innerHTML=f();
@@ -1016,7 +1109,7 @@ function vGeral(){
    <div class="card kpi"><b>${st.convs.filter(c=>c.st==="Equipe").length}</b><span>conversas com a equipe</span></div>
   </div>
   <h3 style="margin:24px 0 10px">Precisa de atenção</h3>
-  ${alerts.length?alerts.map(a=>`<div class="alert"><span>${esc(a[0])}</span><button class="sm" type="button" ${a[1]}>${a[2]}</button></div>`).join(""):'<p class="note">Nada pendente agora.</p>'}
+  ${alerts.length?alerts.map(a=>`<div class="alert${/urgente/.test(a[0])?" alert-urg":""}"><span>${/urgente/.test(a[0])?'<span class="prb prb-Urgente" style="margin-right:8px"><i class="blink"></i>Urgente</span>':""}${esc(a[0])}</span><button class="sm" type="button" ${a[1]}>${a[2]}</button></div>`).join(""):'<p class="note">Nada pendente agora.</p>'}
   <div class="grid" style="margin-top:16px">
    <div class="card"><h3 style="margin-bottom:10px">OS abertas por setor</h3>${por.map(([s,n])=>`<div class="bar"><span>${s}</span><span><i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join("")}</div>
    <div class="card"><h3 style="margin-bottom:6px">Atividade recente</h3><ul class="feed">${feed.map(h=>`<li><b>OS ${h.n}</b> · ${esc(h.x)}<br><span class="note">${h.t?esc(h.t)+" · ":""}${esc(h.ot)}</span></li>`).join("")||'<li class="note">Sem atividade.</li>'}</ul></div>
@@ -1036,10 +1129,10 @@ function vConv(){
 }
 function vOS(){
   const vis=st.os.filter(o=>canSee(o)&&(!fs||o.s===fs)&&(!fr||o.r===fr)&&(!fp||o.pr===fp)&&has(o.t,o.c,o.r,String(o.n)));
-  const card=o=>`<div class="os" data-os="${o.n}" tabindex="0" role="button" aria-label="Abrir OS ${o.n}"><div class="row" style="justify-content:space-between;gap:6px"><span class="note">OS ${o.n}</span><span class="pill pr-${o.pr}">${o.pr}</span></div><b>${esc(o.t)}</b><span class="note">${esc(o.s)} · ${esc(o.r)}${o.c?" · "+esc(o.c):""}</span><br>${o.d?`<span class="note ${late(o)?"late":""}">${late(o)?"Atrasada · ":"Prazo "}${brDate(o.d)}</span> `:""}<span class="pill">${esc(o.o)}</span>${(o.com||[]).length?` <span class="note">· ${o.com.length} coment.</span>`:""}</div>`;
+  const card=o=>{const pr=o.pr||"Média",ur=pr==="Urgente"&&o.st!=="Concluída";return`<div class="os osp osp-${pr==="Média"?"Media":pr}${ur?" osur":""}${o.st==="Concluída"?" osdone":""}" data-os="${o.n}" tabindex="0" role="button" aria-label="Abrir OS ${o.n}, prioridade ${pr}"><div class="row" style="justify-content:space-between;gap:6px"><span class="note">OS ${o.n}</span><span class="pill prb prb-${pr==="Média"?"Media":pr}">${ur?'<i class="blink"></i>':""}${pr}</span></div><b>${esc(o.t)}</b><span class="note">${esc(o.s)} · ${esc(o.r)}${o.c?" · "+esc(o.c):""}</span><br>${o.d?`<span class="note ${late(o)?"late":""}">${late(o)?"Atrasada · ":"Prazo "}${brDate(o.d)}</span> `:""}<span class="pill">${esc(o.o)}</span>${(o.com||[]).length?` <span class="note">· ${o.com.length} coment.</span>`:""}</div>`};
   const col=s=>{const xs=vis.filter(o=>o.st===s).sort((a,b)=>PRS.indexOf(b.pr)-PRS.indexOf(a.pr));return`<div class="col"><h3>${s} · ${xs.length}</h3>${xs.map(card).join("")||'<p class="note">Nenhuma.</p>'}</div>`};
   const sel=(id,lab,val,opts)=>`<div><label for="${id}">${lab}</label><select id="${id}" data-filter><option value="">Todos</option>${opts.map(o=>`<option ${o===val?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
-  return`<div class="filters">${PAPEIS[role].setor?"":sel("fs","Setor",fs,SETORES)}${sel("fr","Responsável",fr,st.equipe.map(p=>p.n))}${sel("fp","Prioridade",fp,PRS)}</div>
+  return`<div class="prleg" aria-label="Legenda de prioridade"><span class="prb prb-Urgente"><i class="blink"></i>Urgente</span><span class="prb prb-Alta">Alta</span><span class="prb prb-Media">Média</span><span class="prb prb-Baixa">Baixa</span><span class="note">A OS urgente pisca até ser concluída.</span></div><div class="filters">${PAPEIS[role].setor?"":sel("fs","Setor",fs,SETORES)}${sel("fr","Responsável",fr,st.equipe.map(p=>p.n))}${sel("fp","Prioridade",fp,PRS)}</div>
   <details class="card" style="margin-bottom:16px"><summary>Nova OS (pedido interno ou de morador)</summary>
    <form data-form="os" class="grid" style="margin-top:12px">
     <div><label for="ot">O que precisa ser feito</label><input id="ot" name="t" required></div>
@@ -1136,8 +1229,8 @@ function vServ(){return`<p class="note" style="margin-top:-6px">Aparecem no site
   <div class="card scroll"><table class="stack"><thead><tr><th>Serviço</th><th>Descrição</th><th>Setor</th><th></th></tr></thead><tbody>${st.servicos.map((s,i)=>`<tr><td><b>${esc(s.n)}</b></td><td>${esc(s.d)}</td><td>${esc(s.s)}</td><td><button class="sm" type="button" data-delsv="${i}">Remover</button></td></tr>`).join("")}</tbody></table>
   <form data-form="sv" class="grid" style="margin-top:12px"><input name="n" placeholder="Nome do serviço" aria-label="Nome do serviço" required><input name="d" placeholder="Descrição curta" aria-label="Descrição" required><select name="s" aria-label="Setor">${SETORES.map(s=>`<option>${s}</option>`).join("")}</select><button class="pri" type="submit">Adicionar serviço</button></form></div>`}
 function vEquipe(){return`
-  <div class="card scroll"><table class="stack"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Setor</th><th></th></tr></thead><tbody>${st.equipe.map((p,i)=>`<tr><td><b>${esc(p.n)}</b></td><td>${esc(PAPEIS[p.p].n)}</td><td>${esc(p.s)}</td><td><button class="sm" type="button" data-delp="${i}">Remover</button></td></tr>`).join("")}</tbody></table>
-  <form data-form="p" class="grid" style="margin-top:12px"><input name="n" placeholder="Nome" aria-label="Nome" required><select name="p" aria-label="Perfil">${Object.entries(PAPEIS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join("")}</select><select name="s" aria-label="Setor">${SETORES.map(s=>`<option>${s}</option>`).join("")}</select><button class="pri" type="submit">Adicionar pessoa</button></form></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Pessoa</th><th>E-mail de acesso</th><th>Perfil</th><th>Setor</th><th></th></tr></thead><tbody>${st.equipe.length?st.equipe.map((p,i)=>`<tr><td><b>${esc(p.n)}</b>${p.n===user?` <span class="note">(você)</span>`:""}</td><td>${esc(p.e||"sem acesso")}${p.tr?` <span class="note">· senha provisória</span>`:""}</td><td>${esc(PAPEIS[p.p].n)}</td><td>${esc(p.s)}</td><td>${p.n===user?"":`<button class="sm" type="button" data-delp="${i}">Remover</button>`}</td></tr>`).join(""):`<tr><td colspan="5">Ninguém cadastrado ainda.</td></tr>`}</tbody></table>
+  <p class="note" style="margin-top:12px">Cadastre cada pessoa com o e-mail dela e uma senha provisória. No primeiro acesso o sistema pede para ela trocar.</p><form data-form="p" class="grid" style="margin-top:8px"><input name="n" placeholder="Nome" aria-label="Nome" required><input name="e" type="email" placeholder="E-mail de acesso" aria-label="E-mail de acesso" required><input name="h" type="password" minlength="8" placeholder="Senha provisória (mín. 8)" aria-label="Senha provisória" required><select name="p" aria-label="Perfil">${Object.entries(PAPEIS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join("")}</select><select name="s" aria-label="Setor">${SETORES.map(s=>`<option>${s}</option>`).join("")}</select><button class="pri" type="submit">Adicionar pessoa</button></form></div>
   <div class="card scroll" style="margin-top:16px"><h3 style="margin-bottom:8px">O que cada perfil vê</h3><table><thead><tr><th>Área</th>${Object.values(PAPEIS).map(p=>`<th>${p.n}</th>`).join("")}</tr></thead><tbody>${Object.entries(TABS).map(([k,n])=>`<tr><td>${n}</td>${Object.values(PAPEIS).map(p=>`<td>${p.tabs.includes(k)?(p.setor&&(k==="os"||k==="conversas")?"Só "+p.setor:"Sim"):"·"}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="note">Para ver o painel de outra pessoa, clique em Sair e entre com a conta dela.</p></div>`}
 function vAssist(){return`<div class="grid">
   <div class="card"><label id="lm">Modo</label><div class="seg" role="group" aria-labelledby="lm"><button type="button" data-modo="obs" aria-pressed="${st.modo==="obs"}">Fase 1: só sugere</button><button type="button" data-modo="auto" aria-pressed="${st.modo==="auto"}">Fase 2: responde</button></div>
@@ -1169,7 +1262,7 @@ $("pv").addEventListener("click",e=>{
   if(d.mv){const o=st.os.find(o=>o.n==d.mv);o.st=d.to;save();renderPainel();return}
   if(d.deldoc){st.condos.find(c=>c.id===selCond).docs.splice(+d.deldoc,1)}
   if(d.delsv){st.servicos.splice(+d.delsv,1);renderSite()}
-  if(d.delp)st.equipe.splice(+d.delp,1);
+  if(d.delp){if(st.equipe[+d.delp]&&st.equipe[+d.delp].n===user)return;st.equipe.splice(+d.delp,1)}
   if(d.delst)st.estilo.splice(+d.delst,1);
   if(d.modo)st.modo=d.modo;
   const c=st.convs.find(c=>c.id===selConv);
@@ -1203,16 +1296,16 @@ $("pv").addEventListener("submit",e=>{
   if(k==="mor"){const c=st.condos.find(c=>c.id===selCond),t=c.torres[ctorre];st.mor[c.id+"|"+t.n+"|"+cap]={nome:v("nome"),tipo:v("tipo")};toast("Morador salvo.")}
   if(k==="doc"){st.condos.find(c=>c.id===selCond).docs.push({t:v("t"),x:v("x")});toast("Documento adicionado. A IA já pode usar.")}
   if(k==="sv"){st.servicos.push({n:v("n"),d:v("d"),s:v("s")});renderSite()}
-  if(k==="p")st.equipe.push({n:v("n"),p:v("p"),s:v("s")});
+  if(k==="p"){const em=v("e").trim().toLowerCase();if(st.equipe.some(x=>(x.e||"")===em)){toast("Esse e-mail já está cadastrado");return}if(v("h").length<8){toast("A senha provisória precisa ter 8 caracteres ou mais");return}st.equipe.push({n:v("n"),p:v("p"),s:v("s"),e:em,h:SHA(v("h")),tr:true})}
   if(k==="st")st.estilo.push(v("x"));
   save();renderPainel();renderLog();
 });
 
 function renderLogin(){
-  $("demo").innerHTML=st.equipe.map(p=>`<button type="button" data-u="${esc(p.n)}"><span class="avatar">${esc(p.n[0])}</span><span><b>${esc(p.n)}</b><small>${esc(PAPEIS[p.p]?PAPEIS[p.p].n:p.p)}</small></span></button>`).join("");
+  if($("demo"))$("demo").innerHTML=st.equipe.map(p=>`<button type="button" data-u="${esc(p.n)}"><span class="avatar">${esc(p.n[0])}</span><span><b>${esc(p.n)}</b><small>${esc(PAPEIS[p.p]?PAPEIS[p.p].n:p.p)}</small></span></button>`).join("");
 }
-$("demo").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;$("lu").value=mail(b.dataset.u);$("lp").value="teste";$("lp").focus()};
-$("lform").onsubmit=e=>{e.preventDefault();const p=st.equipe.find(x=>mail(x.n)===$("lu").value.trim().toLowerCase());if(!p){$("lerr").textContent="E-mail não encontrado na equipe.";return}$("lerr").textContent="";doLogin(p.n)};
+if($("demo"))$("demo").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;$("lu").value=mail(b.dataset.u);$("lp").value="teste";$("lp").focus()};
+$("lform").onsubmit=e=>{e.preventDefault();const em=$("lu").value.trim().toLowerCase(),p=st.equipe.find(x=>(x.e||"").toLowerCase()===em);if(!p||!p.h||SHA($("lp").value)!==p.h){$("lerr").textContent="E-mail ou senha incorretos.";return}$("lerr").textContent="";$("lp").value="";doLogin(p.n);if(p.tr)setTimeout(()=>pwOpen(true),300)};
 $("logout").onclick=()=>{user=null;try{sessionStorage.removeItem("painelUser")}catch(e){};$("lform").reset();route()};
 function route(){
   const h=location.hash.slice(1);
@@ -1254,6 +1347,17 @@ const onS=()=>{const on=scrollY>160&&!document.getElementById("site").hidden;if(
 const B=[...document.querySelectorAll("[data-st]")],P=[...document.querySelectorAll("[data-sp]")],F=document.getElementById("stfill");let cur=0,tm=null,user=false;
 const set=i=>{cur=i;B.forEach((b,k)=>{b.setAttribute("aria-pressed",k===i);b.classList.toggle("done",k<i)});P.forEach((p,k)=>p.hidden=k!==i);F.style.width=(i/(B.length-1)*100)+"%"};
 B.forEach((b,k)=>b.onclick=()=>{user=true;clearInterval(tm);set(k)});set(0);
+}</script>
+<script>{const n=document.querySelector("#site .nav"),b=n&&n.querySelector(".mbtn");if(b){b.onclick=()=>{const o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)};n.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{n.classList.remove("open");b.setAttribute("aria-expanded",false)}))}}</script>
+<script>{const $=id=>document.getElementById(id);
+window.pwOpen=f=>{$("pwbox").hidden=false;$("pwmsg").textContent=f?"Você entrou com a senha provisória. Troque agora por uma senha só sua, com pelo menos 8 caracteres.":"Escolha uma senha nova, com pelo menos 8 caracteres.";$("pwf").reset();$("pwerr").textContent="";$("pw0").focus()};
+$("pwbtn").onclick=()=>pwOpen(false);$("pwx").onclick=()=>{$("pwbox").hidden=true};
+$("pwf").onsubmit=e=>{e.preventDefault();const me=__pw.ME();if(!me)return;
+ if(SHA($("pw0").value)!==me.h){$("pwerr").textContent="A senha atual não confere.";return}
+ const a=$("pw1").value,b=$("pw2").value;if(a.length<8){$("pwerr").textContent="A nova senha precisa ter pelo menos 8 caracteres.";return}
+ if(a!==b){$("pwerr").textContent="As duas senhas novas não são iguais.";return}
+ if(a==="123456"||a==="12345678"){$("pwerr").textContent="Escolha uma senha menos óbvia.";return}
+ me.h=SHA(a);me.tr=false;__pw.save();$("pwbox").hidden=true;__pw.toast("Senha alterada");__pw.render()};
 }</script>
 </body>
 </html>
