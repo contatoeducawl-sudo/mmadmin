@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal MM Administração</title>
+<meta name="claude:search" content="Protótipo de site e painel para a MM Administração, empresa de sindicatura profissional (síndico profissional) para condomínios em São Paulo, com fotos da cidade em verde-petróleo. O site tem um assistente de IA em chat que identifica condomínio, torre e apartamento, responde pelos documentos e abre ordens de serviço. A equipe entra com login e cada perfil vê só a sua área: conversas, OS, carteira de condomínios com torres, unidades e moradores, documentos e equipe. Parecido com um CRM ou help desk.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2048%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%230e7c7b%22/%3E%3Cpath%20d%3D%22M10%2035V13l7%2010%207-10v22M24%2013l7%2010%207-10v22%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M10%2039.5h28%22%20stroke%3D%22%237fe0d8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f8);--muted:light-dark(#3d5a66,#9ab8c3);
+--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b9dbe6,#1d4a5c);--hot:#0e7c7b;--hotink:light-dark(#0a5f5e,#5fd0c9);
+--soft:light-dark(#eef8fb,#082a38);--me:light-dark(#d6f0ee,#134a48);--team:light-dark(#d9ecff,#183e66);--deep:#06222e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.015em;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:600}h3{font-size:19px;font-weight:600}
+a{color:var(--hotink)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:44px;padding:8px 14px}
+button.pri{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+button.sm{min-height:34px;padding:4px 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+select,input,textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;width:100%}
+label{font-size:14px;color:var(--muted);display:block;margin-bottom:4px}
+.note{font-size:13px;color:var(--muted)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:500}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:12px;border:1px solid var(--line);white-space:nowrap}
+.pill.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.pill.ink{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* site */
+.nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:16px 0}
+.brand{font-family:Manrope;font-weight:600;font-size:22px;display:flex;gap:10px;align-items:center;margin-right:auto}
+.logo{width:36px;height:36px;display:block;flex:none}.logo .mk{width:100%;height:100%;display:block}
+.nav a{text-decoration:none;color:var(--ink);font-weight:500}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center;padding:28px 0 56px}
+.hero h1{font-size:clamp(34px,5.4vw,56px);font-weight:600}
+.hero p{font-size:18px;color:var(--muted);max-width:52ch}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.band{background:var(--deep);color:#e6f4f8;padding:56px 0}
+.band .card{background:#0c3242;border-color:#1d4a5c;color:#e6f4f8}.band .note{color:#9ab8c3}
+section.s{padding:56px 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:20px}
+.steps div{border-top:4px solid var(--hot);padding-top:12px}
+.steps b{font-family:Manrope;font-size:19px;display:block;margin-bottom:4px}
+footer{padding:28px 0;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+/* chat widget */
+#fab{position:fixed;right:18px;bottom:18px;z-index:20;border-radius:28px;min-height:56px;padding:0 20px;box-shadow:0 10px 30px rgba(6,34,46,.3)}
+#chat{position:fixed;right:18px;bottom:86px;z-index:21;width:min(390px,calc(100vw - 24px));height:min(620px,calc(100vh - 110px));background:var(--soft);border-radius:20px;box-shadow:0 20px 50px rgba(6,34,46,.35);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+.ctop{background:#0b3a4c;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.ctop b{display:block;font-size:15px}.ctop small{opacity:.8;font-size:13px}
+.ctop button{margin-left:auto;background:transparent;color:#fff;border-color:rgba(255,255,255,.3);min-height:34px;padding:2px 10px;font-size:13px}
+#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:86%;padding:8px 11px 6px;border-radius:12px;font-size:15px;box-shadow:0 1px 1px rgba(0,0,0,.08);overflow-wrap:anywhere}
+.m.bot{background:var(--card);align-self:flex-start}.m.me{background:var(--me);align-self:flex-end}.m.team{background:var(--team);align-self:flex-start}
+.m .who{font-size:12px;font-weight:600;color:var(--hotink);display:block}
+.m .src{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.m .t{display:block;text-align:right;font-size:11px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+.btns button{min-height:38px;font-size:14px;color:var(--hotink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 10px 0}
+.chips button{flex:none;font-size:13px;min-height:32px;padding:2px 10px;border-radius:16px}
+form.send{display:flex;gap:6px;padding:8px 10px 10px}
+form.send input{border-radius:22px}
+.ic{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.ic svg{width:20px;height:20px}
+#mic.on{background:var(--hot);color:#fff}
+/* painel */
+.ptop{background:var(--deep);color:#e6f4f8}
+.ptop .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding-block:12px}
+.ptop select{width:auto;background:#0c3242;color:#e6f4f8;border-color:#1d4a5c}
+.ptop a{color:#e6f4f8}
+.pnav{display:flex;gap:6px;overflow-x:auto;padding:12px 0}
+.pnav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:10px;font-weight:500;border:1px solid transparent}
+.pnav a[aria-current=page]{background:var(--card);border-color:var(--line);color:var(--hotink)}
+.kpi b{font-family:Manrope;font-size:40px;font-weight:600;display:block;line-height:1.1}
+.kpi span{color:var(--muted);font-size:14px}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--hot);border-radius:4px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}}
+.col{background:var(--soft);border-radius:14px;padding:12px;border:1px solid var(--line)}
+.col h3{margin-bottom:10px;font-size:16px}
+.os{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.os b{font-size:15px;display:block}
+.inbox{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.inbox{grid-template-columns:minmax(0,1fr)}}
+.conv{display:block;width:100%;text-align:left;margin-bottom:6px;padding:10px 12px}
+.conv[aria-pressed=true]{border-color:var(--hot)}
+.thread{background:var(--soft);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:460px;overflow-y:auto}
+.draft{background:var(--me);border-radius:10px;padding:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:500}
+details pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(4px)}}}
+/* painel v2 */
+#painel{min-height:100vh}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--deep);color:#e6f4f8;padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side .brand{color:#fff;font-size:18px;margin:0 0 14px 4px}
+.side a{display:flex;gap:10px;align-items:center;color:#cfe6ee;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;min-height:44px}
+.side a svg{width:18px;height:18px;flex:none}
+.side a[aria-current=page]{background:#0f3b4d;color:#fff;box-shadow:inset 3px 0 0 var(--hot)}
+.side a .cnt{margin-left:auto;background:var(--hot);color:#fff;border-radius:10px;font-size:12px;padding:1px 7px}
+.side .foot{margin-top:auto;display:grid;gap:8px;padding-top:14px;border-top:1px solid #1d4a5c}
+.side select{background:#0c3242;color:#e6f4f8;border-color:#1d4a5c}
+.side label{color:#9ab8c3}
+.mainp{padding:0 24px 60px}
+.ptopbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:20px}
+.ptopbar h1{font-size:clamp(24px,3vw,32px);margin-right:auto}
+.ptopbar input{width:min(320px,100%)}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:10px}.side .brand,.side .foot label{display:none}.side a{flex:none}.side .foot{margin:0;border:0;padding:0;display:flex}.mainp{padding:0 16px 60px}}
+.alert{display:flex;gap:12px;align-items:center;border-left:4px solid var(--hot);background:var(--card);border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:15px}
+.alert button{margin-left:auto}
+.feed li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.feed{padding:0;margin:0}
+.pr-Urgente{background:#c1121f;border-color:#c1121f;color:#fff}.pr-Alta{border-color:var(--hot);color:var(--hotink)}
+.late{color:#c1121f;font-weight:600}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-bottom:16px}
+.os{cursor:pointer}.os:hover{border-color:var(--hot)}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-20px 0 50px rgba(6,34,46,.25);z-index:30;overflow-y:auto;padding:20px}
+#drawer .hist{font-size:13px;color:var(--muted);padding-left:16px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:40;font-size:15px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+.faq summary{min-height:32px;display:flex;align-items:center}
+.quick{cursor:pointer;text-align:left;width:100%;height:100%;display:block}
+.quick b{font-family:Manrope;font-size:19px;display:block;margin-bottom:4px}
+
+/* fotos de São Paulo */
+.top{position:relative;color:#fff;background:#06222e url(img/skyline.jpg) center 35%/cover no-repeat;isolation:isolate}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(4,26,36,.92) 0%,rgba(6,34,46,.78) 42%,rgba(6,34,46,.25) 75%,rgba(6,34,46,.1) 100%),linear-gradient(0deg,rgba(4,26,36,.75),transparent 35%)}
+.top .nav a{color:#fff}.top .brand{color:#fff}
+.top .nav a.pill{background:#fff;color:#06222e;border-color:#fff}
+.top .hero{padding:72px 0 120px;min-height:min(720px,88vh)}
+.top .hero p{color:#d7ecf2}.top .note{color:#b6d3dc}
+.top button:not(.pri){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45);color:#fff;backdrop-filter:blur(6px)}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:15px;font-weight:600;color:#7fe0d8;margin-bottom:14px}
+.eyebrow::before{content:"";width:28px;height:2px;background:#7fe0d8}
+.glass{background:rgba(6,34,46,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:18px;max-width:400px;justify-self:end;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.glass .m{font-size:15px;color:#06222e}.glass .m.bot{background:#fff}.glass .m.me{background:#c9efe9}
+.glass .gh{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:14px}.glass .gh small{display:block;color:#9fe6dc;font-size:12px}
+.glass .gl{display:flex;flex-direction:column;gap:8px}
+@media(max-width:820px){.glass{justify-self:stretch;max-width:none}.top .hero{min-height:0;padding:40px 0 64px}.top::before{background:linear-gradient(180deg,rgba(4,26,36,.85),rgba(6,34,46,.7))}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:-56px;position:relative;z-index:2;box-shadow:0 20px 40px rgba(6,34,46,.15)}
+.stats div{background:var(--card);padding:20px 22px}.stats b{font-family:Manrope;font-size:34px;display:block;line-height:1.1;color:var(--hotink)}.stats span{font-size:14px;color:var(--muted)}
+.band.photo{position:relative;isolation:isolate;background:#06222e url(img/paulista.jpg) center/cover fixed no-repeat;padding:88px 0}
+.band.photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,26,36,.9),rgba(6,34,46,.82))}
+.band.photo .card{background:rgba(12,50,66,.6);border-color:rgba(255,255,255,.14);backdrop-filter:blur(8px);border-top:3px solid var(--hot)}
+@media(hover:none){.band.photo{background-attachment:scroll}}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.split img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;display:block;box-shadow:0 24px 50px rgba(6,34,46,.25)}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.bairros{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.bairros span{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;font-size:14px}
+.ccard{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.ccard img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 92%;display:block;transition:transform .5s ease}
+.ccard:hover img{transform:scale(1.04)}
+.ccard .cb{padding:14px 18px 18px}
+.ccard .ph{overflow:hidden;position:relative}.ccard .ph .pill{position:absolute;left:12px;top:12px;background:rgba(6,34,46,.8);color:#fff;border:0}
+.contato{position:relative;isolation:isolate;overflow:hidden;color:#fff;border:0;background:#06222e url(img/portaria.jpg) center/cover}
+.contato::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,26,36,.92),rgba(6,34,46,.7))}
+.contato .note{color:#cfe6ee}.contato input{background:rgba(255,255,255,.95);color:#06222e}
+.pban{position:relative;isolation:isolate;border-radius:20px;overflow:hidden;color:#fff;padding:28px 28px;margin-bottom:20px;background:#06222e center/cover no-repeat;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end}
+.pban::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,26,36,.9),rgba(6,34,46,.55) 60%,rgba(6,34,46,.15))}
+.pban h2{font-size:clamp(22px,2.6vw,30px)}.pban p{margin:6px 0 0;color:#d7ecf2;max-width:60ch}
+.side{background:linear-gradient(180deg,rgba(6,34,46,.97) 55%,rgba(6,34,46,.82)),#06222e url(img/skyline.jpg) 30% 100%/auto 100% no-repeat}
+.ctrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:16px}
+.ctrip button{padding:0;overflow:hidden;text-align:left;border-radius:14px;min-height:0}
+.ctrip button img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.ctrip button span{display:block;padding:8px 12px;font-weight:600;font-size:14px}
+.ctrip button[aria-pressed=true]{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+
+#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
+#login .lph{position:relative;isolation:isolate;background:#06222e url(img/rua.jpg) center/cover;color:#fff;padding:32px;display:flex;flex-direction:column;justify-content:space-between}
+#login .lph::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(4,26,36,.9),rgba(6,34,46,.25) 60%)}
+#login .lph .brand{color:#fff}#login .lph p{color:#d7ecf2;max-width:46ch;font-size:17px}
+#login .lbox{display:flex;flex-direction:column;justify-content:center;padding:40px clamp(20px,5vw,64px);gap:14px;max-width:560px;width:100%;justify-self:center}
+#login form{display:grid;gap:12px}
+.demo{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.demo button{text-align:left;display:flex;gap:10px;align-items:center;padding:8px 12px}
+.demo button small{display:block;color:var(--muted);font-size:13px}
+#lerr{color:#c1121f;font-size:14px;margin:0}
+@media(max-width:820px){#login{grid-template-columns:minmax(0,1fr)}#login .lph{min-height:240px}}
+.side .who{display:flex;gap:10px;align-items:center;color:#fff}.side .who small{display:block;color:#9ab8c3;font-size:12px}
+.side .foot button{background:transparent;color:#e6f4f8;border-color:#1d4a5c}
+
+.bygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 20px;margin-top:12px;font-size:14px}.bygrid ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}
+.cgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.cgrid .open{padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column;min-height:0;border:0;border-radius:0;flex:1;background:transparent;width:100%}
+.cgrid img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:center 92%;display:block}
+.cgrid .cb{padding:10px 14px 12px;display:grid;gap:4px}.cgrid .cb b{font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}.pill.warn{border-color:#c1121f;color:#c1121f}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.tabs2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.floor{display:grid;grid-template-columns:3.2em repeat(var(--p),minmax(0,1fr));gap:4px;margin-bottom:4px;align-items:center}
+.floor>span{font-size:12px;color:var(--muted);text-align:right;padding-right:6px}
+.ap{min-height:36px;padding:2px;font-size:13px;border-radius:7px;position:relative;background:var(--soft)}
+.ap.ocup{background:var(--me)}.ap.vago{background:var(--card);color:var(--muted);border-style:dashed}
+.ap.atraso{box-shadow:inset 0 -3px 0 #c1121f}.ap.temos::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--hot)}
+.ap[aria-pressed=true]{outline:3px solid var(--hot);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:8px 0 12px}.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.uwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:16px;align-items:start}
+@media(max-width:1000px){.uwrap{grid-template-columns:minmax(0,1fr)}}
+.kv{display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:10px 0}.kv dt{color:var(--muted)}.kv dd{margin:0}
+
+.team{display:grid;gap:14px}
+.pcard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start}
+.pcard img{width:120px;height:120px;object-fit:cover;border-radius:14px;display:block}
+.pcard p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+@media(max-width:480px){.pcard{grid-template-columns:minmax(0,1fr)}.pcard img{width:100%;height:auto;aspect-ratio:1}}
+
+.cgrid .ci{padding:0;overflow:hidden;display:flex;flex-direction:column;border-radius:14px}
+
+.sitetg{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:8px 14px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--soft);font-size:14px;font-weight:500;color:var(--muted);text-align:left}
+.sitetg .sw{position:relative;flex:none;width:42px;height:24px;border-radius:12px;background:var(--line);transition:background .2s}
+.sitetg .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sitetg[aria-checked=true]{color:var(--hotink);font-weight:600}
+.sitetg[aria-checked=true] .sw{background:var(--hot)}.sitetg[aria-checked=true] .sw::after{transform:translateX(18px)}
+.prow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:-6px 0 16px}
+.prow .sitetg{width:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:44px}
+@media(prefers-reduced-motion:reduce){.sitetg .sw,.sitetg .sw::after{transition:none}}
+.ci{position:relative}.fotobtn{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(6,34,46,.78);color:#fff;font-size:13px;font-weight:600;cursor:pointer;margin:0;backdrop-filter:blur(4px)}.fotobtn:hover{background:#0e7c7b}.fotobtn:focus-within{outline:2px solid #7fe0d8;outline-offset:2px}
+.upl{display:inline-flex;align-items:center;gap:8px;font-weight:700;min-height:42px;padding:8px 18px;border:0;border-radius:10px;background:#0e7c7b;color:#fff;cursor:pointer;font-size:14px;margin:0;box-shadow:0 4px 14px rgba(14,124,123,.35)}.upl:hover{background:#0b6564}.upl:focus-within{outline:2px solid #7fe0d8;outline-offset:2px}
+
+.brand .mk{width:40px;height:40px;flex:none}
+.wm{display:flex;flex-direction:column;line-height:1.05}.wm b{font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:20px;letter-spacing:-.01em}.wm small{font-family:Inter,sans-serif;font-size:12px;font-weight:500;opacity:.75;margin-top:3px}
+.side .brand .mk{width:34px;height:34px}.side .wm b{font-size:17px}
+.tbar{background:rgba(3,20,28,.55);font-size:13px;color:#cfe6ee;border-bottom:1px solid rgba(255,255,255,.08)}
+.tbar .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;padding-block:8px}.tbar a{color:#fff;text-decoration:none}
+@media(max-width:700px){.tbar span:first-child{display:none}}
+.top .nav{padding:20px 0}.top .nav a:not(.pill){opacity:.9;font-size:15px}.top .nav a:not(.pill):hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
+.hero h1{font-weight:800;letter-spacing:-.025em}
+footer.foot{background:#06222e;color:#cfe6ee;border:0;padding:48px 0 0;margin-top:24px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:760px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.fgrid>div{display:flex;flex-direction:column;gap:8px;font-size:15px}.fgrid b{color:#fff;font-family:Manrope,Inter,sans-serif;margin-bottom:4px}
+.fgrid a{color:#cfe6ee;text-decoration:none}.fgrid a:hover{color:#fff}.fgrid p{color:#9ab8c3;max-width:42ch;margin:10px 0 0}
+.foot .brand{color:#fff;margin:0}
+.fbase{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;border-top:1px solid #1d4a5c;margin-top:36px;padding-block:18px;font-size:13px;color:#9ab8c3}
+.card{box-shadow:0 1px 2px rgba(6,34,46,.04)}
+section.s h2{margin-bottom:6px}
+.mapbtn{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;margin-top:10px;border:1px solid var(--hot);border-radius:10px;color:var(--hotink);font-weight:600;font-size:14px;text-decoration:none}.mapbtn:hover{background:var(--hot);color:#fff}.mapbtn.sm{min-height:34px;padding:4px 12px;font-size:13px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<!-- SITE -->
+<div id="site">
+  <header class="top">
+  <div class="tbar"><div class="wrap"><span>Sindicatura profissional para condomínios residenciais e comerciais em São Paulo</span><span><a href="mailto:contato@mmadministracao.com.br">contato@mmadministracao.com.br</a> · +55 (11) 99589-2222</span></div></div>
+  <div class="wrap">
+    <nav class="nav" aria-label="Site">
+      <span class="brand"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span>
+      <a href="#servicos">Serviços</a><a href="#sobre">Sobre</a><a href="#morador">Área do morador</a><a href="#condominios">Condomínios</a><a href="#contato">Contato</a>
+      <a href="#painel" class="pill" style="padding:6px 12px">Área da equipe</a>
+    </nav>
+    <div class="hero">
+      <div>
+        <span class="eyebrow">Sindicatura profissional em São Paulo</span>
+        <h1>Síndico profissional para o seu condomínio, com resposta na hora</h1>
+        <p>A MM assume a função de síndico do seu condomínio, residencial ou comercial: gestão financeira, manutenção predial, contratos e atendimento personalizado aos moradores 24h, agora também pelo WhatsApp.</p>
+        <div class="row" style="margin-top:24px">
+          <button class="pri" type="button" data-open>Falar com o atendimento</button>
+          <a href="#contato"><button type="button">Quero uma proposta</button></a>
+        </div>
+      </div>
+      <div class="glass" aria-hidden="true">
+        <div class="gh"><span class="logo"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg></span><div><b>Atendimento <span class="bname">MM Administração</span></b><small>online agora</small></div></div>
+        <div class="gl">
+          <div class="m me">Posso fazer mudança no sábado?</div>
+          <div class="m bot">Pode sim! Mudanças são de segunda a sábado, das 8h às 17h, com agendamento de 48h.<span class="src">Fonte: Regulamento Interno</span></div>
+          <div class="m me">Preciso da 2ª via do boleto</div>
+          <div class="m bot">Aqui está o boleto de dezembro, com vencimento dia 10.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </header>
+  <div class="wrap">
+    <div class="stats">
+      <div><b>15+ anos</b><span>de experiência em gestão condominial</span></div>
+      <div><b>24h</b><span>atendimento e suporte para o seu condomínio</span></div>
+      <div><b>Desde 2009</b><span>em assessoria jurídica condominial</span></div>
+      <div><b>1 painel</b><span>com OS, conversas, documentos e equipe</span></div>
+    </div>
+  </div>
+
+  <div class="band photo" id="servicos" style="margin-top:56px"><div class="wrap">
+    <span class="eyebrow">Serviços</span>
+    <h2>O que fazemos pelo seu condomínio</h2>
+    <div class="grid" id="sv" style="margin-top:22px"></div>
+  </div></div>
+
+  <section class="s wrap">
+    <h2>Atendimento ao morador sem espera</h2>
+    <div class="steps">
+      <div><b>Identifica</b>O assistente pergunta nome, condomínio e unidade, e já reconhece o condomínio pelo começo do nome.</div>
+      <div><b>Responde</b>Dúvidas do dia a dia são respondidas na hora, com base nas atas, convenção e regulamento.</div>
+      <div><b>Resolve</b>Segunda via de boleto sai na própria conversa, sem precisar ligar.</div>
+      <div><b>Encaminha</b>O que precisa de uma pessoa vira uma ordem de serviço para o setor certo.</div>
+    </div>
+  </section>
+
+  <section class="s wrap" style="padding-top:0">
+    <div class="split">
+      <img src="img/rua.jpg" alt="Rua arborizada com prédios residenciais modernos em São Paulo" loading="lazy">
+      <div>
+        <span class="eyebrow" style="color:var(--hotink)">Nossa cidade</span>
+        <h2>Perto do seu condomínio, em toda São Paulo</h2>
+        <p style="color:var(--muted);font-size:17px">Conhecemos a rotina dos prédios da cidade: portaria, obras, assembleias e o morador que precisa de resposta rápida. Nossa equipe atende presencialmente e o assistente cuida do resto, a qualquer hora.</p>
+        <div class="bairros"><span>Vila Madalena</span><span>Pinheiros</span><span>Itaim Bibi</span><span>Vila Nova Conceição</span><span>Moema</span><span>Perdizes</span><span>Jardins</span><span>Brooklin</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s wrap" id="morador" style="padding-top:0">
+    <h2>Área do morador</h2>
+    <p class="note" style="font-size:16px">Resolva sem esperar: escolha o que precisa e o assistente já começa.</p>
+    <div class="grid" style="margin-top:16px">
+      <button type="button" class="card quick" data-ask="Quero a segunda via do boleto"><b>Segunda via do boleto</b><span class="note">Receba o boleto do mês na conversa.</span></button>
+      <button type="button" class="card quick" data-ask="Como alugo o salão de festas?"><b>Reservar áreas comuns</b><span class="note">Salão de festas, churrasqueira e regras de uso.</span></button>
+      <button type="button" class="card quick" data-ask="Quais são as regras para fazer obra no apartamento?"><b>Obras e mudanças</b><span class="note">Horários permitidos e o que enviar antes.</span></button>
+      <button type="button" class="card quick" data-ask="Quero falar com uma pessoa da manutenção"><b>Pedir manutenção</b><span class="note">Abra um chamado para a equipe.</span></button>
+    </div>
+  </section>
+
+  <section class="s wrap faq" style="padding-top:0">
+    <h2 style="margin-bottom:16px">Perguntas frequentes</h2>
+    <details><summary>O atendimento funciona fora do horário comercial?</summary><p>Sim. O assistente responde todos os dias, a qualquer hora. Casos que precisam de uma pessoa ficam registrados e a equipe retoma no próximo horário de atendimento.</p></details>
+    <details><summary>As respostas do assistente são confiáveis?</summary><p>Ele responde só com base nos documentos oficiais do seu condomínio, como convenção, regulamento e atas. Quando a resposta não está nesses documentos, ele passa para a equipe.</p></details>
+    <details><summary>Posso mandar áudio?</summary><p>Pode. O assistente entende o áudio e responde por escrito, ou em áudio se preferir.</p></details>
+    <details><summary>Como o condomínio contrata a MM como síndica profissional?</summary><p>O síndico profissional é eleito em assembleia, como qualquer síndico. Peça uma proposta no formulário abaixo, e a MM apresenta o plano de trabalho ao conselho e aos condôminos.</p></details>
+  </section>
+
+  <section class="s wrap" id="condominios" style="padding-top:0">
+    <h2>Alguns condomínios atendidos</h2>
+    <div class="grid" id="cl" style="margin-top:20px"></div>
+  </section>
+
+  <section class="s wrap" id="sobre" style="padding-top:0">
+    <div class="split">
+      <div>
+        <span class="eyebrow" style="color:var(--hotink)">Sobre nós</span>
+        <h2>Compromisso com a excelência e a transparência</h2>
+        <p style="color:var(--muted);font-size:17px">A M.M. Administração faz a sindicatura profissional de condomínios residenciais e comerciais: assume a função de síndico, com uma equipe de profissionais especializados e serviços personalizados que facilitam a vida de moradores e proprietários.</p>
+        <p style="color:var(--muted);font-size:17px">Nossa abordagem é proativa: segurança, limpeza e manutenção contínua, tecnologia para otimizar processos e uma gestão financeira transparente que garante a estabilidade do condomínio no longo prazo.</p>
+      </div>
+      <div class="team">
+        <div class="card pcard"><img src="img/elisangela.jpg" alt="Elisangela Medina"><div><span class="note">Sócia proprietária</span><h3>Elisangela Medina</h3><p>Síndica desde 2014, especialista em assessoria condominial e imobiliária, formada em Direito e pós-graduada, com experiência em gestão de contratos e pessoas. Assessoria jurídica condominial desde 2009.</p></div></div>
+        <div class="card pcard"><img src="img/jefferson.jpg" alt="Jefferson Moreira"><div><span class="note">Sócio proprietário</span><h3>Jefferson Moreira</h3><p>Especialista em Segurança da Informação, com experiência em gestão de contratos, sistemas, compras e manutenção. Gestão de processos e assessoria condominial.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s wrap" id="contato" style="padding-top:0">
+    <div class="card contato" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));padding:32px">
+      <div><h2>Entre em contato e conheça mais sobre nós</h2><p class="note" style="font-size:15px">Deixe seus dados e a equipe entra em contato. O pedido vira uma OS no painel.</p><p style="margin:14px 0 4px;font-size:17px"><b>contato@mmadministracao.com.br</b></p><p style="margin:0;font-size:17px"><b>+55 (11) 99589-2222</b></p></div>
+      <form id="lead" style="display:grid;gap:10px">
+        <input id="ln" placeholder="Seu nome" aria-label="Seu nome" required>
+        <input id="lc" placeholder="Condomínio e bairro" aria-label="Condomínio e bairro" required>
+        <input id="lt" placeholder="Telefone ou e-mail" aria-label="Telefone ou e-mail" required>
+        <button class="pri" type="submit">Enviar pedido</button>
+        <p class="note" id="lok" role="status"></p>
+      </form>
+    </div>
+  </section>
+  <footer class="foot"><div class="wrap fgrid">
+    <div><span class="brand"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span><p>Sindicatura profissional com gestão financeira, manutenção predial, contratos e atendimento 24h aos moradores.</p></div>
+    <div><b>Navegação</b><a href="#servicos">Serviços</a><a href="#sobre">Sobre nós</a><a href="#morador">Área do morador</a><a href="#contato">Contato</a><a href="#painel">Área da equipe</a></div>
+    <div><b>Contato</b><span>contato@mmadministracao.com.br</span><span>+55 (11) 99589-2222</span><span>São Paulo, SP</span><a href="https://www.mmadministracao.com.br">mmadministracao.com.br</a></div>
+  </div><div class="wrap fbase"><span>© 2026 MM Administração. Todos os direitos reservados.</span><span>Atendimento ao morador 24h pelo WhatsApp</span></div></footer>
+</div>
+
+<!-- LOGIN -->
+<div id="login" hidden>
+  <div class="lph">
+    <span class="brand"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span>
+    <div><h2 style="font-size:clamp(28px,4vw,42px)">Área da equipe</h2><p>Cada pessoa entra com o próprio acesso e vê só o que é da sua função.</p></div>
+  </div>
+  <div class="lbox">
+    <h2>Entrar</h2>
+    <form id="lform">
+      <div><label for="lu">E-mail</label><input id="lu" type="email" autocomplete="username" required></div>
+      <div><label for="lp">Senha</label><input id="lp" type="password" autocomplete="current-password" required></div>
+      <p id="lerr" role="alert"></p>
+      <button class="pri" type="submit">Entrar</button>
+    </form>
+    <div><label>Contas de teste (toque para preencher, qualquer senha serve)</label><div class="demo" id="demo"></div></div>
+    <a href="#site">Voltar ao site</a>
+  </div>
+</div>
+
+<!-- PAINEL -->
+<div id="painel" hidden>
+ <div class="app">
+  <aside class="side" aria-label="Menu do painel">
+    <span class="brand"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span>
+    <nav id="pnav" style="display:contents"></nav>
+    <div class="foot">
+      <select id="role" hidden aria-hidden="true"></select>
+      <div class="who"><span class="avatar" id="sav">A</span><div><b id="sname"></b><small id="srole"></small></div></div>
+      <a href="#site">Ver o site</a>
+      <button type="button" id="logout">Sair</button>
+    </div>
+  </aside>
+  <div class="mainp">
+    <div class="ptopbar"><h1 id="ptitle">Painel</h1><input id="q" type="search" placeholder="Buscar morador, OS, condomínio" aria-label="Buscar"><span class="avatar" id="av">A</span></div>
+    <div id="pv"></div>
+  </div>
+ </div>
+</div>
+<div id="drawer" hidden role="dialog" aria-label="Detalhes da OS"></div>
+<div id="toast" hidden role="status"></div>
+
+<!-- CHAT -->
+<button id="fab" class="pri" type="button" data-open>Atendimento</button>
+<div id="chat" hidden role="dialog" aria-label="Atendimento">
+  <div class="ctop"><span class="logo"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg></span><div><b>Atendimento <span class="bname">MM Administração</span></b><small id="csub">online</small></div><button type="button" id="cnew">Nova</button><button type="button" id="cclose" aria-label="Fechar">Fechar</button></div>
+  <div id="log" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form class="send" id="send">
+    <input id="txt" autocomplete="off" placeholder="Mensagem" aria-label="Mensagem">
+    <button class="ic" id="mic" type="button" aria-label="Gravar áudio" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+    <button class="ic pri" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5v6.6l12 1.9-12 1.9z"/></svg></button>
+  </form>
+</div>
+
+<script>
+{
+const CONDOS0=[
+{id:"nextone",nome:"Next One Vila Madalena",docs:[
+{t:"Regulamento Interno (2024)",x:`SALÃO DE FESTAS
+Art. 12. A reserva do salão de festas é feita pelo aplicativo do condomínio, no link https://reservas.exemplo-condominio.com.br/nextone, com no mínimo 7 e no máximo 60 dias de antecedência.
+Art. 13. A taxa de uso é de R$ 250,00 por evento, lançada no boleto do mês seguinte. A limpeza básica está incluída.
+Art. 14. Capacidade máxima de 60 pessoas. Horário de uso até 23h às sextas e sábados e até 22h nos demais dias.
+Art. 15. Vistoria de entrada e saída com o zelador. Danos são cobrados da unidade que reservou.
+Art. 16. A lista de convidados deve ser enviada pelo aplicativo até 24h antes do evento, para liberação na portaria.
+
+CHURRASQUEIRA
+Art. 18. Reserva pelo mesmo aplicativo, taxa de R$ 80,00 por uso, horário das 10h às 22h. Carvão e utensílios por conta do morador.
+
+PISCINA E ACADEMIA
+Art. 20. Piscina aberta das 8h às 22h. Menores de 12 anos só com responsável. Proibido vidro na área da piscina.
+Art. 21. Academia aberta 24 horas, com acesso por biometria. Cadastro na administração.
+
+MUDANÇAS
+Art. 25. Mudanças de segunda a sábado, das 8h às 17h, agendadas com 48h de antecedência pelo aplicativo ou na portaria. Usar apenas o elevador de serviço, que será protegido.
+
+OBRAS NAS UNIDADES
+Art. 28. Obras de segunda a sexta, das 9h às 17h, e aos sábados das 9h às 13h. Proibidas aos domingos e feriados.
+Art. 29. Obras que mexam em parede, piso, gás ou parte elétrica exigem envio da ART ou RRT do responsável técnico à administração com 5 dias úteis de antecedência.
+
+ANIMAIS
+Art. 32. Animais são permitidos. Nas áreas comuns, sempre no colo ou na guia, usando o elevador de serviço.
+
+BARULHO
+Art. 35. Silêncio das 22h às 8h. Reclamações de barulho devem ser registradas no livro da portaria ou pelo aplicativo.
+
+GARAGEM
+Art. 38. Cada unidade usa apenas sua vaga demarcada. Visitantes não podem estacionar na garagem.`},
+{t:"Convenção do Condomínio",x:`Art. 9. A taxa condominial vence todo dia 10. Atraso gera multa de 2% e juros de 1% ao mês.
+Art. 10. A segunda via do boleto está no portal https://portal.exemplo-condominio.com.br, com login pelo CPF do proprietário.
+Art. 11. Acordos de dívidas em atraso são tratados pelo setor financeiro da administração.
+Art. 22. A assembleia geral ordinária acontece todo ano no mês de março.
+Art. 30. Locação por temporada (Airbnb e parecidos) é permitida desde que o hóspede seja cadastrado na portaria com 24h de antecedência.`},
+{t:"Ata da AGO de 18/03/2026",x:`Aprovada a previsão orçamentária de 2026/2027. A taxa ordinária da unidade tipo passa a ser R$ 1.120,00 a partir de abril de 2026.
+Reeleito o síndico Carlos Menezes para mandato de dois anos.
+Aprovado fundo de R$ 45.000,00 para a reforma da academia, rateado em 5 parcelas a partir de maio de 2026.
+Aprovada a troca das câmeras de segurança, com obra prevista para o segundo semestre de 2026.`},
+{t:"Edital de convocação AGE 20/01/2027",x:`Ficam convocados os condôminos para a Assembleia Geral Extraordinária no dia 20/01/2027, às 19h30 em primeira chamada e às 20h em segunda chamada, no salão de festas.
+Pauta: 1) Instalação de carregadores para carros elétricos na garagem. 2) Troca da empresa de portaria. 3) Assuntos gerais.
+Procurações devem ser entregues na administração até o dia da assembleia.`}]},
+{id:"acacias",nome:"Residencial Jardim das Acácias",docs:[
+{t:"Regulamento Interno (2022)",x:`Art. 8. O salão de festas é reservado pelo e-mail reservas.acacias@exemplo-condominio.com.br, com 10 dias de antecedência. Taxa de R$ 180,00. Uso até 22h todos os dias.
+Art. 9. O espaço gourmet é reservado da mesma forma, taxa de R$ 60,00.
+Art. 14. Mudanças só de segunda a sexta, das 8h às 18h, com aviso de 72h à administração.
+Art. 18. Obras de segunda a sexta, das 8h às 17h. Aos sábados não são permitidas obras com barulho.
+Art. 22. Animais de pequeno e médio porte são permitidos, sempre com guia nas áreas comuns.`},
+{t:"Convenção do Condomínio",x:`Art. 7. A taxa condominial vence todo dia 5. Multa de 2% e juros de 1% ao mês em caso de atraso.
+Art. 8. A segunda via do boleto pode ser pedida ao setor financeiro da administração.
+Art. 25. Locação por temporada não é permitida.`},
+{t:"Ata da AGO de 25/03/2026",x:`Aprovada a pintura da fachada, com custo de R$ 310.000,00 rateado em 12 parcelas a partir de junho de 2026.
+Eleita a síndica Marta Ribeiro.`}]},
+{id:"solar",nome:"Edifício Solar do Parque",docs:[
+{t:"Regulamento Interno (2021)",x:`Art. 5. O salão de festas é reservado na portaria, por ordem de pedido, sem taxa, até 23h.
+Art. 11. Mudanças de segunda a sábado, das 9h às 16h, avisando a portaria com 24h.
+Art. 15. Obras de segunda a sexta, das 9h às 17h.
+Art. 19. Não é permitido deixar bicicletas fora do bicicletário.`},
+{t:"Convenção do Condomínio",x:`Art. 6. A taxa condominial vence todo dia 15. Multa de 2% e juros de 1% ao mês.
+Art. 20. Assembleia ordinária anual no mês de abril.`}]}
+];
+const META={nextone:{bairro:"Vila Madalena",end:"Rua Harmonia",sind:"Carlos Menezes",torres:[{n:"Torre única",a:20,p:9}]},acacias:{bairro:"Jardim Bonfiglioli",end:"Rua das Acácias",sind:"Marta Ribeiro",torres:[{n:"Torre única",a:24,p:4}]},solar:{bairro:"Vila Mariana",end:"Rua Domingos de Morais",sind:"Roberto Lima",torres:[{n:"Torre única",a:12,p:4}]}};
+const MAIS=[["Residencial Parque Moema","Moema","Al. dos Maracatins","Sônia Prado",[["Torre A",16,4],["Torre B",16,4]]],
+["Edifício Mirante Perdizes","Perdizes","Rua Cardoso de Almeida","Paulo Andrade",[["Torre única",14,4]]],
+["Condomínio Jardins do Itaim","Itaim Bibi","Rua Joaquim Floriano","Fernanda Lopes",[["Torre 1",22,4],["Torre 2",22,4]]],
+["Vila Nova Garden","Vila Nova Conceição","Rua Afonso Braz","Ricardo Teixeira",[["Torre única",18,2]]],
+["Residencial Bosque Pinheiros","Pinheiros","Rua dos Pinheiros","Luciana Costa",[["Bloco A",10,6],["Bloco B",10,6],["Bloco C",10,6]]],
+["Edifício Alto da Lapa","Lapa","Rua Guaipá","Antônio Rocha",[["Torre única",15,4]]],
+["Condomínio Brooklin Square","Brooklin","Rua Barão do Triunfo","Juliana Martins",[["Torre Norte",20,6],["Torre Sul",20,6]]],
+["Residencial Ipiranga Park","Ipiranga","Rua Bom Pastor","José Carvalho",[["Bloco 1",8,8],["Bloco 2",8,8]]],
+["Edifício Santa Cecília Prime","Santa Cecília","Rua Jaguaribe","Cláudia Nunes",[["Torre única",12,6]]],
+["Condomínio Aclimação Vista","Aclimação","Rua Muniz de Sousa","Eduardo Pires",[["Torre única",19,4]]],
+["Residencial Tatuapé Life","Tatuapé","Rua Tuiuti","Patrícia Alves",[["Torre A",25,4],["Torre B",25,4]]],
+["Edifício Butantã Verde","Butantã","Rua Camargo","Marcelo Souza",[["Torre única",10,4]]],
+["Condomínio Campo Belo Residence","Campo Belo","Rua Vieira de Morais","Renata Gomes",[["Torre única",17,4]]],
+["Residencial Saúde Jardim","Saúde","Rua Carneiro da Cunha","Fábio Dias",[["Bloco A",9,4],["Bloco B",9,4]]],
+["Edifício Higienópolis Classic","Higienópolis","Rua Maranhão","Helena Ferraz",[["Torre única",11,2]]],
+["Condomínio Morumbi Parque","Morumbi","Rua Itapaiúna","Gustavo Ramos",[["Torre 1",21,4],["Torre 2",21,4],["Torre 3",21,4]]],
+["Residencial Vila Olímpia One","Vila Olímpia","Rua Gomes de Carvalho","Beatriz Melo",[["Torre única",23,6]]],
+["Edifício Paraíso Terrace","Paraíso","Rua Tutoia","André Barros",[["Torre única",13,4]]],
+["Condomínio Mooca Plaza","Mooca","Rua da Mooca","Vanessa Freitas",[["Torre A",14,6],["Torre B",14,6]]]];
+const REAL=[{"id": "r-nex-one-consolacao-belas-artes", "nome": "Nex One Consolação Belas Artes", "bairro": "Consolação", "end": "R. da Consolação, 2104", "cnpj": "53.461.580/0001-80", "gestor": "Rodolfo", "resp": "Amanda", "adm": "Haus y Robotton", "email": "condominionexonebelasartes@gmail.com", "forn": [["Alarme de incêndio", "RBS", "11 95964-9413"], ["Gerador", "AGESP", "11 97579-5150"], ["Interfone", "BG", "11 91242-4052"], ["Fitness", "Delta", "11 5661-0104"], ["Jardim", "Eco Flora", "11 94510-8615"], ["Bombas e pressurização", "Norte RL", "11 93151-1983"], ["Elevador", "Atlas", "11 93332-8527"], ["Ar-condicionado", "Vinicius / Carlos", "11 96430-2342"], ["Segurança", "Versani", "11 99434-6015"], ["Limpeza e dedetização", "Jupiter", ""], ["Extintores e mangueiras", "Orion", ""]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-my-one-perdizes", "nome": "My One Perdizes", "bairro": "Perdizes", "end": "R. Dr. Homem de Melo, 1124", "cnpj": "63.500.784/0001-37", "gestor": "Rodolfo", "resp": "Amanda", "adm": "Verti", "email": "condominiomyoneperdizes@gmail.com", "forn": [["Alarme de incêndio", "Santa Fé", "11 91637-3950"], ["Gerador", "Alpha Geradores", "11 97511-8430"], ["Interfone", "HD Security", "11 94000-3029"], ["Fitness", "DN Fitness", "11 91372-7773"], ["Jardim", "Liro Paisagismo", "11 96966-2141"], ["Bombas", "Elohidro", "11 94745-5175"], ["Leitura de água", "IDcom", ""], ["Elevador", "Atlas", "11 93332-8527"], ["Ar-condicionado", "Tradição", "11 99882-9885"], ["Aquecedor", "Mantherm", "11 94787-4920"], ["Limpeza e dedetização", "Premium", "11 95431-1626"]], "sind": "MM Administração", "torres": [], "_d": "acacias"}, {"id": "r-reference", "nome": "Reference", "bairro": "", "end": "Rua Jaíba, 225", "cnpj": "16.539.062/0001-06", "gestor": "Rodolfo", "resp": "Nathalia", "adm": "Predial Casa Branca", "email": "referencecondominio@gmail.com", "forn": [["Alarme de incêndio", "BG Segurança", ""], ["Gerador", "CS Energy", ""], ["Interfone", "BG Segurança", ""], ["Fitness", "Delta Manutenções", ""], ["Jardim", "Carlos", ""], ["Bombas e pressurização", "Azenrol", ""], ["Segurança", "BG Segurança", ""], ["Elevador", "Atlas Schindler", ""], ["Ar-condicionado", "Vinicius", ""], ["Aquecedor da piscina", "Azenrol", ""], ["Limpeza e dedetização", "Impacto", ""], ["Extintores e mangueiras", "Alphatech", ""], ["Fachada", "Relux", ""]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-brise-mascote", "nome": "Brise Mascote", "bairro": "Vila Mascote", "end": "Rua Gustavo da Silveira, 320", "cnpj": "61.569.921/0001-64", "gestor": "Rodolfo", "resp": "Amanda", "adm": "Zangari", "email": "condominiobrisemascote@gmail.com", "forn": [["Fitness", "Delta", "11 5661-0104"], ["Jardim", "Carlos", "11 97050-3436"], ["Bombas", "Sanneb", "11 97371-1600"], ["Elevador", "Otis", "0800 704 8783"], ["Limpeza e dedetização", "Imperial", "11 3983-4200"], ["Portaria remota", "Ulrik", "11 97691-8445"], ["Piscina", "LTM Piscinas", "11 95333-8025"], ["Seguro", "Tokio Marine", ""]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-pacoba", "nome": "Pacobá", "bairro": "Jardim Panorama", "end": "Rua Pacobá, 71", "cnpj": "52.047.694/0001-16", "gestor": "Rodolfo", "resp": "Amanda", "adm": "OMA", "email": "pacobacondominio@gmail.com", "forn": [["Elevador", "Otis", ""], ["Ar-condicionado", "Leonardo", ""], ["Limpeza e dedetização", "Império", ""], ["Portões", "Total Tec", "11 3832-3240"]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-klabin-paulista", "nome": "Klabin Paulista", "bairro": "Chácara Klabin", "end": "Rua Desembargador Aragão, 48", "cnpj": "48.495.809/0001-68", "gestor": "Rodolfo", "resp": "Amanda", "adm": "Predial Casa Branca", "email": "condominioklabinpaulista@gmail.com", "forn": [["Alarme de incêndio", "AGESP", ""], ["Gerador", "Tecnocargo", ""], ["Interfone", "BG Segurança", ""], ["Fitness", "Delta", ""], ["Jardim", "Flora Verde", ""], ["Bombas", "Norte RL", ""], ["Segurança", "BG Segurança", ""], ["Elevador", "Thyssenkrupp", ""], ["Ar-condicionado", "Carlos", "11 95808-8730"], ["Aquecedor", "Alexandre ARV", ""], ["Limpeza e dedetização", "Imperial", ""], ["Pressurização", "AGESP", ""], ["Para-raios e brigada", "Vila Velha", ""], ["AVCB", "Bombeiros", ""]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-my-one-vila-mariana", "nome": "My One Vila Mariana", "bairro": "Vila Mariana", "end": "Rua Capitão Cavalcanti, 191", "cnpj": "55.191.600/0001-76", "gestor": "Rodolfo", "resp": "Amanda", "adm": "OMA", "email": "condominiomyonevilamariana@gmail.com", "forn": [["Alarme de incêndio e pressurização", "Air Press", "11 4159-2716"], ["Gerador", "ATG", ""], ["Interfone", "BG Segurança", "11 96842-6175"], ["Fitness", "Delta Fitness", "11 5661-0104"], ["Jardim", "Luiz M. Cazarini", ""], ["Bombas", "BAS", "11 4199-0002"], ["CFTV", "BG Segurança", "11 96842-6175"], ["Elevador", "Otis", ""], ["Ar-condicionado", "Carlos", "11 95808-8730"], ["Limpeza e dedetização", "Imperial", "11 94022-6199"], ["Lavanderia", "OMO", ""]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-my-one-bela-vista", "nome": "My One Bela Vista", "bairro": "Bela Vista", "end": "Rua Doutor Penaforte Mendes, 69", "cnpj": "51.544.298/0001-31", "gestor": "Guilherme", "resp": "Amanda", "adm": "Predial Casa Branca", "email": "condominiomyonebelavista@gmail.com", "forn": [["Alarme de incêndio", "BG Segurança", "11 91242-4052"], ["Gerador", "CS Energy", "11 99508-3060"], ["Interfone", "BG Segurança", "11 91242-4052"], ["Fitness", "Delta", "11 5661-0104"], ["Jardim", "Carlos", "11 97050-3436"], ["Bombas", "Sanneb", "11 94794-9486"], ["Elevador", "Otis", "0800 704 8783"], ["Ar-condicionado", "Carlos", "11 95808-8730"], ["Reconhecimento facial", "HD Security", "11 91967-0904"], ["Limpeza e dedetização", "Imperial", "11 94022-6199"], ["Extintores e mangueiras", "Alphatech", "11 97674-1057"], ["Fachada e construtora", "P4", ""], ["Seguro", "Tokio Marine", ""], ["Engenharia", "HN Engenharia", "11 98032-8772"], ["Lavanderia", "OMO", ""]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-marques-de-marialva", "nome": "Marquês de Marialva", "bairro": "Itaim Bibi", "end": "Rua Tabapuã, 266", "cnpj": "54.750.930/0001-91", "gestor": "Guilherme", "resp": "Amanda", "adm": "Zlar", "email": "marquesdemarialvacondominio@gmail.com", "forn": [["Elevador", "Otis", ""], ["Ar-condicionado", "Leonardo", ""], ["Limpeza e dedetização", "Império", ""], ["Portões", "Total Tec", "11 3832-3240"]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-nex-one-gentil-de-moura", "nome": "Nex One Gentil de Moura", "bairro": "Ipiranga", "end": "Av. Dr. Gentil de Moura, 114", "cnpj": "51.137.592/0001-29", "gestor": "Guilherme", "resp": "Amanda", "adm": "Predial Casa Branca", "email": "condominionexonegentildemoura@gmail.com", "forn": [["Alarme de incêndio", "BG Segurança", "11 91242-4052"], ["Gerador", "CS Energy", "11 99508-3060"], ["Interfone", "BG Segurança", "11 91242-4052"], ["Fitness", "Delta", "11 5661-0104"], ["Jardim", "Carlos", "11 97050-3436"], ["Bombas e pressurização", "Saneb", "11 94794-9486"], ["Elevador", "Otis", "0800 704 8783"], ["Ar-condicionado", "Clima Soluções", "11 98133-9137"], ["Limpeza e dedetização", "Impacto", "11 93054-6252"], ["Extintores e mangueiras", "Alphatec", "11 97674-1057"], ["Fachada e construtora", "P4", ""], ["Para-raios e brigada", "Water Fire", "11 99012-2139"], ["Teste de ancoragem", "Bueno Freitas", "11 98588-4848"], ["AVCB", "Water Fire", "11 99012-2139"]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-spot-ipiranga", "nome": "Spot Ipiranga", "bairro": "Ipiranga", "end": "Rua Marquesa de Santos, 150", "cnpj": "22.931.624/0001-65", "gestor": "Guilherme", "resp": "Amanda", "adm": "Predial Casa Branca", "email": "condominiospotipiranga@gmail.com", "forn": [["Alarme de incêndio", "AMJ Amorim", ""], ["Gerador", "CS Energy", ""], ["Interfone", "BG Segurança", "11 91242-4052"], ["Fitness", "Delta", "11 5661-0104"], ["Jardim", "Carlos", "11 97050-3436"], ["Bombas e pressurização", "Norte RL", "0800 190 1983"], ["Elevador", "TK Elevadores", ""], ["Ar-condicionado", "Carlos", "11 95808-8730"], ["Limpeza e dedetização", "Impacto", "11 93054-6252"], ["Extintores e mangueiras", "Alfatec", "11 97674-1057"], ["Fachada", "Repinte", ""], ["Aquecedor de água", "SVA Energia", ""], ["AVCB, para-raios e brigada", "Water Fire", "11 99012-2139"], ["Seguro", "HDI Seguros", ""], ["Lavanderia", "OMO", ""]], "sind": "MM Administração", "torres": [], "_d": "solar"}, {"id": "r-walk-residencial", "nome": "Walk Residencial", "bairro": "Vila Dom Pedro I", "end": "R. Visconde de Pirajá, 538", "cnpj": "63.412.923/0001-70", "gestor": "Guilherme", "resp": "Amanda", "adm": "Verti", "email": "condominiowalkaltodoipiranga@gmail.com", "forn": [["Alarme de incêndio", "Abratec", "11 4437-2375"], ["Fitness", "Queens", ""], ["Bombas e piscina", "CIA Filtros", "11 98461-9006"], ["Elevador", "Atlas", "11 97397-2631"], ["Limpeza e dedetização", "Powertec", "11 98754-7886"]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-walk-office", "nome": "Walk Office", "bairro": "Ipiranga", "end": "Av. Dr. Gentil de Moura, 186", "cnpj": "63.412.923/0004-13", "gestor": "Guilherme", "resp": "Amanda", "adm": "Verti", "email": "condominiowalkoffice@gmail.com", "forn": [["Alarme de incêndio", "Abratec", "11 4437-2375"], ["Elevador", "Atlas", "11 97397-2631"], ["Limpeza e dedetização", "Powertec", "11 98754-7886"]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-merit-residencial", "nome": "Merit Residencial", "bairro": "Ipiranga", "end": "R. Delmira Ferreira, 57", "cnpj": "56.148.549/0001-82", "gestor": "Guilherme", "resp": "Amanda", "adm": "Verti", "email": "condominiomeritsantacruz@gmail.com", "forn": [["Fitness", "Delta", "11 5661-0104"], ["Elevador", "Otis", "0800 704 8783"], ["Limpeza (avulsos)", "Imperial", "11 3983-4200"], ["Portões", "Marcilan - Max Portões", "11 98039-1604"]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-merit-studios", "nome": "Merit Studios", "bairro": "Cursino", "end": "Rua Vergueiro, 6336", "cnpj": "58.930.144/0001-27", "gestor": "Guilherme", "resp": "Amanda", "adm": "Verti", "email": "meritsantacruzstudiosnr@gmail.com", "forn": [["Elevador", "Otis", "0800 704 8783"], ["Portões", "Marcilan - Max Portões", "11 98039-1604"]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-nouveaux-ipiranga", "nome": "Nouveaux Ipiranga", "bairro": "Ipiranga", "end": "Rua Salvador Simões, 1213", "cnpj": "14.054.501/0001-65", "gestor": "Jefferson Moreira", "resp": "", "adm": "Guastelli", "email": "condominionouveaux@gmail.com", "forn": [["Gerador", "Gerapeças", ""], ["Interfone e segurança", "ORUN", ""], ["Fitness", "FITWalk", ""], ["Jardim", "Noseli Jardinagem", ""], ["Bombas e piscina", "Adrotech", ""], ["Elevador", "Atlas Schindler", ""], ["Ar-condicionado", "Expansão", ""], ["Limpeza e dedetização", "Jupiter", ""], ["Extintores e mangueiras", "Extinbel", ""], ["Fachada", "Repinte", ""], ["Pressurização", "HERO", ""], ["Para-raios, brigada e seguro", "Vila Velha", ""]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-attitude-home", "nome": "Attitude Home", "bairro": "", "end": "Rua Dr. Alfredo de Castro, 135", "cnpj": "58.354.265/0001-78", "gestor": "Jefferson Moreira", "resp": "", "adm": "Verti", "email": "condominioattitude@gmail.com", "forn": [], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-attitude-office", "nome": "Attitude Office", "bairro": "", "end": "Rua Dr. Alfredo de Castro, 135", "cnpj": "58.354.265/0001-78", "gestor": "Jefferson Moreira", "resp": "", "adm": "Verti", "email": "condominioattitude@gmail.com", "forn": [], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-nex-one-vila-madalena", "nome": "Nex One Vila Madalena", "bairro": "Vila Madalena", "end": "Rua Valdir Niemeyer, 70", "cnpj": "48.740.331/0001-94", "gestor": "Jefferson Moreira", "resp": "", "adm": "OMA", "email": "condominionexonevilamadalena@gmail.com", "forn": [["Gerador e pressurização", "Abratec", ""], ["Interfone e segurança", "BG Segurança", ""], ["Fitness", "Delta", ""], ["Jardim", "Casarotto Garden", ""], ["Elevador", "Otis", ""], ["Ar-condicionado", "Leonardo", ""], ["Limpeza e dedetização", "Império", ""], ["Extintores e mangueiras", "Contra Fogo", ""], ["Bombas", "TecnoBombas", ""], ["Para-raios e brigada", "Vila Velha", ""], ["AVCB", "Bombeiros", ""]], "sind": "MM Administração", "torres": [], "_d": "nextone"}, {"id": "r-grand-vitrali", "nome": "Grand Vitrali", "bairro": "Planalto Paulista", "end": "Av. Jamaris, 407", "cnpj": "58.914.249/0001-92", "gestor": "Jefferson Moreira", "resp": "", "adm": "Bervel", "email": "grandvitralicondominio@gmail.com", "forn": [["Alarme de incêndio", "Santa Fé", "11 91637-3950"], ["Gerador", "Alpha Geradores", "11 97511-8430"], ["Interfone", "HD Security", "11 94000-3029"], ["Fitness", "DN Fitness", "11 91372-7773"], ["Jardim", "Liro Paisagismo", "11 96966-2141"], ["Bombas", "Elohidro", "11 94745-5175"], ["Leitura de água", "IDcom", ""], ["Elevador", "Atlas", "11 93332-8527"], ["Ar-condicionado", "Tradição", "11 99882-9885"], ["Aquecedor", "Mantherm", "11 94787-4920"], ["Limpeza e dedetização", "Premium", "11 95431-1626"], ["Extintores e mangueiras", "Alfatec", "11 97674-1057"]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-aimbere", "nome": "Aimberê", "bairro": "", "end": "Rua Aimberê, 135", "cnpj": "54.329.884/0001-51", "gestor": "Jefferson Moreira", "resp": "", "adm": "Predial Casa Branca", "email": "condominioaimbereyou@gmail.com", "forn": [["Gerador", "CS Energy", ""], ["CFTV", "BG Segurança", ""], ["Fitness", "Delta", ""], ["Jardim", "Native Garden Design", ""], ["Bombas", "Requinte Bombas", ""], ["Elevador", "Atlas", ""], ["Ar-condicionado", "AR1", ""], ["Aquecedor", "ARV", ""], ["Limpeza e dedetização", "PRO Service", ""], ["Extintores e mangueiras", "Renovar", ""], ["Brigada", "Water Fire", ""], ["Piscina", "LTM Piscinas", ""]], "sind": "MM Administração", "torres": [], "_d": ""}, {"id": "r-hello-higienopolis", "nome": "Hello Higienópolis", "bairro": "Higienópolis", "end": "Rua Jaguaribe, 495", "cnpj": "51.373.141/0001-90", "gestor": "Jefferson Moreira", "resp": "", "adm": "Lello", "email": "hellohigienopoliscondominio@gmail.com", "forn": [["Alarme de incêndio e pressurização", "RBS", ""], ["Interfone e CFTV", "BG Segurança", ""], ["Fitness", "Delta", ""], ["Jardim", "Bruno Jardinagem", ""], ["Elevador", "Atlas", ""], ["Limpeza e dedetização", "Jupiter", ""], ["Extintores e mangueiras", "Phavali", ""], ["Bombas", "Sanneb", ""], ["AVCB", "Bombeiros", ""]], "sind": "MM Administração", "torres": [], "_d": ""}];
+const condosSeed=()=>REAL.map(({_d,...c})=>({...c,forn:c.forn.map(r=>r.slice()),torres:[],docs:_d?CONDOS0.find(x=>x.id===_d).docs.map(d=>({t:"Exemplo: "+d.t,x:d.x})):[]}));
+/* unidades e moradores (exemplo) */
+const NOMES=["Ana","Bruno","Carla","Daniel","Eduarda","Felipe","Gabriela","Henrique","Isabela","João","Larissa","Lucas","Mariana","Mateus","Natália","Otávio","Paula","Rafael","Sabrina","Thiago","Vitória","Marcos","Renato","Camila","Diego","Letícia","Rodrigo","Priscila","Caio","Júlia"];
+const SOBRE=["Silva","Santos","Oliveira","Souza","Lima","Pereira","Costa","Ferreira","Almeida","Ribeiro","Carvalho","Gomes","Martins","Araújo","Barbosa","Rocha","Mendes","Nogueira","Moraes","Tavares"];
+const hsh=t=>{let h=2166136261;for(const ch of t)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+const NOTION_UN={"r-klabin-paulista":[["104","Reparo na unidade (processo) e materiais danificados da unidade 104 (compras)"],["1201","Obra aprovada com ressalva em 23/03, com memorial descritivo"]],
+"r-pacoba":[["12","Reforma por vazamento: orçamento de reparo dos móveis planejados"]],
+"r-brise-mascote":[["34","Alteração de fachada (sacada branca), confirmada com foto; não regularizou a cor"],["96","Verificar vazamento"],["116","Conferir se está em obra (ligado ao vazamento do 96)"],["146","Parede danificada pelo vazamento do 156"],["156","Cobrar o reparo da parede do 146 pelos danos do vazamento"]],
+"r-my-one-perdizes":[["808","Notificação em 14/09, prazo 19/09: uso da geladeira do salão"]],
+"r-merit-studios":[["410","Orçamento de reparo da infiltração"]],
+"r-marques-de-marialva":[["42","Contrato e último aditivo da administração externa; restituição da multa pela vaga de moto"]],
+"r-my-one-bela-vista":[["1002","Interfone com defeito (BG Seg); retorno à unidade pelo conselho"]],
+"r-nouveaux-ipiranga":[["171A","Pauta de assembleia: danos causados pelo portão de veículo"]],
+"r-grand-vitrali":[["2214","Multa (pauta de assembleia)"]],
+"r-aimbere":[["2604","Multa (pauta de assembleia)"],["201","Interfone sem funcionar (passado ao Cardoso em 03/12/2025)"],["205","Interfone sem funcionar"],["208","Interfone sem funcionar"],["310","Interfone sem funcionar"],["315","Interfone sem funcionar"],["403","Interfone sem funcionar"],["409","Interfone sem funcionar"],["1203","Interfone sem funcionar"],["2404","Interfone sem funcionar"]],
+"r-hello-higienopolis":[["202","Multa recorrente: placas"],["302","Multa recorrente: placa"],["603","Multa recorrente: ar-condicionado instalado em cima"]]};
+const nuCard=c=>{const L=NOTION_UN[c.id]||[];return L.length?`<div class="card" style="margin-bottom:16px"><h3>Apartamentos citados no Notion (${L.length})</h3><p class="note" style="margin:4px 0 10px">Anotações da equipe encontradas nas páginas deste condomínio. O Notion não traz nome de morador nem telefone.</p><div class="scroll"><table><thead><tr><th>Apto</th><th>O que diz o Notion</th></tr></thead><tbody>${L.map(([a,x])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(x)}</td></tr>`).join("")}</tbody></table></div></div>`:""};
+const nUn=c=>(c.torres||[]).reduce((a,t)=>a+t.a*t.p,0);
+const aptos=t=>{const r=[];for(let a=t.a;a>=1;a--){const f=[];for(let k=1;k<=t.p;k++)f.push(a*10+k);r.push([a,f])}return r};
+const unLabel=(c,t,ap)=>(c.torres.length>1?t.n+", ":"")+"apto "+ap;
+function morador(c,t,ap){const ov=(st.mor||{})[c.id+"|"+t.n+"|"+ap];const h=hsh(c.id+t.n+ap);
+  const base=h%11===0?null:{nome:NOMES[h%NOMES.length]+" "+SOBRE[(h>>5)%SOBRE.length],tipo:h%4===0?"Inquilino":"Proprietário",tel:"(11) 9"+String(1000+h%9000)+"-"+String(1000+(h>>9)%9000),atraso:h%13===0};
+  return ov?{...base,...ov}:base}
+function osDaUn(c,t,ap){const re=new RegExp("apto "+ap+"\\b");return st.os.filter(o=>o.c===c.nome&&re.test((o.un||"")+" "+o.t)&&(c.torres.length<2||((o.un||o.t).includes(t.n))))}
+const SETORES=["Financeiro","Administrativo","Manutenção","Jurídico","Comercial"];
+const PAPEIS={admin:{n:"Administração geral",tabs:["geral","conversas","os","moradores","condominios","servicos","equipe","assistente"]},atend:{n:"Atendente",tabs:["conversas","os","moradores","condominios"]},fin:{n:"Financeiro",setor:"Financeiro",tabs:["os","conversas"]},man:{n:"Manutenção",setor:"Manutenção",tabs:["os"]},gestor:{n:"Gestor de carteira",tabs:["geral","conversas","os","moradores","condominios"]}};
+const TABS={geral:"Visão geral",conversas:"Conversas",os:"Ordens de serviço",moradores:"Moradores",condominios:"Condomínios",servicos:"Serviços",equipe:"Equipe e perfis",assistente:"Assistente de IA"};
+const ST0=()=>({v:1,real:1,nome:"MM Administração",modo:"auto",voz:"",
+ condos:condosSeed(),mor:{},
+ servicos:[{n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"},{n:"Gestão financeira",d:"Especialistas em finanças para gerir e melhorar a saúde financeira: contabilidade precisa, controle de despesas e orçamento.",s:"Financeiro"},{n:"Manutenção predial",d:"Inspeções regulares, reparos e manutenção preventiva para preservar a segurança e valorizar o patrimônio.",s:"Manutenção"},{n:"Atendimento personalizado",d:"Atendimento e suporte 24h para o seu condomínio, com respostas rápidas aos moradores.",s:"Administrativo"},{n:"Assessoria jurídica condominial",d:"Assessoria jurídica para condomínios desde 2009: notificações, cobranças e regulamentos.",s:"Jurídico"},{n:"Gestão de contratos e compras",d:"Contratos com fornecedores, compras e processos organizados e transparentes.",s:"Administrativo"}],
+ equipe:[{n:"Elisangela Medina",p:"admin",s:"Administrativo"},{n:"Jefferson Moreira",p:"admin",s:"Manutenção"},{n:"Rodolfo",p:"gestor",s:"Manutenção"},{n:"Guilherme",p:"gestor",s:"Manutenção"},{n:"Amanda",p:"atend",s:"Administrativo"},{n:"Nathalia",p:"atend",s:"Administrativo"},{n:"Carla",p:"fin",s:"Financeiro"},{n:"Bruno",p:"man",s:"Manutenção"}],
+ estilo:["Chamamos o morador pelo primeiro nome.","Frases curtas e simpáticas, sem linguagem de robô.","Quando tem link, mandamos o link e explicamos em uma frase o que fazer.","Nunca prometemos prazo que não está escrito nos documentos."],
+ osN:1004,
+ os:[{n:1001,pr:"Urgente",t:"Vazamento na garagem, subsolo 2",s:"Manutenção",r:"Bruno",st:"Em andamento",c:"Nex One Vila Madalena",o:"WhatsApp",d:"2026-12-15"},{n:1002,pr:"Alta",t:"Acordo de taxas em atraso, apto 34",s:"Financeiro",r:"Carla",st:"Aberta",c:"My One Perdizes",o:"WhatsApp",d:"2026-12-11"},{n:1003,pr:"Baixa",t:"Comprar computador para a recepção",s:"Administrativo",r:"Amanda",st:"Aberta",c:"",o:"Interna",d:"2026-12-20"},{n:1004,t:"Enviar edital da AGE de janeiro",s:"Administrativo",r:"Amanda",st:"Concluída",c:"Nex One Vila Madalena",o:"Interna",d:"2026-12-10"}],
+ convs:[{id:"c1",nome:"Paula",cond:"Nex One Vila Madalena",un:"apto 81",st:"IA",res:true,msgs:[{f:"me",x:"Posso fazer mudança no sábado?"},{f:"bot",x:"Pode sim, Paula! Mudanças são de segunda a sábado, das 8h às 17h, com agendamento de 48h pelo aplicativo ou na portaria.",src:"Regulamento Interno (2024)"}]},
+        {id:"c2",nome:"Marcos",cond:"My One Perdizes",un:"apto 34",st:"Equipe",setor:"Financeiro",msgs:[{f:"me",x:"Quero negociar as taxas atrasadas"},{f:"bot",x:"Marcos, acordos são feitos pelo nosso financeiro. Já passei sua conversa para a Carla, ela continua por aqui."}]}]
+});
+const KEY="portal-administradora-v1";
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+function mig(s){if(!s.real){const n=ST0();n.nome=s.nome==="Sua Administradora"?n.nome:s.nome;return mig2(n)}return mig2(s)}
+function mig2(s){if(s.servicos&&s.servicos[0]&&s.servicos[0].n==="Síndico profissional")s.servicos[0]={n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"};if(s.nome==="Sua Administradora"){s.nome="MM Administração";s.servicos=[{n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"},{n:"Gestão financeira",d:"Especialistas em finanças para gerir e melhorar a saúde financeira: contabilidade precisa, controle de despesas e orçamento.",s:"Financeiro"},{n:"Manutenção predial",d:"Inspeções regulares, reparos e manutenção preventiva para preservar a segurança e valorizar o patrimônio.",s:"Manutenção"},{n:"Atendimento personalizado",d:"Atendimento e suporte 24h para o seu condomínio, com respostas rápidas aos moradores.",s:"Administrativo"},{n:"Assessoria jurídica condominial",d:"Assessoria jurídica para condomínios desde 2009: notificações, cobranças e regulamentos.",s:"Jurídico"},{n:"Gestão de contratos e compras",d:"Contratos com fornecedores, compras e processos organizados e transparentes.",s:"Administrativo"}]}s.equipe=s.equipe.filter(p=>p.n!=="Diego");if(!s.equipe.some(p=>p.n==="Jefferson Moreira"))s.equipe.splice(1,0,{n:"Jefferson Moreira",p:"admin",s:"Manutenção"});s.os.forEach(o=>{if(o.r==="Diego")o.r="Elisangela Medina"});if(!s.equipe.some(p=>p.n==="Elisangela Medina"))s.equipe.unshift({n:"Elisangela Medina",p:"admin",s:"Administrativo"});if(!s.condos.some(c=>c.torres)){const seed=condosSeed();s.condos=s.condos.map(c=>{const m=seed.find(x=>x.id===c.id);return m?{...m,docs:c.docs}:{...c,bairro:c.bairro||"",torres:[{n:"Torre única",a:Math.max(1,Math.ceil((+c.un||40)/4)),p:4}]}});seed.forEach(x=>{if(!s.condos.find(c=>c.id===x.id))s.condos.push(x)})}s.mor=s.mor||{};s.os.forEach(o=>{o.pr=o.pr||"Média";o.hist=o.hist||[{t:"",k:0,x:"OS aberta via "+o.o}];o.com=o.com||[]});s.v=2;return s}
+if(!st||!st.os)st=ST0();st=mig(st);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>esc(s).replace(/https:\/\/[^\s<]+[^\s<.,;:)!?]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g,"<br>");
+const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const hoje=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const brDate=s=>s?s.split("-").reverse().join("/"):"";
+const respDe=s=>(st.equipe.find(p=>p.s===s)||st.equipe[0]||{n:"Equipe"}).n;
+let sample=null,tts=null,dict=null;
+
+const canSite=()=>role==="admin";const MAPA=c=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([c.end,c.bairro,"São Paulo - SP"].filter(Boolean).join(", "));const FIXO={"r-grand-vitrali":"img/grand-vitrali.jpg","r-nex-one-consolacao-belas-artes":"img/nexone-consolacao.jpg","r-my-one-perdizes":"img/myone-perdizes.jpg","r-reference":"img/reference.jpg","r-brise-mascote":"img/brise-mascote.jpg","r-pacoba":"img/pacoba.jpg","r-klabin-paulista":"img/klabin-paulista.jpg","r-my-one-vila-mariana":"img/myone-vila-mariana.jpg","r-my-one-bela-vista":"img/myone-bela-vista.jpg","r-marques-de-marialva":"img/marques-marialva.jpg","r-nex-one-gentil-de-moura":"img/nexone-gentil.jpg","r-spot-ipiranga":"img/spot-ipiranga.jpg","r-hello-higienopolis":"img/hello-higienopolis.jpg","r-aimbere":"img/aimbere.jpg","r-nex-one-vila-madalena":"img/nexone-vila-madalena.jpg","r-walk-residencial":"img/walk-residencial.jpg","r-attitude-home":"img/attitude-home.jpg","r-attitude-office":"img/attitude-office.jpg","r-nouveaux-ipiranga":"img/nouveaux-ipiranga.jpg"};const SEMF="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23e6f2f1%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cfe6e4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%230e7c7b%22%20stroke-width%3D%226%22%20opacity%3D%22.55%22%3E%3Crect%20x%3D%22330%22%20y%3D%22120%22%20width%3D%22140%22%20height%3D%22230%22%20rx%3D%226%22/%3E%3Cpath%20d%3D%22M360%20160h20M420%20160h20M360%20200h20M420%20200h20M360%20240h20M420%20240h20M360%20280h20M420%20280h20M385%20350v-40h30v40%22/%3E%3Cpath%20d%3D%22M270%20350h260%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28370%20375%29%22%20fill%3D%22none%22%20stroke%3D%22%230e7c7b%22%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M0%2012h12l6-9h24l6%209h12v36H0z%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2229%22%20r%3D%2210%22/%3E%3C/g%3E%3Ctext%20x%3D%22400%22%20y%3D%22460%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22700%22%20fill%3D%22%230b5e5d%22%3ESem%20foto%3A%20abra%20o%20condom%C3%ADnio%20e%20toque%20em%20Trocar%20foto%3C/text%3E%3C/svg%3E",SEMFS="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23e6f2f1%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cfe6e4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%230e7c7b%22%20stroke-width%3D%226%22%20opacity%3D%22.55%22%3E%3Crect%20x%3D%22330%22%20y%3D%22120%22%20width%3D%22140%22%20height%3D%22230%22%20rx%3D%226%22/%3E%3Cpath%20d%3D%22M360%20160h20M420%20160h20M360%20200h20M420%20200h20M360%20240h20M420%20240h20M360%20280h20M420%20280h20M385%20350v-40h30v40%22/%3E%3Cpath%20d%3D%22M270%20350h260%22/%3E%3C/g%3E%3C/svg%3E";const FOTOC=(c,i)=>c.foto||FIXO[c.id]||SEMF;const FOTOV=c=>c.foto||FIXO[c.id]||SEMFS;
+const FOTOS=["img/portaria.jpg","img/rua.jpg","img/skyline.jpg","img/paulista.jpg"],FOTO=i=>FOTOS[i%FOTOS.length];
+function brand(){document.querySelectorAll(".bname").forEach(e=>e.textContent=st.nome)}
+
+/* ---------- SITE ---------- */
+function renderSite(){
+  $("sv").innerHTML=st.servicos.map(s=>`<div class="card"><h3>${esc(s.n)}</h3><p class="note" style="font-size:15px;margin:8px 0 0">${esc(s.d)}</p></div>`).join("");
+  const vis=st.condos.map((c,i)=>({c,i})).filter(x=>x.c.site);$("condominios").hidden=!vis.length;document.querySelectorAll('a[href="#condominios"]').forEach(a=>a.hidden=!vis.length);
+  $("cl").innerHTML=vis.map(({c,i})=>`<div class="card ccard"><div class="ph"><img src="${FOTOV(c)}" alt="" loading="lazy"><span class="pill">${esc(c.bairro||"São Paulo")}</span></div><div class="cb"><h3>${esc(c.nome)}</h3><p class="note" style="margin:6px 0 0">${esc(c.end||"")}</p>${c.end?`<a class="mapbtn sm" href="${MAPA(c)}" target="_blank" rel="noopener">Ver no mapa</a>`:""}</div></div>`).join("");
+}
+$("lead").onsubmit=e=>{e.preventDefault();newOS({t:`Proposta comercial: ${$("ln").value} (${$("lt").value})`,s:"Comercial",c:$("lc").value,o:"Site"});$("lok").textContent="Pedido recebido! A equipe vai entrar em contato.";e.target.reset()};
+
+function newOS(o){st.osN++;const os={n:st.osN,t:o.t,s:o.s,r:o.r||respDe(o.s),st:"Aberta",c:o.c||"",un:o.un||"",o:o.o||"Interna",d:o.d||"",pr:o.pr||"Média",com:[],hist:[{t:now(),k:Date.now(),x:"OS aberta via "+(o.o||"Interna")}]};st.os.unshift(os);save();if(view==="painel")renderPainel();toast("OS "+os.n+" criada para "+os.s);return os}
+
+/* ---------- CHAT ---------- */
+let C=null;
+const SUG=["Como alugo o salão de festas?","Quero a segunda via do boleto","Posso fazer obra no sábado?","Quando é a próxima assembleia?","Quero negociar uma dívida"];
+function conv(){return st.convs.find(c=>c.id===C.id)}
+function startChat(){
+  C={id:"c"+Date.now(),step:"nome"};
+  st.convs.unshift({id:C.id,nome:"",cond:"",un:"",st:"IA",msgs:[]});save();
+  bot("Oi! Aqui é o atendimento da "+st.nome+". Para começar, qual é o seu nome?");
+}
+function push(m){m.t=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});conv().t=now();conv().msgs.push(m);save();renderLog();if(view==="painel"&&tab==="conversas")renderPainel()}
+function bot(x,o={}){push({f:"bot",x,src:o.src||"",btns:o.btns||null});if(st.voz&&tts)tts.speak(x.replace(/https:\/\/\S+/g,"o link"),{voice:st.voz,language:"pt-BR"}).catch(()=>{})}
+function renderLog(){
+  if(!C)return;const cv=conv();if(!cv)return;
+  $("log").innerHTML=cv.msgs.map((m,i)=>{
+    const tt=m.t?`<span class="t">${esc(m.t)}</span>`:"";
+    if(m.f==="me")return`<div class="m me">${m.aud?`<span class="who">Áudio transcrito</span>`:""}${fmt(m.x)}${tt}</div>`;
+    if(m.f==="team")return`<div class="m team"><span class="who">${esc(m.who||"Equipe")}</span>${fmt(m.x)}</div>`;
+    const last=i===cv.msgs.length-1;
+    return`<div class="m bot">${fmt(m.x)}${m.src?`<span class="src">Fonte: ${esc(m.src)}</span>`:""}${tt}</div>${last&&m.btns?`<div class="btns">${m.btns.map(b=>`<button type="button" class="sm">${esc(b)}</button>`).join("")}</div>`:""}`;
+  }).join("")+(C.typing?`<div class="note">digitando…</div>`:"");
+  $("log").scrollTop=1e9;
+  $("chips").innerHTML=C.step==="livre"?SUG.map(s=>`<button type="button">${esc(s)}</button>`).join(""):"";
+  $("csub").textContent=cv.st==="Equipe"?"com a equipe":"online";
+}
+$("log").onclick=e=>{const b=e.target.closest(".btns button");if(b)hear(b.textContent)};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b)hear(b.textContent)};
+$("send").onsubmit=e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";hear(v)};
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{$("chat").hidden=false;$("fab").hidden=true;if(!C)startChat();else renderLog();$("txt").focus()});
+document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{$("chat").hidden=false;$("fab").hidden=true;if(!C)startChat();if(C.step==="livre")hear(b.dataset.ask);else{C.ask=b.dataset.ask;renderLog()}});
+$("cclose").onclick=()=>{$("chat").hidden=true;$("fab").hidden=false};
+$("cnew").onclick=startChat;
+
+function match(q){const qt=norm(q).split(" ").filter(w=>w.length>=2&&!["condominio","edificio","residencial","do","da","de","meu"].includes(w));if(!qt.length)return[];
+  return st.condos.map(c=>{const ct=norm(c.nome).split(" ");let s=0;qt.forEach(w=>{if(ct.some(t=>t.startsWith(w)||(w.length>3&&t.includes(w))))s++});return{c,s}}).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).map(r=>r.c)}
+
+async function hear(text,aud){
+  text=String(text).trim();if(!text||!C)return;
+  const cv=conv();const lastBtns=(cv.msgs[cv.msgs.length-1]||{}).btns;
+  push({f:"me",x:text,aud:!!aud});
+  if(C.step==="nome"){cv.nome=text.replace(/^(meu nome (é|e)|sou (o|a)?|aqui (é|e) (o|a)?)\s*/i,"").split(" ")[0].replace(/^./,c=>c.toUpperCase());C.step="cond";bot(`Prazer, ${cv.nome}! De qual condomínio você fala?`);return}
+  if(C.step==="cond"){
+    if(C.pend&&/^sim/i.test(text)){pickCond(C.pend);return}
+    const exact=st.condos.find(c=>c.nome===text);if(exact){pickCond(exact);return}
+    C.pend=null;const r=match(text);
+    if(r.length===1){C.pend=r[0];bot(`${r[0].nome}, foi isso que você quis dizer?`,{btns:["Sim","Não"]})}
+    else bot(r.length?"Achei mais de um. Qual deles?":"Não achei esse nome. Pode escrever o nome do condomínio ou do bairro? Alguns que atendemos:",{btns:(r.length?r.slice(0,6):st.condos.slice(0,6)).map(c=>c.nome)});
+    return}
+  if(C.step==="torre"){const c=st.condos.find(x=>x.id===C.cid);const t=c.torres.find(t=>norm(t.n)===norm(text))||c.torres.find(t=>norm(text).split(" ").some(w=>w.length&&norm(t.n).split(" ").slice(1).includes(w)));
+    if(!t){bot("Não encontrei. Escolha uma das opções:",{btns:c.torres.map(t=>t.n)});return}C.torre=t.n;C.step="un";bot(`${t.n}, certo. E o número do apartamento?`);return}
+  if(C.step==="un"){const c=st.condos.find(x=>x.id===C.cid);const t=c&&c.torres&&c.torres.find(t=>t.n===C.torre);const ap=+(text.match(/\d+/)||[])[0];
+    if(t){if(!ap||!aptos(t).some(([,f])=>f.includes(ap))){bot(`Não achei esse apartamento ${c.torres.length>1?"na "+t.n:"no "+c.nome}. Os números vão de ${t.p<10?"11":"11"} a ${t.a*10+t.p} (andar + final, ex.: 52 é 5º andar, final 2). Pode conferir?`);return}
+      text=unLabel(c,t,ap);const m=morador(c,t,ap);if(m&&norm(m.nome).split(" ")[0]!==norm(cv.nome))cv.obs="Nome diferente do cadastro da unidade ("+m.nome+")";}
+    cv.un=text;C.step="livre";save();if(C.ask){const a=C.ask;C.ask=null;bot(`Pronto, ${cv.nome}! Cadastro feito: ${cv.cond}, ${cv.un}.`);setTimeout(()=>hear(a),500);return}bot(`Pronto, ${cv.nome}! Cadastro feito: ${cv.cond}, ${cv.un}. Em que posso ajudar? Escolha uma opção ou escreva sua dúvida.`,{btns:["Segunda via do boleto","Reservar salão de festas","Regras de obra e mudança","Falar com uma pessoa"]});return}
+  if(C.step==="setor"){const s=SETORES.find(x=>norm(text).includes(norm(x)))||C.setor||"Administrativo";handoff(s,text);return}
+  if(cv.st==="Equipe")return;
+  const n=norm(text);
+  if(text==="Gerar segunda via"){const v=(st.condos.find(c=>c.nome===cv.cond)||{}).id==="r-nex-one-vila-madalena"?"1.120,00":"890,00";bot(`Aqui está, ${cv.nome}:\nCondomínio de janeiro/2027, ${cv.un}\nValor: R$ ${v}\nVencimento: 10/01/2027\nLinha digitável: 34191.79001 01043.510047 91020.150008 1 98760000112000\n\n(Simulação. No sistema real, o boleto vem do sistema de cobrança e sai em PDF aqui na conversa.)`);return}
+  if(text==="Falar com o financeiro"){handoff("Financeiro","Segunda via / dúvida de boleto");return}
+  if(/boleto|segunda via|2a via/.test(n)){bot(`Consigo gerar sua segunda via agora, ${cv.nome}. Quer que eu gere o boleto deste mês?`,{btns:["Gerar segunda via","Falar com o financeiro"]});return}
+  if(lastBtns&&SETORES.includes(text)){handoff(text,text);return}
+  if(text==="Falar com uma pessoa"){C.step="setor";bot("Claro! Sobre qual assunto?",{btns:SETORES.slice(0,4)});return}
+  C.typing=true;renderLog();
+  const r=await think(text);
+  C.typing=false;
+  if(st.modo==="obs"){cv.draft={q:text,...r};save();renderLog();if(view==="painel")renderPainel();return}
+  deliver(r);
+}
+function pickCond(c){const cv=conv();cv.cond=c.nome;C.pend=null;C.cid=c.id;C.torre=null;
+  if(c.torres&&c.torres.length>1){C.step="torre";bot(`Ótimo! Em qual ${/bloco/i.test(c.torres[0].n)?"bloco":"torre"} você mora?`,{btns:c.torres.map(t=>t.n)})}
+  else{C.torre=c.torres&&c.torres[0]?c.torres[0].n:null;C.step="un";bot("Ótimo! E qual é o número do seu apartamento? Se tiver torre ou bloco, pode mandar junto.")}}
+function deliver(r){
+  const cv=conv();
+  if(r.encaminhar){C.setor=r.setor;C.resumo=r.resumo_para_equipe;C.step="setor";bot(r.resposta,{src:r.fonte,btns:(r.opcoes&&r.opcoes.length?r.opcoes:SETORES.slice(0,4)).slice(0,4)});}
+  else{cv.res=true;save();bot(r.resposta,{src:r.fonte,btns:r.opcoes&&r.opcoes.length?r.opcoes.slice(0,3):null})}
+}
+function handoff(s,escolha){
+  const cv=conv();C.step="livre";cv.st="Equipe";cv.setor=s;
+  const os=newOS({t:`${C.resumo||escolha} (${cv.nome}, ${cv.un})`,s,c:cv.cond,o:"WhatsApp"});
+  cv.os=os.n;save();
+  bot(`Combinado, ${cv.nome}! Abri o atendimento nº ${os.n} para o setor ${s}. ${os.r} continua com você por aqui.`);
+}
+function docsOf(nome){const c=st.condos.find(c=>c.nome===nome);return c?c.docs:[]}
+function prompt(q){
+  const cv=conv();
+  const hist=cv.msgs.slice(-10).map(m=>(m.f==="me"?"Morador: ":"Atendimento: ")+m.x).join("\n");
+  return `Você é o assistente virtual de atendimento da "${st.nome}", empresa de sindicatura profissional (síndico profissional) dos condomínios atendidos, conversando por WhatsApp com um morador.
+Morador: ${cv.nome}, unidade ${cv.un}, condomínio ${cv.cond}.
+JEITO DE RESPONDER DA EQUIPE (imite):
+${st.estilo.map(s=>"- "+s).join("\n")}
+REGRAS
+- Português do Brasil, como uma pessoa da equipe, no máximo 4 frases curtas, sem markdown nem asteriscos.
+- Use SOMENTE os documentos abaixo. Links: copie exatamente.
+- Se não estiver nos documentos ou exigir uma pessoa (dívida, acordo, reclamação, conserto, urgência, pedido para falar com alguém): não invente, diga que vai passar para a equipe, encaminhar=true, escolha o setor (Financeiro, Administrativo, Manutenção, Jurídico) e dê 2 a 4 opções curtas.
+- Pergunta vaga: peça esclarecimento com opções, encaminhar=false.
+DOCUMENTOS DO CONDOMÍNIO ${cv.cond}
+${docsOf(cv.cond).map(d=>`### ${d.t}\n${d.x}`).join("\n\n")}
+CONVERSA
+${hist}
+NOVA MENSAGEM
+${q}
+Responda APENAS com JSON válido:
+{"resposta":"...","fonte":"título do documento ou vazio","encaminhar":false,"setor":"","opcoes":[],"resumo_para_equipe":"uma frase"}`;
+}
+function local(q){const cv=conv();const qt=norm(q).split(" ").filter(w=>w.length>3);let best={s:0};
+  docsOf(cv.cond).forEach(d=>d.x.split("\n").filter(p=>p.length>40).forEach(p=>{const n=norm(p);let s=0;qt.forEach(w=>{if(n.includes(w.slice(0,6)))s++});if(s>best.s)best={s,p,d:d.t}}));
+  if(best.s>=2)return{resposta:`${cv.nome}, encontrei isto: ${best.p.replace(/^Art\. \d+\.\s*/,"")}`,fonte:best.d,encaminhar:false};
+  return{resposta:`${cv.nome}, essa eu não encontrei nos documentos. Vou te passar para a equipe. Sobre o que é?`,encaminhar:true,opcoes:SETORES.slice(0,4),resumo_para_equipe:q}}
+async function think(q){if(!sample)return local(q);
+  try{const r=await sample(prompt(q),{cache:false});const t=r.text,a=t.indexOf("{"),b=t.lastIndexOf("}");return JSON.parse(t.slice(a,b+1))}
+  catch(e){if(e&&e.code==="not_granted")sample=null;return local(q)}}
+
+let heard="";
+$("mic").onclick=()=>{if(!dict)return;if($("mic").classList.contains("on")){dict.stop().catch(()=>{});return}heard="";dict.start().catch(()=>{})};
+
+/* ---------- PAINEL ---------- */
+const ICON={geral:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',conversas:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',os:'<path d="M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"/>',moradores:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/>',condominios:'<path d="M4 21V5l8-3v19M12 21h8V9l-8-2M8 8v1M8 12v1M8 16v1M16 12v1M16 16v1"/>',servicos:'<path d="M14 7l3-3 3 3-3 3zM4 20l9-9M7 4a3 3 0 0 0 4 4L4 15l2 2 7-7a3 3 0 0 0 4 4"/>',equipe:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',assistente:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h0M15 13h0"/>'};
+const PRS=["Baixa","Média","Alta","Urgente"];
+let q="",fs="",fr="",fp="",drawerOS=null;
+const now=()=>new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const has=(...xs)=>!q||xs.some(x=>norm(x||"").includes(norm(q)));
+const late=o=>o.d&&o.st!=="Concluída"&&o.d<hoje();
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2600)}
+function moradores(){const m={};st.convs.forEach(c=>{if(!c.nome)return;const k=c.nome+"|"+c.cond+"|"+c.un;if(!m[k])m[k]={nome:c.nome,cond:c.cond,un:c.un,n:0,ult:c.t||"",os:[]};m[k].n++;if(c.os)m[k].os.push(c.os)});return Object.values(m)}
+function counts(){return{conversas:st.convs.filter(c=>c.draft||(c.st==="Equipe"&&c.msgs.length&&c.msgs[c.msgs.length-1].f==="me")).length,os:st.os.filter(o=>canSee(o)&&o.st==="Aberta").length}}
+
+let view="site",tab="geral",role="admin",selConv=null,selCond=null,user=null;
+try{user=sessionStorage.getItem("painelUser")}catch(e){}
+const mail=n=>norm(n).replace(/ /g,".")+"@mmadministracao.com.br";
+const ME=()=>st.equipe.find(p=>p.n===user);
+function doLogin(n){const p=st.equipe.find(x=>x.n===n);if(!p)return;cg=null;selCond=null;user=p.n;role=p.p;try{sessionStorage.setItem("painelUser",user)}catch(e){};route()}
+$("role").innerHTML=Object.entries(PAPEIS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join("");
+$("role").onchange=()=>{role=$("role").value;const t=PAPEIS[role].tabs;if(!t.includes(tab))location.hash="painel-"+t[0];else renderPainel()};
+$("q").oninput=()=>{q=$("q").value;renderPainel()};
+function canSee(o){const s=PAPEIS[role].setor;return !s||o.s===s||o.setor===s}
+
+function renderPainel(){
+  const P=PAPEIS[role],cn=counts();
+  $("pnav").innerHTML=P.tabs.map(t=>`<a href="#painel-${t}" ${t===tab?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[t]}</svg>${TABS[t]}${cn[t]?`<span class="cnt">${cn[t]}</span>`:""}</a>`).join("");
+  $("ptitle").textContent=TABS[tab];
+  const me=ME();$("av").textContent=(me?me.n:P.n)[0];$("av").title=(me?me.n+" · ":"")+P.n;
+  const f={geral:vGeral,conversas:vConv,os:vOS,moradores:vMor,condominios:vCond,servicos:vServ,equipe:vEquipe,assistente:vAssist}[tab];
+  $("pv").innerHTML=f();
+  if(drawerOS)drawer();
+}
+function vGeral(){
+  const ab=st.os.filter(o=>o.st!=="Concluída");const ia=st.convs.filter(c=>c.res&&c.st==="IA").length;const tot=st.convs.filter(c=>c.msgs.length>1).length||1;
+  const por=SETORES.map(s=>[s,ab.filter(o=>o.s===s).length]);const mx=Math.max(1,...por.map(p=>p[1]));
+  const alerts=[...st.os.filter(late).map(o=>[`OS ${o.n} está atrasada: ${o.t}`,`data-os="${o.n}"`,"Abrir"]),
+    ...st.os.filter(o=>o.pr==="Urgente"&&o.st!=="Concluída"&&!late(o)).map(o=>[`OS ${o.n} é urgente: ${o.t}`,`data-os="${o.n}"`,"Abrir"]),
+    ...st.convs.filter(c=>c.draft).map(c=>[`${c.nome} espera aprovação de uma resposta da IA`,`data-goconv="${c.id}"`,"Ver conversa"]),
+    ...st.convs.filter(c=>c.st==="Equipe"&&c.msgs.length&&c.msgs[c.msgs.length-1].f!=="team").map(c=>[`${c.nome} (${c.cond}) espera resposta da equipe`,`data-goconv="${c.id}"`,"Responder"])];
+  const feed=st.os.flatMap(o=>(o.hist||[]).map(h=>({...h,n:o.n,ot:o.t}))).slice(0,400).sort((a,b)=>(b.k||0)-(a.k||0)).slice(0,8);
+  const hr=new Date().getHours(),sd=hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite",me=ME();
+  return`<div class="pban" style="background-image:url(img/rua.jpg)"><h2>${sd}${me?", "+esc(me.n.split(" ")[0]):""}</h2><p>${ab.length} OS abertas e ${st.convs.filter(c=>c.st==="Equipe").length} conversas com a equipe nos ${st.condos.length} condomínios.</p></div>
+  <div class="grid">
+   <div class="card kpi"><b>${ab.length}</b><span>OS abertas</span></div>
+   <div class="card kpi"><b>${st.os.filter(late).length}</b><span>OS atrasadas</span></div>
+   <div class="card kpi"><b>${Math.round(ia/tot*100)}%</b><span>conversas resolvidas só pela IA</span></div>
+   <div class="card kpi"><b>${st.convs.filter(c=>c.st==="Equipe").length}</b><span>conversas com a equipe</span></div>
+  </div>
+  <h3 style="margin:24px 0 10px">Precisa de atenção</h3>
+  ${alerts.length?alerts.map(a=>`<div class="alert"><span>${esc(a[0])}</span><button class="sm" type="button" ${a[1]}>${a[2]}</button></div>`).join(""):'<p class="note">Nada pendente agora.</p>'}
+  <div class="grid" style="margin-top:16px">
+   <div class="card"><h3 style="margin-bottom:10px">OS abertas por setor</h3>${por.map(([s,n])=>`<div class="bar"><span>${s}</span><span><i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join("")}</div>
+   <div class="card"><h3 style="margin-bottom:6px">Atividade recente</h3><ul class="feed">${feed.map(h=>`<li><b>OS ${h.n}</b> · ${esc(h.x)}<br><span class="note">${h.t?esc(h.t)+" · ":""}${esc(h.ot)}</span></li>`).join("")||'<li class="note">Sem atividade.</li>'}</ul></div>
+  </div>
+  <p class="note">Números de exemplo, que mudam conforme você usa o atendimento do site.</p>`;
+}
+function vConv(){
+  const list=st.convs.filter(c=>c.msgs.length&&(PAPEIS[role].setor?c.setor===PAPEIS[role].setor:true)&&has(c.nome,c.cond,c.un,...c.msgs.map(m=>m.x)));
+  if(!selConv||!list.find(c=>c.id===selConv))selConv=list[0]&&list[0].id;
+  const c=list.find(c=>c.id===selConv);
+  return`<div class="inbox"><div>${list.length?list.map(x=>{const wait=x.st==="Equipe"&&x.msgs[x.msgs.length-1].f==="me";return`<button class="conv" type="button" data-conv="${x.id}" aria-pressed="${x.id===selConv}"><b>${esc(x.nome||"Novo contato")}</b> <span class="pill ${x.st==="Equipe"?"hot":""}">${x.st==="Equipe"?"Equipe"+(x.setor?" · "+esc(x.setor):""):"IA"}</span>${x.draft?' <span class="pill ink">sugestão</span>':""}${wait?' <span class="pill ink">aguardando</span>':""}<br><span class="note">${esc(x.cond)} ${esc(x.un)}</span><br><span class="note">${esc((x.msgs[x.msgs.length-1].x||"").slice(0,60))}</span></button>`}).join(""):'<p class="note">Nenhuma conversa encontrada. Abra o atendimento no site para testar.</p>'}</div>
+  <div>${c?`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(c.nome)} · ${esc(c.cond)} · ${esc(c.un)}</h3>${c.os?`<button class="sm" type="button" data-os="${c.os}">OS ${c.os}</button>`:`<button class="sm" type="button" data-act="mkos">Abrir OS</button>`}</div>
+   <div class="thread" style="margin-top:12px">${c.msgs.map(m=>`<div class="m ${m.f}">${m.f==="team"?`<span class="who">${esc(m.who)}</span>`:m.f==="bot"?'<span class="who">IA</span>':""}${fmt(m.x)}${m.src?`<span class="src">Fonte: ${esc(m.src)}</span>`:""}${m.t?`<span class="t">${esc(m.t)}</span>`:""}</div>`).join("")}</div>
+   ${c.draft?`<div class="draft" style="margin-top:10px"><label for="dtx">Sugestão da IA (fase 1)${c.draft.fonte?" · fonte: "+esc(c.draft.fonte):""}</label><textarea id="dtx" rows="3">${esc(c.draft.resposta)}</textarea><div class="row" style="margin-top:8px"><button class="pri" type="button" data-act="dok">Enviar</button><button type="button" data-act="dno">Descartar</button></div><p class="note">Se mudar o texto, a correção vira exemplo de estilo para a IA.</p></div>`:""}
+   <form class="row" data-form="reply" style="margin-top:10px"><input name="x" placeholder="Responder como equipe" aria-label="Responder como equipe" style="flex:1 1 200px"><button type="submit">Enviar</button>${c.st==="IA"?'<button type="button" data-act="assume">Assumir conversa</button>':'<button type="button" data-act="toia">Devolver para a IA</button>'}</form>
+   <div class="row" style="margin-top:8px">${["Olá! Já estou vendo seu caso.","Pode me mandar uma foto do problema?","Resolvido! Precisa de mais alguma coisa?"].map(t=>`<button class="sm" type="button" data-quick="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`:""}</div></div>`;
+}
+function vOS(){
+  const vis=st.os.filter(o=>canSee(o)&&(!fs||o.s===fs)&&(!fr||o.r===fr)&&(!fp||o.pr===fp)&&has(o.t,o.c,o.r,String(o.n)));
+  const card=o=>`<div class="os" data-os="${o.n}" tabindex="0" role="button" aria-label="Abrir OS ${o.n}"><div class="row" style="justify-content:space-between;gap:6px"><span class="note">OS ${o.n}</span><span class="pill pr-${o.pr}">${o.pr}</span></div><b>${esc(o.t)}</b><span class="note">${esc(o.s)} · ${esc(o.r)}${o.c?" · "+esc(o.c):""}</span><br>${o.d?`<span class="note ${late(o)?"late":""}">${late(o)?"Atrasada · ":"Prazo "}${brDate(o.d)}</span> `:""}<span class="pill">${esc(o.o)}</span>${(o.com||[]).length?` <span class="note">· ${o.com.length} coment.</span>`:""}</div>`;
+  const col=s=>{const xs=vis.filter(o=>o.st===s).sort((a,b)=>PRS.indexOf(b.pr)-PRS.indexOf(a.pr));return`<div class="col"><h3>${s} · ${xs.length}</h3>${xs.map(card).join("")||'<p class="note">Nenhuma.</p>'}</div>`};
+  const sel=(id,lab,val,opts)=>`<div><label for="${id}">${lab}</label><select id="${id}" data-filter><option value="">Todos</option>${opts.map(o=>`<option ${o===val?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
+  return`<div class="filters">${PAPEIS[role].setor?"":sel("fs","Setor",fs,SETORES)}${sel("fr","Responsável",fr,st.equipe.map(p=>p.n))}${sel("fp","Prioridade",fp,PRS)}</div>
+  <details class="card" style="margin-bottom:16px"><summary>Nova OS (pedido interno ou de morador)</summary>
+   <form data-form="os" class="grid" style="margin-top:12px">
+    <div><label for="ot">O que precisa ser feito</label><input id="ot" name="t" required></div>
+    <div><label for="os_">Setor</label><select id="os_" name="s">${SETORES.map(s=>`<option>${s}</option>`).join("")}</select></div>
+    <div><label for="or">Responsável</label><select id="or" name="r">${st.equipe.map(p=>`<option>${esc(p.n)}</option>`).join("")}</select></div>
+    <div><label for="opr">Prioridade</label><select id="opr" name="pr">${PRS.map(p=>`<option ${p==="Média"?"selected":""}>${p}</option>`).join("")}</select></div>
+    <div><label for="oc">Condomínio</label><select id="oc" name="c"><option value="">Interno</option>${st.condos.map(c=>`<option>${esc(c.nome)}</option>`).join("")}</select></div>
+    <div><label for="od">Prazo</label><input id="od" name="d" type="date"></div>
+    <div style="align-self:end"><button class="pri" type="submit">Criar OS</button></div>
+   </form></details>
+  <div class="board">${col("Aberta")}${col("Em andamento")}${col("Concluída")}</div>`;
+}
+function drawer(){
+  const o=st.os.find(o=>o.n==drawerOS);const d=$("drawer");if(!o){d.hidden=true;drawerOS=null;return}
+  const opt=(arr,v)=>arr.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+  d.hidden=false;
+  d.innerHTML=`<div class="row" style="justify-content:space-between"><span class="note">OS ${o.n} · aberta via ${esc(o.o)}</span><button class="sm" type="button" data-dclose>Fechar</button></div>
+  <h2 style="margin:8px 0 14px;font-size:24px">${esc(o.t)}</h2>
+  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+   <div><label for="dst">Status</label><select id="dst" data-f="st">${opt(["Aberta","Em andamento","Concluída"],o.st)}</select></div>
+   <div><label for="dpr">Prioridade</label><select id="dpr" data-f="pr">${opt(PRS,o.pr)}</select></div>
+   <div><label for="dsr">Setor</label><select id="dsr" data-f="s">${opt(SETORES,o.s)}</select></div>
+   <div><label for="drs">Responsável</label><select id="drs" data-f="r">${opt(st.equipe.map(p=>p.n),o.r)}</select></div>
+   <div><label for="ddt">Prazo</label><input id="ddt" type="date" data-f="d" value="${esc(o.d)}"></div>
+   <div><label>Condomínio</label><div style="padding-top:8px">${esc(o.c||"Interno")}</div></div>
+  </div>
+  <h3 style="margin:20px 0 8px">Comentários</h3>
+  ${(o.com||[]).map(c=>`<div class="m team" style="max-width:100%;margin-bottom:6px"><span class="who">${esc(c.who)} · ${esc(c.t)}</span>${fmt(c.x)}</div>`).join("")||'<p class="note">Nenhum comentário.</p>'}
+  <form data-dcom class="row" style="margin-top:8px"><input name="x" placeholder="Escrever comentário" aria-label="Comentário" style="flex:1 1 200px" required><button type="submit">Comentar</button></form>
+  <h3 style="margin:20px 0 8px">Histórico</h3>
+  <ul class="hist">${(o.hist||[]).slice().reverse().map(h=>`<li>${h.t?esc(h.t)+" · ":""}${esc(h.x)}</li>`).join("")}</ul>`;
+}
+function logOS(o,x){(o.hist=o.hist||[]).push({t:now(),k:Date.now(),x})}
+$("drawer").addEventListener("change",e=>{const f=e.target.dataset.f;if(!f)return;const o=st.os.find(o=>o.n==drawerOS);const old=o[f];o[f]=e.target.value;logOS(o,`${{st:"Status",pr:"Prioridade",s:"Setor",r:"Responsável",d:"Prazo"}[f]}: ${f==="d"?brDate(old):old||"-"} → ${f==="d"?brDate(o[f]):o[f]}`);save();renderPainel();toast("OS atualizada")});
+$("drawer").addEventListener("click",e=>{if(e.target.closest("[data-dclose]")){drawerOS=null;$("drawer").hidden=true}});
+$("drawer").addEventListener("submit",e=>{e.preventDefault();const o=st.os.find(o=>o.n==drawerOS);const x=e.target.x.value.trim();if(!x)return;const me=ME()||{n:PAPEIS[role].n};(o.com=o.com||[]).push({who:me.n,t:now(),x});logOS(o,`Comentário de ${me.n}`);save();renderPainel()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&drawerOS){drawerOS=null;$("drawer").hidden=true}if(e.key==="Enter"&&e.target.matches&&e.target.matches(".os[data-os]")){drawerOS=e.target.dataset.os;drawer()}});
+let cq="",cb="",cg=null,cs="",ctab="info",ctorre=0,cap=null,mq="",mc="",mlim=60;
+function vMor(){
+  const conds=mc?st.condos.filter(c=>c.id===mc):st.condos;const qq=norm(mq||q);const rows=[];
+  for(const c of conds)for(const t of c.torres)for(const [,f] of aptos(t))for(const ap of f){const m=morador(c,t,ap);if(!m)continue;if(qq&&!norm(m.nome+" "+c.nome+" "+unLabel(c,t,ap)).includes(qq))continue;rows.push({c,t,ap,m})}
+  const talk=moradores();
+  return`<p class="note" style="margin-top:0">Cadastro de todas as unidades. Quem fala no WhatsApp é ligado à unidade certa pelo condomínio, torre e apartamento.</p>
+  <div class="filters"><div><label for="mq">Buscar morador</label><input id="mq" type="search" value="${esc(mq)}" placeholder="Nome, condomínio ou apto"></div><div><label for="mcf">Condomínio</label><select id="mcf"><option value="">Todos (${st.condos.length})</option>${st.condos.map(c=>`<option value="${esc(c.id)}" ${c.id===mc?"selected":""}>${esc(c.nome)}</option>`).join("")}</select></div></div>
+  <p class="note">${rows.length.toLocaleString("pt-BR")} moradores encontrados${rows.length>mlim?`, mostrando ${mlim}`:""}. Nomes de exemplo.</p>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Morador</th><th>Condomínio</th><th>Unidade</th><th>Tipo</th><th>Situação</th><th>WhatsApp</th></tr></thead><tbody>
+  ${rows.slice(0,mlim).map(({c,t,ap,m})=>{const tk=talk.filter(x=>x.cond===c.nome&&new RegExp("apto "+ap+"\\b").test(x.un)).length;return`<tr><td><b>${esc(m.nome)}</b></td><td>${esc(c.nome)}</td><td><button class="sm" type="button" data-goun="${esc(c.id)}|${c.torres.indexOf(t)}|${ap}">${esc(unLabel(c,t,ap))}</button></td><td>${esc(m.tipo)}</td><td>${m.atraso?'<span class="late">Em atraso</span>':"Em dia"}</td><td>${tk?tk+" conversa"+(tk>1?"s":""):""}</td></tr>`}).join("")||'<tr><td colspan="6" class="note">Ninguém encontrado.</td></tr>'}</tbody></table>
+  ${rows.length>mlim?`<button type="button" data-act="mais" style="margin-top:10px">Mostrar mais</button>`:""}</div>`}
+function vCond(){
+  const c=st.condos.find(c=>c.id===selCond);
+  if(!c){
+    const bairros=[...new Set(st.condos.map(c=>c.bairro).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));
+    const gestores=[...new Set(st.condos.map(c=>c.gestor).filter(Boolean))];
+    if(cg===null)cg=role==="gestor"&&ME()?(gestores.find(g=>norm(g).split(" ")[0]===norm(ME().n).split(" ")[0])||""):"";
+    const L=st.condos.map((c,i)=>({c,i})).filter(({c})=>(!cb||c.bairro===cb)&&(!cg||c.gestor===cg)&&(!cs||(cs==="sim")===!!c.site)&&(!cq||norm(c.nome+" "+c.bairro+" "+c.end+" "+(c.gestor||"")+" "+(c.cnpj||"")).includes(norm(cq))));
+    const sem=st.condos.filter(c=>!c.docs.length).length,nos=st.condos.filter(c=>c.site).length;
+    return`<div class="pban" style="background-image:url(img/portaria.jpg);min-height:150px"><h2>Carteira de condomínios</h2><p>Toque num condomínio para ver os dados, contratos, documentos e OS. Para trocar a foto, abra o condomínio e use o botão "Trocar foto do prédio". A chave "Aparece no site" escolhe quais vão para a página principal.</p></div>
+    <div class="grid" style="margin-bottom:16px"><div class="card kpi"><b>${st.condos.length}</b><span>condomínios</span></div><div class="card kpi"><b>${gestores.length}</b><span>gestores de carteira</span></div><div class="card kpi"><b>${nos}</b><span>aparecem no site</span></div><div class="card kpi"><b>${sem}</b><span>sem documentos para a IA</span></div></div>
+    <div class="filters"><div><label for="cq">Buscar condomínio</label><input id="cq" type="search" value="${esc(cq)}" placeholder="Nome, endereço, CNPJ ou gestor"></div><div><label for="cgf">Gestor</label><select id="cgf"><option value="">Todos</option>${gestores.map(g=>`<option ${g===cg?"selected":""}>${esc(g)}</option>`).join("")}</select></div><div><label for="cbf">Bairro</label><select id="cbf"><option value="">Todos</option>${bairros.map(b=>`<option ${b===cb?"selected":""}>${esc(b)}</option>`).join("")}</select></div><div><label for="csf">No site</label><select id="csf"><option value="">Todos</option><option value="sim" ${cs==="sim"?"selected":""}>Aparecem no site</option><option value="nao" ${cs==="nao"?"selected":""}>Não aparecem</option></select></div></div>
+    <div class="cgrid">${L.map(({c,i})=>{const ab=st.os.filter(o=>o.c===c.nome&&o.st!=="Concluída").length;return`<div class="card ci"><button type="button" class="open" data-cond="${esc(c.id)}"><img src="${FOTOC(c,i)}" alt="" loading="lazy"><span class="cb"><b>${esc(c.nome)}</b><span class="note">${esc(c.bairro||c.end)}${c.gestor?" · Gestor: "+esc(c.gestor):""}</span><span class="tags">${c.docs.length?`<span class="pill">${c.docs.length} documentos</span>`:`<span class="pill warn">Sem documentos</span>`}${ab?`<span class="pill hot">${ab} OS abertas</span>`:""}</span></span></button>${canSite()?`<button type="button" class="sitetg" role="switch" data-site="${esc(c.id)}" aria-checked="${!!c.site}"><span>${c.site?"Aparece no site":"Não aparece no site"}</span><i class="sw" aria-hidden="true"></i></button>`:""}</div>`}).join("")||'<p class="note">Nenhum condomínio encontrado.</p>'}</div>
+    ${role==="admin"?`<details class="card" style="margin-top:16px"><summary>Cadastrar condomínio</summary><form data-form="cond" class="grid" style="margin-top:10px"><input name="nome" placeholder="Nome" aria-label="Nome" required><input name="bairro" placeholder="Bairro" aria-label="Bairro" required><input name="end" placeholder="Endereço" aria-label="Endereço"><input name="gestor" placeholder="Gestor" aria-label="Gestor"><input name="cnpj" placeholder="CNPJ" aria-label="CNPJ"><input name="nt" type="number" min="1" max="12" value="1" aria-label="Número de torres" title="Torres"><input name="na" type="number" min="1" max="60" value="10" aria-label="Andares por torre" title="Andares"><input name="np" type="number" min="1" max="9" value="4" aria-label="Apartamentos por andar" title="Aptos por andar"><button class="pri" type="submit">Cadastrar</button></form><p class="note">Torres, andares e apartamentos por andar. Dá para ajustar cada torre depois.</p></details>`:""}`}
+  const i=st.condos.indexOf(c);if(ctorre>=Math.max(1,c.torres.length))ctorre=0;const t=c.torres[ctorre];
+  const oss=st.os.filter(o=>o.c===c.nome);
+  const head=`<button type="button" class="sm" data-cond="" style="margin-bottom:12px">← Todos os condomínios</button>
+   <div class="pban" style="background-image:url(${FOTOV(c)});background-position:center 90%;min-height:240px"><h2>${esc(c.nome)}</h2><p>${esc(c.end)}${c.bairro?", "+esc(c.bairro):""}${c.gestor?" · Gestor: "+esc(c.gestor):""}${nUn(c)?" · "+nUn(c)+" apartamentos":""}</p></div>
+   ${canSite()?`<div class="prow"><button type="button" class="sitetg" role="switch" data-site="${esc(c.id)}" aria-checked="${!!c.site}"><span>${c.site?"Aparece na página principal":"Não aparece na página principal"}</span><i class="sw" aria-hidden="true"></i></button><label class="upl"><input type="file" accept="image/*" data-foto="${esc(c.id)}" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> ${(c.foto||FIXO[c.id])?"Trocar foto do prédio":"Inserir foto do prédio"}</label>${c.foto?`<button type="button" class="sm" data-act="semfoto">Voltar à foto padrão</button>`:""}</div>`:""}
+   <div class="tabs2" role="group" aria-label="Seções do condomínio">${[["info","Dados e contratos"],["un","Torres e unidades"],["docs",`Documentos (${c.docs.length})`],["os",`OS (${oss.filter(o=>o.st!=="Concluída").length} abertas)`],["dados","Editar"]].map(([k,n])=>`<button type="button" class="sm" data-ctab="${k}" aria-pressed="${ctab===k}">${n}</button>`).join("")}</div>`;
+  if(ctab==="info")return head+`<div class="uwrap"><div class="card"><h3>Contratos e manutenções</h3>${c.forn&&c.forn.length?`<div class="scroll"><table class="stack"><thead><tr><th>Serviço</th><th>Empresa</th><th>Telefone</th></tr></thead><tbody>${c.forn.map(f=>`<tr><td>${esc(f[0])}</td><td><b>${esc(f[1])}</b></td><td>${esc(f[2])}</td></tr>`).join("")}</tbody></table></div>`:'<p class="note">Nenhum contrato cadastrado ainda.</p>'}</div>
+   <div class="card"><h3>Dados do condomínio</h3><dl class="kv"><dt>Endereço</dt><dd>${esc(c.end)||"·"}</dd><dt>Bairro</dt><dd>${esc(c.bairro)||"·"}</dd><dt>CNPJ</dt><dd>${esc(c.cnpj)||"·"}</dd><dt>Gestor</dt><dd>${esc(c.gestor)||"·"}</dd><dt>Responsável</dt><dd>${esc(c.resp)||"·"}</dd><dt>Contabilidade</dt><dd>${esc(c.adm)||"·"}</dd><dt>E-mail</dt><dd style="overflow-wrap:anywhere">${esc(c.email)||"·"}</dd></dl>${c.end?`<a class="mapbtn" href="${MAPA(c)}" target="_blank" rel="noopener">Ver a fachada no Google Maps / Street View</a>`:""}<p class="note">Dados trazidos do Notion da MM. Logins e senhas não foram copiados. No site real, a visão da rua aparece aqui dentro da página.</p></div></div>`;
+  if(ctab==="un"&&!c.torres.length)return head+nuCard(c)+'<div class="card"><h3>Torres e apartamentos ainda não cadastrados</h3><p class="note">O Notion não tem o número de torres, andares e apartamentos deste condomínio. Cadastre na aba Editar, em "Torres e blocos", e o mapa do prédio aparece aqui.</p><button type="button" class="pri" data-ctab="dados">Cadastrar torres</button></div>';
+  if(ctab==="docs")return head+`<div class="card"><h3>Documentos de ${esc(c.nome)}</h3><p class="note">A IA responde os moradores deste condomínio só com o que está aqui. Documentos de outros condomínios nunca entram na resposta.</p>
+   ${c.docs.map((d,i)=>`<details><summary>${esc(d.t)}</summary><pre>${esc(d.x)}</pre><button class="sm" type="button" data-deldoc="${i}">Remover</button></details>`).join("")||'<p class="note">Nenhum documento ainda. Enquanto estiver vazio, a IA passa as dúvidas deste condomínio para a equipe.</p>'}
+   <form data-form="doc" style="display:grid;gap:8px;margin-top:10px"><label for="dt">Adicionar documento</label><input id="dt" name="t" placeholder="Título (ex.: Ata AGO 2025)" required><textarea name="x" rows="4" placeholder="Cole o texto do documento" aria-label="Texto" required></textarea><div class="row"><input type="file" accept=".txt,.md,text/plain" data-file aria-label="Arquivo de texto" style="flex:1 1 200px"><button class="pri" type="submit">Adicionar</button></div><p class="note">No sistema real, aqui também entram PDFs e Word.</p></form></div>`;
+  if(ctab==="os")return head+`<div class="card scroll"><table class="stack"><thead><tr><th>OS</th><th>O que</th><th>Setor</th><th>Status</th></tr></thead><tbody>${oss.map(o=>`<tr><td><button class="sm" type="button" data-os="${o.n}">OS ${o.n}</button></td><td>${esc(o.t)}</td><td>${esc(o.s)}</td><td>${esc(o.st)}</td></tr>`).join("")||'<tr><td colspan="4" class="note">Nenhuma OS deste condomínio.</td></tr>'}</tbody></table></div>`;
+  if(ctab==="dados")return head+`<div class="card"><form data-form="cedit" class="grid"><div><label for="ce1">Nome</label><input id="ce1" name="nome" value="${esc(c.nome)}" required></div><div><label for="ce2">Bairro</label><input id="ce2" name="bairro" value="${esc(c.bairro)}"></div><div><label for="ce3">Endereço</label><input id="ce3" name="end" value="${esc(c.end)}"></div><div><label for="ce4">Gestor</label><input id="ce4" name="gestor" value="${esc(c.gestor||"")}"></div><div><label for="ce5">CNPJ</label><input id="ce5" name="cnpj" value="${esc(c.cnpj||"")}"></div><div><label for="ce6">Responsável</label><input id="ce6" name="resp" value="${esc(c.resp||"")}"></div><div><label for="ce7">Contabilidade</label><input id="ce7" name="adm" value="${esc(c.adm||"")}"></div><button class="pri" type="submit" style="align-self:end">Salvar</button></form>
+   <h3 style="margin:18px 0 8px">Torres e blocos</h3><div class="scroll"><table><thead><tr><th>Nome</th><th>Andares</th><th>Aptos por andar</th><th>Unidades</th><th></th></tr></thead><tbody>${c.torres.map((t,k)=>`<tr><td>${esc(t.n)}</td><td>${t.a}</td><td>${t.p}</td><td>${t.a*t.p}</td><td>${c.torres.length>1?`<button class="sm" type="button" data-deltorre="${k}">Remover</button>`:""}</td></tr>`).join("")}</tbody></table></div>
+   <form data-form="torre" class="grid" style="margin-top:10px"><input name="n" placeholder="Nome (ex.: Torre C)" aria-label="Nome da torre" required><input name="a" type="number" min="1" max="60" placeholder="Andares" aria-label="Andares" required><input name="p" type="number" min="1" max="9" placeholder="Aptos por andar" aria-label="Aptos por andar" required><button type="submit">Adicionar torre</button></form></div>`;
+  const occ=aptos(t).flatMap(([,f])=>f).map(ap=>morador(c,t,ap));const atr=occ.filter(m=>m&&m.atraso).length;
+  let side='<div class="card"><h3>Escolha um apartamento</h3><p class="note">Toque num número para ver o morador, as conversas e as OS da unidade.</p></div>';
+  if(cap){const m=morador(c,t,cap),lab=unLabel(c,t,cap),ou=osDaUn(c,t,cap),cs=st.convs.filter(v=>v.cond===c.nome&&new RegExp("apto "+cap+"\\b").test(v.un)&&(c.torres.length<2||v.un.includes(t.n)));
+    side=`<div class="card"><span class="note">${esc(c.nome)}</span><h3>${esc(lab)}</h3>
+    ${m?`<dl class="kv"><dt>Morador</dt><dd><b>${esc(m.nome)}</b></dd><dt>Tipo</dt><dd>${esc(m.tipo)}</dd><dt>Telefone</dt><dd>${esc(m.tel)}</dd><dt>Situação</dt><dd>${m.atraso?'<span class="late">Taxa em atraso</span>':"Em dia"}</dd></dl>`:'<p class="note">Unidade sem morador cadastrado.</p>'}
+    <form data-form="mor" style="display:grid;gap:8px"><label for="mn">${m?"Atualizar morador":"Cadastrar morador"}</label><input id="mn" name="nome" placeholder="Nome completo" value="${m?esc(m.nome):""}" required><div class="row"><select name="tipo" aria-label="Tipo" style="flex:1"><option ${m&&m.tipo==="Proprietário"?"selected":""}>Proprietário</option><option ${m&&m.tipo==="Inquilino"?"selected":""}>Inquilino</option></select><button type="submit" class="sm">Salvar</button></div></form>
+    ${(NOTION_UN[c.id]||[]).filter(([a])=>a===String(cap)).map(([,x])=>`<p class="pill warn" style="display:block;margin:8px 0">Notion: ${esc(x)}</p>`).join("")}<h3 style="margin:14px 0 6px;font-size:16px">OS da unidade</h3>${ou.map(o=>`<button class="sm" type="button" data-os="${o.n}" style="margin:0 6px 6px 0">OS ${o.n} · ${esc(o.st)}</button>`).join("")||'<p class="note">Nenhuma.</p>'}
+    <h3 style="margin:10px 0 6px;font-size:16px">Conversas no WhatsApp</h3>${cs.map(v=>`<button class="sm" type="button" data-goconv="${v.id}" style="margin:0 6px 6px 0">${esc(v.nome)} · ${v.msgs.length} mensagens</button>`).join("")||'<p class="note">Nenhuma.</p>'}
+    <button type="button" class="pri" data-act="osun" style="margin-top:10px;width:100%">Abrir OS para esta unidade</button></div>`}
+  return head+nuCard(c)+`${c.torres.length>1?`<div class="tabs2" role="group" aria-label="Torres">${c.torres.map((x,k)=>`<button type="button" data-torre="${k}" aria-pressed="${k===ctorre}">${esc(x.n)}</button>`).join("")}</div>`:""}
+   <div class="uwrap"><div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(t.n)} · ${t.a} andares · ${t.a*t.p} aptos</h3><span class="note">${atr} em atraso</span></div>
+   <div class="legend"><span><i style="background:var(--me)"></i>Ocupado</span><span><i style="background:var(--card);border-style:dashed"></i>Sem cadastro</span><span><i style="box-shadow:inset 0 -3px 0 #c1121f"></i>Taxa em atraso</span><span><i style="background:var(--hot);border-radius:50%"></i>Tem OS</span></div>
+   <div class="scroll">${aptos(t).map(([a,f])=>`<div class="floor" style="--p:${t.p}"><span>${a}º</span>${f.map(ap=>{const m=morador(c,t,ap);return`<button type="button" class="ap ${m?"ocup":"vago"} ${m&&m.atraso?"atraso":""} ${osDaUn(c,t,ap).length?"temos":""}" data-ap="${ap}" aria-pressed="${cap===ap}" aria-label="Apto ${ap}${m?", "+esc(m.nome):", sem cadastro"}">${ap}</button>`}).join("")}</div>`).join("")}</div></div>
+   ${side}</div>`;
+}
+function vServ(){return`<p class="note" style="margin-top:-6px">Aparecem no site e dizem para qual setor vai cada pedido.</p>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Serviço</th><th>Descrição</th><th>Setor</th><th></th></tr></thead><tbody>${st.servicos.map((s,i)=>`<tr><td><b>${esc(s.n)}</b></td><td>${esc(s.d)}</td><td>${esc(s.s)}</td><td><button class="sm" type="button" data-delsv="${i}">Remover</button></td></tr>`).join("")}</tbody></table>
+  <form data-form="sv" class="grid" style="margin-top:12px"><input name="n" placeholder="Nome do serviço" aria-label="Nome do serviço" required><input name="d" placeholder="Descrição curta" aria-label="Descrição" required><select name="s" aria-label="Setor">${SETORES.map(s=>`<option>${s}</option>`).join("")}</select><button class="pri" type="submit">Adicionar serviço</button></form></div>`}
+function vEquipe(){return`
+  <div class="card scroll"><table class="stack"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Setor</th><th></th></tr></thead><tbody>${st.equipe.map((p,i)=>`<tr><td><b>${esc(p.n)}</b></td><td>${esc(PAPEIS[p.p].n)}</td><td>${esc(p.s)}</td><td><button class="sm" type="button" data-delp="${i}">Remover</button></td></tr>`).join("")}</tbody></table>
+  <form data-form="p" class="grid" style="margin-top:12px"><input name="n" placeholder="Nome" aria-label="Nome" required><select name="p" aria-label="Perfil">${Object.entries(PAPEIS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join("")}</select><select name="s" aria-label="Setor">${SETORES.map(s=>`<option>${s}</option>`).join("")}</select><button class="pri" type="submit">Adicionar pessoa</button></form></div>
+  <div class="card scroll" style="margin-top:16px"><h3 style="margin-bottom:8px">O que cada perfil vê</h3><table><thead><tr><th>Área</th>${Object.values(PAPEIS).map(p=>`<th>${p.n}</th>`).join("")}</tr></thead><tbody>${Object.entries(TABS).map(([k,n])=>`<tr><td>${n}</td>${Object.values(PAPEIS).map(p=>`<td>${p.tabs.includes(k)?(p.setor&&(k==="os"||k==="conversas")?"Só "+p.setor:"Sim"):"·"}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="note">Para ver o painel de outra pessoa, clique em Sair e entre com a conta dela.</p></div>`}
+function vAssist(){return`<div class="grid">
+  <div class="card"><label id="lm">Modo</label><div class="seg" role="group" aria-labelledby="lm"><button type="button" data-modo="obs" aria-pressed="${st.modo==="obs"}">Fase 1: só sugere</button><button type="button" data-modo="auto" aria-pressed="${st.modo==="auto"}">Fase 2: responde</button></div>
+   <p class="note">${st.modo==="obs"?"A IA escreve a resposta e a equipe aprova em Conversas.":"A IA responde sozinha o que está nos documentos e abre OS para o resto."}</p></div>
+  <div class="card"><label for="vz">Responder também em áudio</label><select id="vz">${[["","Não, só texto"],["buttery","Sim, voz 1"],["airy","Sim, voz 2"],["glassy","Sim, voz 3"],["rounded","Sim, voz 4"]].map(([v,n])=>`<option value="${v}" ${st.voz===v?"selected":""}>${n}</option>`).join("")}</select><p class="note">No WhatsApp real, você escolhe uma voz feminina ou masculina.</p></div>
+  <div class="card"><label for="bn">Nome da empresa</label><input id="bn" value="${esc(st.nome)}"><p class="note">Aparece no site, no chat e nas respostas.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Jeito de responder da equipe</h3><p class="note">A IA imita estas regras. Correções feitas na fase 1 entram aqui.</p>
+  <ul>${st.estilo.map((s,i)=>`<li style="margin-bottom:6px">${esc(s)} <button class="sm" type="button" data-delst="${i}">remover</button></li>`).join("")}</ul>
+  <form data-form="st" class="row"><input name="x" placeholder="Nova regra de estilo" aria-label="Nova regra de estilo" style="flex:1 1 220px" required><button type="submit">Adicionar</button></form></div>
+  <div class="card" style="margin-top:16px"><h3>Dados de teste</h3><p class="note">Tudo fica salvo só neste navegador.</p><button type="button" data-act="reset">Apagar e voltar aos exemplos</button></div>`}
+
+$("pv").addEventListener("click",e=>{
+  const osEl=e.target.closest("[data-os]");if(osEl){drawerOS=osEl.dataset.os;drawer();return}
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.goconv){selConv=d.goconv;location.hash="painel-conversas";return}
+  if(d.quick){const i=document.querySelector('form[data-form=reply] input');if(i){i.value=d.quick;i.focus()}return}
+  if(d.conv){selConv=d.conv;renderPainel();return}
+  if(d.cond!==undefined){selCond=d.cond||null;ctab="info";ctorre=0;cap=null;renderPainel();window.scrollTo(0,0);return}
+  if(d.ctab){ctab=d.ctab;renderPainel();return}
+  if(d.site){const c=st.condos.find(c=>c.id===d.site);c.site=!c.site;save();renderSite();renderPainel();toast(c.site?c.nome+" agora aparece no site.":c.nome+" saiu do site.");return}
+  if(d.act==="semfoto"){const c=st.condos.find(c=>c.id===selCond);delete c.foto;save();renderSite();renderPainel();return}
+  if(d.torre!==undefined){ctorre=+d.torre;cap=null;renderPainel();return}
+  if(d.ap){cap=+d.ap;renderPainel();return}
+  if(d.goun){const [ci,ti,ap]=d.goun.split("|");selCond=ci;ctab="un";ctorre=+ti;cap=+ap;location.hash="painel-condominios";renderPainel();window.scrollTo(0,0);return}
+  if(d.deltorre){const c=st.condos.find(c=>c.id===selCond);c.torres.splice(+d.deltorre,1);save();renderPainel();return}
+  if(d.act==="mais"){mlim+=100;renderPainel();return}
+  if(d.act==="osun"){const c=st.condos.find(c=>c.id===selCond),t=c.torres[ctorre];newOS({t:"Pedido da unidade "+unLabel(c,t,cap),s:"Manutenção",c:c.nome,o:"Painel",un:unLabel(c,t,cap)});renderPainel();return}
+  if(d.mv){const o=st.os.find(o=>o.n==d.mv);o.st=d.to;save();renderPainel();return}
+  if(d.deldoc){st.condos.find(c=>c.id===selCond).docs.splice(+d.deldoc,1)}
+  if(d.delsv){st.servicos.splice(+d.delsv,1);renderSite()}
+  if(d.delp)st.equipe.splice(+d.delp,1);
+  if(d.delst)st.estilo.splice(+d.delst,1);
+  if(d.modo)st.modo=d.modo;
+  const c=st.convs.find(c=>c.id===selConv);
+  if(d.act==="assume"&&c){c.st="Equipe";toast("Você assumiu a conversa")}
+  if(d.act==="mkos"&&c){const last=[...c.msgs].reverse().find(m=>m.f==="me");const os=newOS({t:`${last?last.x:"Atendimento"} (${c.nome}, ${c.un})`,s:c.setor||"Administrativo",c:c.cond,o:"WhatsApp"});c.os=os.n}
+  if(d.act==="toia"&&c)c.st="IA";
+  if(d.act==="dok"&&c){const v=$("dtx").value.trim();if(v){if(v!==c.draft.resposta)st.estilo.push(`Exemplo: em vez de “${c.draft.resposta.slice(0,100)}”, a equipe diria “${v.slice(0,160)}”`);c.msgs.push({f:"bot",x:v,src:c.draft.fonte||""});if(c.draft.encaminhar&&C&&C.id===c.id){C.step="setor";C.setor=c.draft.setor;C.resumo=c.draft.resumo_para_equipe}c.draft=null}}
+  if(d.act==="dno"&&c)c.draft=null;
+  if(d.act==="reset"){st=ST0();C=null;brand();renderSite()}
+  save();renderPainel();renderLog();
+});
+$("pv").addEventListener("input",e=>{const id=e.target.id;if(id!=="cq"&&id!=="mq")return;if(id==="cq")cq=e.target.value;else{mq=e.target.value;mlim=60}renderPainel();const n=$(id);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}});
+$("pv").addEventListener("change",e=>{
+  if(e.target.id==="cbf"){cb=e.target.value;renderPainel();return}
+  if(e.target.id==="cgf"){cg=e.target.value;renderPainel();return}
+  if(e.target.id==="csf"){cs=e.target.value;renderPainel();return}
+  if(e.target.matches("[data-foto]")){const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const W=1000,k=Math.min(1,W/im.width),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);const fid=e.target.dataset.foto||selCond;e.target.value="";const c=st.condos.find(c=>c.id===fid);if(!c)return;c.foto=cv.toDataURL("image/jpeg",.78);URL.revokeObjectURL(im.src);save();renderSite();renderPainel();toast("Foto atualizada.")};im.src=URL.createObjectURL(f);return}
+  if(e.target.id==="mcf"){mc=e.target.value;mlim=60;renderPainel();return}
+  if(e.target.dataset.filter!==undefined){const v=e.target.value;if(e.target.id==="fs")fs=v;if(e.target.id==="fr")fr=v;if(e.target.id==="fp")fp=v;renderPainel();return}
+  if(e.target.id==="vz"){st.voz=e.target.value;save()}
+  if(e.target.id==="bn"){st.nome=e.target.value.trim()||"MM Administração";save();brand()}
+  if(e.target.matches("[data-file]")){const f=e.target.files[0];if(!f)return;const fm=e.target.form;f.text().then(t=>{fm.x.value=t;if(!fm.t.value)fm.t.value=f.name.replace(/\.\w+$/,"")})}
+});
+$("pv").addEventListener("submit",e=>{
+  e.preventDefault();const f=e.target,k=f.dataset.form,v=n=>{const x=f.elements.namedItem(n);return(x&&x.value||"").trim()};
+  if(k==="reply"){const c=st.convs.find(c=>c.id===selConv);const x=v("x");if(!x||!c)return;const me=ME()||{n:PAPEIS[role].n};c.msgs.push({f:"team",x,who:me.n+" · equipe"});c.st="Equipe"}
+  if(k==="os")newOS({t:v("t"),s:v("s"),r:v("r"),c:v("c"),d:v("d"),pr:v("pr"),o:"Interna"});
+  if(k==="cond"){const id="c"+Date.now(),nt=Math.max(1,+v("nt")||1),na=Math.max(1,+v("na")||10),np=Math.min(9,Math.max(1,+v("np")||4));st.condos.push({id,nome:v("nome"),bairro:v("bairro"),end:v("end"),gestor:v("gestor"),cnpj:v("cnpj"),forn:[],site:false,torres:Array.from({length:nt},(_,k)=>({n:nt>1?"Torre "+String.fromCharCode(65+k):"Torre única",a:na,p:np})),docs:[]});selCond=id;ctab="info";renderSite()}
+  if(k==="cedit"){const c=st.condos.find(c=>c.id===selCond);const old=c.nome;["nome","bairro","end","gestor","cnpj","resp","adm"].forEach(f=>c[f]=v(f));if(old!==c.nome){st.os.forEach(o=>{if(o.c===old)o.c=c.nome});st.convs.forEach(x=>{if(x.cond===old)x.cond=c.nome})}renderSite();toast("Dados salvos.")}
+  if(k==="torre"){const c=st.condos.find(c=>c.id===selCond);c.torres.push({n:v("n"),a:Math.max(1,+v("a")),p:Math.min(9,Math.max(1,+v("p")))});if(c.torres.length===1){}else if(c.torres[0].n==="Torre única")c.torres[0].n="Torre A";renderSite()}
+  if(k==="mor"){const c=st.condos.find(c=>c.id===selCond),t=c.torres[ctorre];st.mor[c.id+"|"+t.n+"|"+cap]={nome:v("nome"),tipo:v("tipo")};toast("Morador salvo.")}
+  if(k==="doc"){st.condos.find(c=>c.id===selCond).docs.push({t:v("t"),x:v("x")});toast("Documento adicionado. A IA já pode usar.")}
+  if(k==="sv"){st.servicos.push({n:v("n"),d:v("d"),s:v("s")});renderSite()}
+  if(k==="p")st.equipe.push({n:v("n"),p:v("p"),s:v("s")});
+  if(k==="st")st.estilo.push(v("x"));
+  save();renderPainel();renderLog();
+});
+
+function renderLogin(){
+  $("demo").innerHTML=st.equipe.map(p=>`<button type="button" data-u="${esc(p.n)}"><span class="avatar">${esc(p.n[0])}</span><span><b>${esc(p.n)}</b><small>${esc(PAPEIS[p.p]?PAPEIS[p.p].n:p.p)}</small></span></button>`).join("");
+}
+$("demo").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;$("lu").value=mail(b.dataset.u);$("lp").value="teste";$("lp").focus()};
+$("lform").onsubmit=e=>{e.preventDefault();const p=st.equipe.find(x=>mail(x.n)===$("lu").value.trim().toLowerCase());if(!p){$("lerr").textContent="E-mail não encontrado na equipe.";return}$("lerr").textContent="";doLogin(p.n)};
+$("logout").onclick=()=>{user=null;try{sessionStorage.removeItem("painelUser")}catch(e){};$("lform").reset();route()};
+function route(){
+  const h=location.hash.slice(1);
+  const u=ME();if(u){role=u.p;$("sname").textContent=u.n;$("srole").textContent=PAPEIS[u.p].n;$("sav").textContent=u.n[0]}else user=null;
+  if(h.startsWith("painel")&&!u){view="login";$("site").hidden=true;$("painel").hidden=true;$("login").hidden=false;renderLogin();window.scrollTo(0,0);return}
+  $("login").hidden=true;
+  if(h.startsWith("painel")){view="painel";const t=h.split("-")[1];tab=TABS[t]&&PAPEIS[role].tabs.includes(t)?t:PAPEIS[role].tabs[0];$("site").hidden=true;$("painel").hidden=false;renderPainel();window.scrollTo(0,0)}
+  else{view="site";$("site").hidden=false;$("painel").hidden=true;if(h&&$(h))$(h).scrollIntoView()}
+}
+addEventListener("hashchange",route);
+brand();renderSite();route();
+
+(async()=>{
+  const c=window.claude;if(!c||!c.use)return;
+  c.use("sample").then(s=>{sample=s});
+  c.use("tts").then(t=>{tts=t});
+  c.use("dictation").then(d=>{dict=d;if(!d)return;$("mic").hidden=false;
+    d.onFinal(({text})=>{heard+=(heard?" ":"")+text});
+    d.onState(({state})=>{const on=state==="listening";$("mic").classList.toggle("on",on);if(!on&&heard.trim()){const h=heard;heard="";hear(h,true)}})});
+})();
+}
+</script>
+</body>
+</html>
