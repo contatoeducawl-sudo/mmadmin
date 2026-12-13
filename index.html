@@ -408,6 +408,64 @@ html{scroll-padding-top:96px}
 .ctop .ib{margin:0!important;width:36px;height:36px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important}
 .ctop .ib:hover{background:rgba(255,255,255,.18)!important}
 .ctop .ib svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+
+/* linha do tempo como funciona */
+.tl{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative}
+.tl::before{content:"";position:absolute;left:0;right:0;top:66px;height:1px;background:rgba(255,255,255,.22)}
+.tl li{position:relative;padding:0 28px 0 0}
+.tl .tn{display:block;font-family:Newsreader,Georgia,serif;font-size:52px;line-height:1;color:#bfc1c4;font-weight:400}
+.tl i{display:block;width:13px;height:13px;border-radius:50%;background:#022541;border:2px solid #bfc1c4;margin:13px 0 22px;position:relative;z-index:1;transition:background .25s,transform .25s}
+.tl li:hover i{background:#fff;border-color:#fff;transform:scale(1.25)}
+.tl .tw{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#bfc1c4;margin-bottom:8px}
+.tl b{display:block;font-family:Newsreader,Georgia,serif;font-size:30px;font-weight:500;color:#fff;margin-bottom:10px}
+.tl p{margin:0;color:#d2d5d9;font-size:16px;line-height:1.55;max-width:30ch}
+@media(max-width:860px){.tl{grid-template-columns:minmax(0,1fr);gap:30px}.tl::before{left:6px;right:auto;top:0;bottom:0;width:1px;height:auto}.tl li{padding:0 0 0 34px}.tl i{position:absolute;left:0;top:6px;margin:0}.tl .tn{font-size:38px;margin-bottom:6px}}
+
+/* rodapé */
+footer.foot{padding:0!important;background:#022541!important}
+.fcta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding-block:56px!important;border-bottom:1px solid rgba(255,255,255,.12)}
+.fcta h2{font-family:Newsreader,Georgia,serif!important;font-weight:500!important;font-size:clamp(30px,3.6vw,44px)!important;color:#fff;margin:0!important;max-width:20ch}
+.fcta .eyebrow{color:#bfc1c4!important}
+.fbt{display:flex;gap:12px;flex-wrap:wrap}
+.fb1,.fb2{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
+.fb1{background:#fff;color:#022541}.fb1:hover{background:#dcdfe3}
+.fb2{border:1px solid rgba(255,255,255,.35);color:#fff}.fb2:hover{background:rgba(255,255,255,.1)}
+.fb2 svg,.fct svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fgrid2{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:36px;padding-block:52px 40px!important}
+@media(max-width:900px){.fgrid2{grid-template-columns:repeat(2,minmax(0,1fr))}.fbrand{grid-column:1/-1}}
+@media(max-width:520px){.fgrid2{grid-template-columns:minmax(0,1fr)}}
+.fgrid2 nav,.fgrid2 .fct{display:flex;flex-direction:column;gap:11px;font-size:15px}
+.fgrid2 b{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#bfc1c4;margin-bottom:6px;font-family:Inter,sans-serif}
+.fgrid2 a,.fgrid2 .fct span{color:#e7ebef;text-decoration:none;display:inline-flex;align-items:center;gap:10px;width:fit-content}
+.fgrid2 a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.fbrand p{color:#b9bcc0;max-width:40ch;margin:18px 0 0;font-size:15px;line-height:1.6}
+.fbrand .brand .wm b{font-size:16px!important;color:#fff;text-transform:uppercase;letter-spacing:.14em!important;margin:0}
+.fbrand .brand .wm small{letter-spacing:.2em!important;color:#bfc1c4!important;text-transform:uppercase;font-size:9px!important;font-weight:500;margin-top:6px}
+footer.foot .fbase{border-top:1px solid rgba(255,255,255,.12)!important;margin-top:0!important;padding-block:20px!important;color:#9a9da1!important}
+
+/* detalhes dourados */
+:root{--gold:#c9a45c;--goldk:#9a7632}
+#site h1 em{color:var(--gold)!important}
+#site h2 em{color:var(--goldk)!important}
+#site .eyebrow::before{background:var(--gold)!important;opacity:1!important}
+#site .band .eyebrow,#site .hero .eyebrow,.fcta .eyebrow{color:var(--gold)!important}
+.mfq::before{background:var(--gold)!important}
+.hfacts b{color:#fff}.hfacts div{position:relative}.hfacts b::after{content:"";display:block;width:26px;height:2px;background:var(--gold);margin:12px 0 8px}
+.tl .tn{color:var(--gold)!important}
+.tl i{border-color:var(--gold)!important}.tl li:hover i{background:var(--gold)!important;border-color:var(--gold)!important}
+.tl .tw{color:#d9c08a!important}
+#diferenciais .difs>div::before{color:var(--goldk)!important}
+#diferenciais .difs>div::after{background:var(--gold)!important}
+.bairros span::before{background:var(--gold)!important}
+#site .nav a:not(.pill)::after{background:var(--gold)!important}
+.svl button[aria-selected=true] i{background-color:var(--gold)!important;border-color:var(--gold)!important}
+.svlink{color:var(--gold)!important;border-color:var(--gold)!important}
+#sobre .pcard .note{color:var(--goldk)!important}
+.fgrid2 b{color:var(--gold)!important}
+.fb1{background:var(--gold)!important;color:#022541!important}.fb1:hover{background:#d8b878!important}
+footer.foot{border-top:3px solid var(--gold)}
+.fbrand .wm b{color:#fff!important}.fbrand .brand .wm small{letter-spacing:.14em!important}
+.wa{border-color:rgba(201,164,92,.6)!important;color:var(--gold)!important}.wa:hover{background:var(--gold)!important;color:#022541!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -467,7 +525,7 @@ html{scroll-padding-top:96px}
   <div class="band" id="contratacao"><div class="wrap">
     <span class="eyebrow">Como funciona</span>
     <h2>Da proposta à posse, em quatro etapas</h2>
-    <div class="stx"><div class="stbar"><span id="stfill"></span></div><div class="stb"><button type="button" data-st="0" aria-pressed="true"><i></i><b>Diagnóstico</b><small>Semana 1</small></button><button type="button" data-st="1" aria-pressed="false"><i></i><b>Proposta</b><small>Semana 2</small></button><button type="button" data-st="2" aria-pressed="false"><i></i><b>Assembleia</b><small>Data da assembleia</small></button><button type="button" data-st="3" aria-pressed="false"><i></i><b>Transição</b><small>Primeiro mês</small></button></div><div class="stp"><p data-sp="0">Conversamos com o conselho e visitamos o prédio para entender contratos, contas e pendências.</p><p data-sp="1" hidden>Apresentamos o plano de trabalho e os honorários, por escrito, para análise do condomínio.</p><p data-sp="2" hidden>A MM é eleita em assembleia, como qualquer síndico, e assume com ata registrada.</p><p data-sp="3" hidden>Recebemos documentos, contas e contratos do síndico anterior e começamos a gestão no mesmo mês.</p></div></div>
+    <ol class="tl"><li><span class="tn">01</span><i></i><span class="tw">Semana 1</span><b>Diagnóstico</b><p>Conversamos com o conselho e visitamos o prédio para entender contratos, contas e pendências.</p></li><li><span class="tn">02</span><i></i><span class="tw">Semana 2</span><b>Proposta</b><p>Apresentamos o plano de trabalho e os honorários, por escrito, para análise do condomínio.</p></li><li><span class="tn">03</span><i></i><span class="tw">Na data marcada</span><b>Assembleia</b><p>A MM é eleita em assembleia, como qualquer síndico, e assume com ata registrada.</p></li><li><span class="tn">04</span><i></i><span class="tw">Primeiro mês</span><b>Transição</b><p>Recebemos documentos, contas e contratos do síndico anterior e começamos a gestão no mesmo mês.</p></li></ol><span id="stfill" hidden></span>
   </div></div>
 
   <section class="s wrap">
@@ -556,11 +614,15 @@ html{scroll-padding-top:96px}
       </form>
     </div>
   </section>
-  <footer class="foot"><div class="wrap fgrid">
-    <div><span class="brand"><img class="mk" src="img/logo-mm-claro.png" alt="" width="228" height="150"><span class="wm"><b class="bname">MM Administração</b><small>Gestão condominial · Síndico profissional</small></span></span><p>Sindicatura profissional com gestão financeira, manutenção predial, contratos e atendimento 24h aos moradores.</p></div>
-    <div><b>Navegação</b><a href="#servicos">Serviços</a><a href="#sobre">Sobre nós</a><a href="#morador">Área do morador</a><a href="#contato">Contato</a><a href="#painel">Área da equipe</a></div>
-    <div><b>Contato</b><span>contato@mmadministracao.com.br</span><span>+55 (11) 99589-2222</span><span>São Paulo, SP</span><a href="https://www.mmadministracao.com.br">mmadministracao.com.br</a></div>
-  </div><div class="wrap fbase"><span>© 2026 MM Administração. Todos os direitos reservados.</span><span>Atendimento ao morador 24h pelo WhatsApp</span></div></footer>
+  <footer class="foot">
+  <div class="wrap fcta"><div><span class="eyebrow">Próximo passo</span><h2>Vamos conversar sobre o seu condomínio?</h2></div><div class="fbt"><a class="fb1" href="#contato">Solicitar proposta</a><a class="fb2" href="https://wa.me/5511995892222" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>WhatsApp</a></div></div>
+  <div class="wrap fgrid2">
+    <div class="fbrand"><span class="brand"><img class="mk" src="img/logo-mm-claro.png" alt="" width="228" height="150"><span class="wm"><b class="bname">MM Administração</b><small>Gestão condominial · Síndico profissional</small></span></span><p>Sindicatura profissional para condomínios residenciais e comerciais em São Paulo, com gestão financeira transparente, manutenção preventiva e assessoria jurídica condominial.</p></div>
+    <nav aria-label="Serviços"><b>Serviços</b><a href="#servicos">Sindicatura profissional</a><a href="#servicos">Gestão financeira</a><a href="#servicos">Manutenção predial</a><a href="#servicos">Assessoria jurídica</a><a href="#servicos">Contratos e compras</a></nav>
+    <nav aria-label="Institucional"><b>Institucional</b><a href="#sobre">Quem somos</a><a href="#contratacao">Como funciona</a><a href="#faq">Perguntas frequentes</a><a href="#morador">Área do morador</a><a href="#painel">Área da equipe</a></nav>
+    <div class="fct"><b>Contato</b><a href="mailto:contato@mmadministracao.com.br"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>contato@mmadministracao.com.br</a><a href="https://wa.me/5511995892222" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>+55 (11) 99589-2222</a><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>São Paulo, SP</span></div>
+  </div>
+  <div class="wrap fbase"><span>© 2026 MM Administração. Todos os direitos reservados.</span><span>Sindicatura profissional em São Paulo</span></div></footer>
 </div>
 
 <!-- LOGIN -->
