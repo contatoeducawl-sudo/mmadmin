@@ -720,6 +720,22 @@ function newOS(o){st.osN++;const os={n:st.osN,t:o.t,s:o.s,r:o.r||respDe(o.s),st:
 
 /* ---------- CHAT ---------- */
 let C=null;
+const BASE_GERAL=[
+{t:"Regra geral: Código Civil e normas técnicas",x:`Taxa em atraso: se a convenção não definir outro valor, a multa é de até 2% e os juros são de 1% ao mês (Código Civil, art. 1.336, parágrafo 1º).
+Fachada: o morador não pode mudar a forma nem a cor da fachada, das partes e esquadrias externas (Código Civil, art. 1.336, inciso III).
+Sossego: o morador deve usar a unidade sem prejudicar o sossego, a saúde e a segurança dos vizinhos (Código Civil, art. 1.336, inciso IV). Reclamações de barulho vão para o síndico, que pode notificar e aplicar multa conforme o regulamento.
+Multas por descumprimento: a multa por descumprir a convenção pode chegar a 5 vezes a taxa mensal; para o morador com comportamento antissocial reiterado, até 10 vezes (Código Civil, arts. 1.336, parágrafo 2º, e 1.337).
+Obras dentro do apartamento: pela norma ABNT NBR 16280, antes de começar a obra o morador entrega ao síndico um plano de reforma assinado por engenheiro ou arquiteto, com ART ou RRT. Obras que mexem em estrutura, fachada, prumadas ou áreas comuns precisam de autorização. Horários e dias permitidos ficam no regulamento interno do prédio.
+Animais de estimação: o Superior Tribunal de Justiça entende que a convenção não pode proibir de forma genérica animais que não causem risco, incômodo ou perigo aos demais moradores (REsp 1.783.076, de 2019). Regras de circulação, como usar coleira e elevador de serviço, valem conforme o regulamento.
+Vagas de garagem: a vaga não pode ser alugada nem vendida a pessoas de fora do condomínio, salvo se a convenção permitir expressamente (Código Civil, art. 1.331, parágrafo 1º).
+Assembleia: o síndico convoca todo ano a assembleia ordinária, que aprova o orçamento e as contas e elege o síndico (art. 1.350). Todos os condôminos precisam ser convocados (art. 1.354). Um quarto dos condôminos pode convocar uma assembleia (art. 1.355). Assembleias virtuais ou híbridas são permitidas se a convenção não proibir (art. 1.354-A, Lei 14.309 de 2022).
+Síndico: o mandato é de até 2 anos e pode ser renovado; o síndico pode ser uma pessoa ou empresa de fora do condomínio (art. 1.347). Ele presta contas à assembleia todo ano e quando for pedido (art. 1.348). A destituição exige o voto da maioria absoluta dos presentes em assembleia convocada para isso (art. 1.349).
+Inquilino: as despesas do dia a dia do condomínio (despesas ordinárias) são do inquilino; obras estruturais, pintura de fachada e reposição do fundo de reserva gasto antes da locação (despesas extraordinárias) são do proprietário (Lei do Inquilinato, arts. 22 e 23).`},
+{t:"Atendimento da MM Administração",x:`A MM Administração faz a sindicatura profissional do condomínio, ou seja, exerce a função de síndico.
+Contatos: e-mail contato@mmadministracao.com.br e WhatsApp +55 11 99589-2222. O assistente atende o morador pelo WhatsApp a qualquer hora; os assuntos que precisam de uma pessoa viram um chamado para o setor certo (Financeiro, Administrativo, Manutenção, Jurídico ou Comercial).
+Emergências como incêndio, cheiro de gás, pessoa presa no elevador ou risco à vida: ligar primeiro para os Bombeiros (193) ou o SAMU (192), avisar a portaria e depois registrar o chamado urgente de Manutenção.
+Vazamentos: fechar o registro da unidade se possível, avisar a portaria e abrir chamado de Manutenção, informando torre, apartamento e onde aparece a água.
+Dívidas, acordos e parcelamento são sempre tratados pelo setor Financeiro. Notificações, multas recebidas e recursos são tratados pelo setor Jurídico.`}];
 const SUG=["Como alugo o salão de festas?","Quero a segunda via do boleto","Posso fazer obra no sábado?","Quando é a próxima assembleia?","Quero negociar uma dívida"];
 function conv(){return st.convs.find(c=>c.id===C.id)}
 function startChat(){
@@ -809,11 +825,16 @@ JEITO DE RESPONDER DA EQUIPE (imite):
 ${st.estilo.map(s=>"- "+s).join("\n")}
 REGRAS
 - Português do Brasil, como uma pessoa da equipe, no máximo 4 frases curtas, sem markdown nem asteriscos.
-- Use SOMENTE os documentos abaixo. Links: copie exatamente.
+- Use primeiro os DOCUMENTOS DO CONDOMÍNIO. Se eles não cobrirem a dúvida, você pode usar a BASE GERAL, deixando claro que é a regra geral da lei e que a convenção ou o regulamento do prédio pode ter detalhes. Nunca use conhecimento de fora desses textos. Links: copie exatamente.
+- Se o condomínio não tiver documento sobre o assunto (horários, valores, reservas, datas), diga isso com naturalidade e encaminhe para a equipe; nunca chute horário, valor ou data.
+- Emergência (incêndio, gás, elevador com pessoa presa, risco à vida): oriente ligar 193 ou 192 primeiro, avise a portaria e encaminhe para Manutenção.
+- Em "fonte" coloque o título do documento usado.
 - Se não estiver nos documentos ou exigir uma pessoa (dívida, acordo, reclamação, conserto, urgência, pedido para falar com alguém): não invente, diga que vai passar para a equipe, encaminhar=true, escolha o setor (Financeiro, Administrativo, Manutenção, Jurídico) e dê 2 a 4 opções curtas.
 - Pergunta vaga: peça esclarecimento com opções, encaminhar=false.
 DOCUMENTOS DO CONDOMÍNIO ${cv.cond}
-${docsOf(cv.cond).map(d=>`### ${d.t}\n${d.x}`).join("\n\n")}
+${docsOf(cv.cond).length?docsOf(cv.cond).map(d=>`### ${d.t}\n${d.x}`).join("\n\n"):"(Nenhum documento cadastrado ainda para este condomínio.)"}
+BASE GERAL (vale para todos os condomínios)
+${BASE_GERAL.map(d=>`### ${d.t}\n${d.x}`).join("\n\n")}
 CONVERSA
 ${hist}
 NOVA MENSAGEM
@@ -821,9 +842,10 @@ ${q}
 Responda APENAS com JSON válido:
 {"resposta":"...","fonte":"título do documento ou vazio","encaminhar":false,"setor":"","opcoes":[],"resumo_para_equipe":"uma frase"}`;
 }
-function local(q){const cv=conv();const qt=norm(q).split(" ").filter(w=>w.length>3);let best={s:0};
-  docsOf(cv.cond).forEach(d=>d.x.split("\n").filter(p=>p.length>40).forEach(p=>{const n=norm(p);let s=0;qt.forEach(w=>{if(n.includes(w.slice(0,6)))s++});if(s>best.s)best={s,p,d:d.t}}));
-  if(best.s>=2)return{resposta:`${cv.nome}, encontrei isto: ${best.p.replace(/^Art\. \d+\.\s*/,"")}`,fonte:best.d,encaminhar:false};
+const SIN={cachorro:"animais estimacao",cachorra:"animais estimacao",gato:"animais estimacao",pet:"animais estimacao",bicho:"animais estimacao",agua:"vazamentos registro",vazando:"vazamentos registro",vazamento:"vazamentos registro",infiltracao:"vazamentos registro",goteira:"vazamentos registro",incendio:"emergencias bombeiros",fogo:"emergencias bombeiros",gas:"emergencias bombeiros",preso:"emergencias elevador",barulho:"sossego reclamacoes",som:"sossego reclamacoes",festa:"sossego",reforma:"obras plano",reformar:"obras plano",obra:"obras plano",inquilino:"inquilino despesas",aluguel:"inquilino despesas",atraso:"atraso multa juros",atrasado:"atraso multa juros",vaga:"vagas garagem",garagem:"vagas garagem"};
+function local(q){const cv=conv();const qt=norm(q).split(" ").flatMap(w=>[w,...(SIN[w]||"").split(" ")]).filter(w=>w.length>3);let best={s:0};
+  [...docsOf(cv.cond),...BASE_GERAL].forEach(d=>d.x.split("\n").filter(p=>p.length>40).forEach(p=>{const n=norm(p);let s=0;qt.forEach(w=>{if(n.includes(w.slice(0,6)))s++});if(s>best.s)best={s,p,d:d.t}}));
+  if(best.s>=2)return{resposta:`${cv.nome}, ${/^Regra geral/.test(best.d)?"pela regra geral da lei: ":"encontrei isto: "}${best.p.replace(/^Art\. \d+\.\s*/,"")}${/^Regra geral/.test(best.d)?" O regulamento do seu prédio pode trazer detalhes; se quiser, passo para a equipe confirmar.":""}`,fonte:best.d,encaminhar:false};
   return{resposta:`${cv.nome}, essa eu não encontrei nos documentos. Vou te passar para a equipe. Sobre o que é?`,encaminhar:true,opcoes:SETORES.slice(0,4),resumo_para_equipe:q}}
 async function think(q){if(!sample)return local(q);
   try{const r=await sample(prompt(q),{cache:false});const t=r.text,a=t.indexOf("{"),b=t.lastIndexOf("}");return JSON.parse(t.slice(a,b+1))}
