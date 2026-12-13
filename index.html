@@ -1251,7 +1251,7 @@ function vEquipe(){return`
 function vAssist(){return`<div class="grid">
   <div class="card"><label id="lm">Modo</label><div class="seg" role="group" aria-labelledby="lm"><button type="button" data-modo="obs" aria-pressed="${st.modo==="obs"}">Fase 1: só sugere</button><button type="button" data-modo="auto" aria-pressed="${st.modo==="auto"}">Fase 2: responde</button></div>
    <p class="note">${st.modo==="obs"?"A IA escreve a resposta e a equipe aprova em Conversas.":"A IA responde sozinha o que está nos documentos e abre OS para o resto."}</p></div>
-  <div class="card"><label for="vz">Responder também em áudio</label><select id="vz">${[["","Não, só texto"],["buttery","Sim, voz 1"],["airy","Sim, voz 2"],["glassy","Sim, voz 3"],["rounded","Sim, voz 4"]].map(([v,n])=>`<option value="${v}" ${st.voz===v?"selected":""}>${n}</option>`).join("")}</select><p class="note">No WhatsApp real, você escolhe uma voz feminina ou masculina.</p></div>
+  <div class="card"><label for="vz">Responder também em áudio</label><select id="vz">${[["","Não, só texto"],["buttery","Sim, voz 1"],["airy","Sim, voz 2"],["glassy","Sim, voz 3"],["rounded","Sim, voz 4"]].map(([v,n])=>`<option value="${v}" ${st.voz===v?"selected":""}>${n}</option>`).join("")}</select><p class="note">No site, a voz usa as vozes em português do aparelho do morador (celular ou computador). O microfone aparece no Chrome, Edge e no celular Android; no iPhone depende da versão.</p></div>
   <div class="card"><label for="bn">Nome da empresa</label><input id="bn" value="${esc(st.nome)}"><p class="note">Aparece no site, no chat e nas respostas.</p></div>
   </div>
   <div class="card" style="margin-top:16px"><h3>Jeito de responder da equipe</h3><p class="note">A IA imita estas regras. Correções feitas na fase 1 entram aqui.</p>
@@ -1333,8 +1333,27 @@ function route(){
 addEventListener("hashchange",route);
 brand();renderSite();route();
 
+/* voz pelo próprio navegador (site público, sem custo) */
+function vozNavegador(){
+  const SS=window.speechSynthesis;
+  if(SS&&window.SpeechSynthesisUtterance){const VZ=["buttery","airy","glassy","rounded"];
+    const lista=()=>SS.getVoices().filter(v=>/^pt(-|_)?BR/i.test(v.lang)||/portugu/i.test(v.name)&&/bra/i.test(v.name));
+    tts={speak:(x,o={})=>new Promise(res=>{try{SS.cancel();const u=new SpeechSynthesisUtterance(x);u.lang="pt-BR";const L=lista();const k=Math.max(0,VZ.indexOf(o.voice));if(L.length)u.voice=L[k%L.length];u.rate=1.02;u.onend=u.onerror=()=>res();SS.speak(u)}catch(e){res()}})};
+    try{SS.getVoices();SS.onvoiceschanged=()=>{}}catch(e){}}
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(R){let rec=null,fin=null,est=null;
+    dict={onFinal:f=>{fin=f},onState:f=>{est=f},
+      start:()=>new Promise((ok,no)=>{try{rec=new R();rec.lang="pt-BR";rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=1;
+        rec.onresult=e=>{const t=[...e.results].filter(r=>r.isFinal).map(r=>r[0].transcript).join(" ").trim();if(t&&fin)fin({text:t})};
+        rec.onstart=()=>est&&est({state:"listening"});rec.onend=()=>est&&est({state:"idle"});rec.onerror=()=>{};
+        rec.start();ok()}catch(e){no(e)}}),
+      stop:()=>new Promise(ok=>{try{rec&&rec.stop()}catch(e){}ok()})};
+    $("mic").hidden=false;
+    dict.onFinal(({text})=>{heard+=(heard?" ":"")+text});
+    dict.onState(({state})=>{const on=state==="listening";$("mic").classList.toggle("on",on);if(!on&&heard.trim()){const h=heard;heard="";hear(h,true)}});}
+}
 (async()=>{
-  const c=window.claude;if(!c||!c.use)return;
+  const c=window.claude;if(!c||!c.use){vozNavegador();return}
   c.use("sample").then(s=>{sample=s});
   c.use("tts").then(t=>{tts=t});
   c.use("dictation").then(d=>{dict=d;if(!d)return;$("mic").hidden=false;
@@ -1402,11 +1421,11 @@ const CFG=["servicos","estilo","modo","nome","voz"];
 /* site e atendimento: dados públicos */
 async function publico(){
  try{
-  const[a,b,c]=await Promise.all([sb.rpc("atendimento_condominios"),sb.from("condominios").select("id,dados").eq("mostrar_no_site",true),sb.from("config").select("chave,valor").eq("chave","servicos")]);
+  const[a,b,c]=await Promise.all([sb.rpc("atendimento_condominios"),sb.from("condominios").select("id,dados").eq("mostrar_no_site",true),sb.from("config").select("chave,valor").in("chave",["servicos","voz"])]);
   if(eu)return;
   if(a.data&&a.data.length){const vis=new Map((b.data||[]).map(x=>[x.id,x.dados||{}]));const st=S.st;
    st.condos=a.data.map(x=>{const o=st.condos.find(c=>c.id===x.id)||{};const dv=vis.get(x.id);return{...o,id:x.id,nome:x.nome,bairro:x.bairro||"",end:x.end||"",torres:x.torres||[],docs:x.docs||[],site:vis.has(x.id),foto:dv&&dv.foto?dv.foto:o.foto}})}
-  if(c.data&&c.data[0]&&Array.isArray(c.data[0].valor)&&c.data[0].valor.length)S.st.servicos=c.data[0].valor;
+  (c.data||[]).forEach(r=>{if(r.chave==="servicos"&&Array.isArray(r.valor)&&r.valor.length)S.st.servicos=r.valor;if(r.chave==="voz")S.st.voz=r.valor||""});
   localStorage.setItem("portal-administradora-v1",J(S.st));S.renderSite();
  }catch(e){console.warn("[banco] público",e)}
 }
