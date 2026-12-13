@@ -1411,23 +1411,54 @@ async function publico(){
  }catch(e){console.warn("[banco] público",e)}
 }
 /* equipe: tudo do banco */
+const TABS_=["equipe","condominios","documentos","ordens_servico","conversas","moradores","config"];
+const qT={equipe:()=>sb.from("equipe").select("*"),condominios:()=>sb.from("condominios").select("*"),documentos:()=>sb.from("documentos").select("*").order("ordem").order("id"),ordens_servico:()=>sb.from("ordens_servico").select("*").order("numero",{ascending:false}),conversas:()=>sb.from("conversas").select("*").order("atualizado_em",{ascending:false}),moradores:()=>sb.from("moradores").select("*"),config:()=>sb.from("config").select("*")};
+let docsCache={};
+const apT={
+ equipe:d=>{S.st.equipe=d.map(p=>({id:p.user_id,n:p.nome,e:p.email,p:p.papel,s:p.setor,tr:p.trocar_senha,f:p.foto||"",w:p.whatsapp||""}))},
+ documentos:d=>{docsCache={};d.forEach(x=>{(docsCache[x.condominio_id]=docsCache[x.condominio_id]||[]).push({t:x.titulo,x:x.texto})});S.st.condos.forEach(c=>{c.docs=docsCache[c.id]||[]})},
+ condominios:d=>{const st=S.st;st.condos=d.map(r=>{const o=st.condos.find(c=>c.id===r.id)||{};const c=condDe(r,docsCache[r.id]||o.docs||[]);if(!c.foto&&o.foto)c.foto=o.foto;return c}).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"))},
+ ordens_servico:d=>{const st=S.st;st.os=d.map(osDe);st.osN=Math.max(st.osN||1000,...st.os.map(o=>+o.n||0))},
+ conversas:d=>{S.st.convs=d.map(cvDe)},
+ moradores:d=>{const st=S.st;st.mor={};d.forEach(m=>{st.mor[m.condominio_id+"|"+m.torre+"|"+m.unidade]={...(m.dados||{}),nome:m.nome||"",tipo:m.tipo||""}})},
+ config:d=>{d.forEach(r=>{if(CFG.includes(r.chave))S.st[r.chave]=r.valor})}};
+const ORD=["equipe","documentos","condominios","ordens_servico","conversas","moradores","config"];
+let saveSeq=0;
+async function buscar(ts){const rs=await Promise.all(ts.map(t=>qT[t]()));rs.forEach(r=>{if(r.error)throw r.error});const m={};ts.forEach((t,i)=>m[t]=rs[i].data);return m}
+const aplicar=m=>ORD.forEach(t=>{if(m[t])apT[t](m[t])});
+async function carregar(ts){aplicar(await buscar(ts))}
 async function puxar(){
  carregando=true;
- try{
-  const q=t=>sb.from(t).select("*");
-  const[eq,co,dc,os,cv,mo,cf]=await Promise.all([q("equipe"),q("condominios"),sb.from("documentos").select("*").order("ordem").order("id"),sb.from("ordens_servico").select("*").order("numero",{ascending:false}),sb.from("conversas").select("*").order("atualizado_em",{ascending:false}),q("moradores"),q("config")]);
-  [eq,co,dc,os,cv,mo,cf].forEach(r=>{if(r.error)throw r.error});
-  const st=S.st,docs={};dc.data.forEach(d=>{(docs[d.condominio_id]=docs[d.condominio_id]||[]).push({t:d.titulo,x:d.texto})});
-  st.equipe=eq.data.map(p=>({id:p.user_id,n:p.nome,e:p.email,p:p.papel,s:p.setor,tr:p.trocar_senha,f:p.foto||"",w:p.whatsapp||""}));
-  st.condos=co.data.map(r=>{const o=st.condos.find(c=>c.id===r.id)||{};const c=condDe(r,docs[r.id]);if(!c.foto&&o.foto)c.foto=o.foto;return c}).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
-  st.os=os.data.map(osDe);let mx=0;try{const r=await sb.rpc("os_maximo");mx=+r.data||0}catch(e){}st.osN=Math.max(1000,mx,...st.os.map(o=>+o.n||0));
-  st.convs=cv.data.map(cvDe);
-  st.mor={};mo.data.forEach(m=>{st.mor[m.condominio_id+"|"+m.torre+"|"+m.unidade]={...(m.dados||{}),nome:m.nome||"",tipo:m.tipo||""}});
-  cf.data.forEach(r=>{if(CFG.includes(r.chave))st[r.chave]=r.valor});
-  last=foto();localStorage.setItem("portal-administradora-v1",J(st));
+ try{await carregar(TABS_);let mx=0;try{const r=await sb.rpc("os_maximo");mx=+r.data||0}catch(e){}S.st.osN=Math.max(1000,mx,S.st.osN||0);
+  last=foto();localStorage.setItem("portal-administradora-v1",J(S.st));
  }catch(e){erro(e,"puxar")}
  carregando=false;
 }
+/* tela que se atualiza sozinha: o banco avisa quando algo muda */
+const pend=new Set();let rt=null,enviando=false,precisa=false,canal=null;
+const digitando=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest("#pv,#drawer")&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)};
+function redesenhar(){if(digitando()||!$("pwbox").hidden){precisa=true;return}precisa=false;S.renderPainel();try{window.__drawerRefresh&&window.__drawerRefresh()}catch(e){}}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(precisa&&!digitando())redesenhar()},300));
+function agendar(t){pend.add(t);clearTimeout(rt);rt=setTimeout(atualizar,900)}
+async function atualizar(){
+ if(!eu||!pend.size)return;
+ if(carregando||enviando||timer_pend){clearTimeout(rt);rt=setTimeout(atualizar,1200);return}
+ const ts=[...pend];pend.clear();if(ts.includes("condominios")&&!ts.includes("documentos"))ts.push("documentos");
+ const antes=J(foto())+J(S.st.equipe);
+ const seq=saveSeq;let m;
+ try{carregando=true;m=await buscar(ts)}catch(e){console.warn("[banco] atualizar",e);ts.forEach(t=>pend.add(t));carregando=false;rt=setTimeout(atualizar,5000);return}
+ carregando=false;if(seq!==saveSeq||timer_pend||enviando){ts.forEach(t=>pend.add(t));rt=setTimeout(atualizar,1500);return}
+ aplicar(m);const agora=foto();last=agora;localStorage.setItem("portal-administradora-v1",J(S.st));
+ if(J(agora)+J(S.st.equipe)!==antes)redesenhar();
+}
+function ouvir(){
+ if(canal)return;canal=sb.channel("portal-mm");
+ TABS_.forEach(t=>canal.on("postgres_changes",{event:"*",schema:"public",table:t},()=>agendar(t)));
+ canal.subscribe(s=>{if(s==="SUBSCRIBED")console.log("[banco] tempo real ligado")});
+}
+/* garantia: confere OS e conversas a cada 30 s, caso o aviso falhe */
+setInterval(()=>{if(eu&&!document.hidden){pend.add("ordens_servico");pend.add("conversas");atualizar()}},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&eu){TABS_.forEach(t=>pend.add(t));atualizar()}});
 /* o que está no banco, para mandar só o que mudou */
 function foto(){const st=S.st,f={c:{},d:{},o:{},v:{},m:{},g:{}};
  st.condos.forEach(c=>{f.c[c.id]=J(condRow(c));f.d[c.id]=J(c.docs||[])});
@@ -1459,14 +1490,14 @@ async function enviarPublico(){
   env[c.id+"s"]=sig;env[c.id]=(c.msgs||[]).length;
   const r=await sb.rpc("atendimento_salvar",{p:{id:c.id,nome:c.nome,cond:c.cond,un:c.un,setor:c.setor||null,os:c.os?String(c.os):"",novas}});if(r.error){env[c.id]=n;console.warn("[banco] conversa",r.error)}}
 }
-window.__dbsave=()=>{clearTimeout(timer);timer=setTimeout(()=>{eu?enviar():enviarPublico()},700)};
+let timer_pend=false;window.__dbsave=()=>{saveSeq++;clearTimeout(timer);timer_pend=true;timer=setTimeout(async()=>{timer_pend=false;if(eu){enviando=true;try{await enviar()}finally{enviando=false}}else enviarPublico()},700)};
 db.osPublica=async o=>{const r=await sb.rpc("atendimento_os",{p:{t:o.t,s:o.s,c:o.c||"",un:o.un||"",o:o.o||"Site",r:S.respDe(o.s)}});if(r.error){console.warn("[banco] os",r.error);return""}return r.data};
 /* entrar e sair */
 async function entrar(sess){
  const u=sess&&sess.user;if(!u)return false;
  const r=await sb.from("equipe").select("*").eq("user_id",u.id).maybeSingle();
  if(r.error||!r.data){await sb.auth.signOut();return"sem"}
- eu={id:u.id,email:u.email,...r.data};await puxar();
+ eu={id:u.id,email:u.email,...r.data};await puxar();ouvir();
  S.login(r.data.nome,r.data.papel);return true;
 }
 $("lform").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button[type=submit]");const em=$("lu").value.trim().toLowerCase(),pw=$("lp").value;
@@ -1477,7 +1508,7 @@ $("lform").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(
   $("lp").value="";
  }catch(x){$("lerr").textContent="Não consegui conectar. Verifique a internet e tente de novo."}
  finally{b.disabled=false;b.textContent="Entrar"}};
-$("logout").onclick=async()=>{try{await sb.auth.signOut()}catch(e){}eu=null;last={};$("lform").reset();
+$("logout").onclick=async()=>{try{if(canal){await sb.removeChannel(canal);canal=null}}catch(e){}try{await sb.auth.signOut()}catch(e){}eu=null;last={};$("lform").reset();
  const st=S.st;st.os=[];st.convs=[];st.mor={};st.equipe=[];localStorage.setItem("portal-administradora-v1",J(st));S.logout();publico()};
 /* trocar senha */
 $("pwf").onsubmit=async e=>{e.preventDefault();if(!eu)return;const a=$("pw1").value,b2=$("pw2").value,er=$("pwerr");
