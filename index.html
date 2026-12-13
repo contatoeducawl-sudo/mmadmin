@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portal MM Administração</title>
-<meta name="claude:search" content="Protótipo de site e painel para a MM Administração, empresa de sindicatura profissional (síndico profissional) para condomínios em São Paulo, com fotos da cidade em verde-petróleo. O site tem um assistente de IA em chat que identifica condomínio, torre e apartamento, responde pelos documentos e abre ordens de serviço. A equipe entra com login e cada perfil vê só a sua área: conversas, OS, carteira de condomínios com torres, unidades e moradores, documentos e equipe. Parecido com um CRM ou help desk.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2048%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%230e7c7b%22/%3E%3Cpath%20d%3D%22M10%2035V13l7%2010%207-10v22M24%2013l7%2010%207-10v22%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M10%2039.5h28%22%20stroke%3D%22%237fe0d8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="Protótipo de site e painel para a MM Administração, empresa de sindicatura profissional (síndico profissional) para condomínios em São Paulo, em verde-petróleo, com diferenciais, etapas de contratação, bairros atendidos e pedido de proposta. O site tem um assistente de IA em chat que identifica condomínio, torre e apartamento, responde pelos documentos e abre ordens de serviço. A equipe entra com login e cada perfil vê só a sua área: conversas, OS, carteira de condomínios com torres, unidades e moradores, documentos e equipe. Parecido com um CRM ou help desk.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20160%20160%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2280%22%20r%3D%2280%22%20fill%3D%22%2306222e%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2280%22%20r%3D%2270%22%20fill%3D%22none%22%20stroke%3D%22%237fe0d8%22%20stroke-width%3D%224%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2280%22%20r%3D%2262%22%20fill%3D%22none%22%20stroke%3D%22%237fe0d8%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M46%2054%2080%2033%20114%2054%22%20fill%3D%22none%22%20stroke%3D%22%237fe0d8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ctext%20x%3D%2280%22%20y%3D%22111%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-weight%3D%22600%22%20font-size%3D%2262%22%20fill%3D%22%23fff%22%20letter-spacing%3D%22-3%22%3EMM%3C/text%3E%3Cpath%20d%3D%22M52%20124h56%22%20stroke%3D%22%237fe0d8%22%20stroke-width%3D%222.5%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f8);--muted:light-dark(#3d5a66,#9ab8c3);
---card:light-dark(#ffffff,#0c3242);--line:light-dark(#b9dbe6,#1d4a5c);--hot:#0e7c7b;--hotink:light-dark(#0a5f5e,#5fd0c9);
+--bg:light-dark(#f4f7f7,#06222e);--ink:light-dark(#06222e,#e6f4f8);--muted:light-dark(#3d5a66,#9ab8c3);
+--card:light-dark(#ffffff,#0c3242);--line:light-dark(#d5e2e4,#1d4a5c);--hot:#0e7c7b;--hotink:light-dark(#0a5f5e,#5fd0c9);
 --soft:light-dark(#eef8fb,#082a38);--me:light-dark(#d6f0ee,#134a48);--team:light-dark(#d9ecff,#183e66);--deep:#06222e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -136,8 +136,17 @@ details pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;color:var(--mute
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-20px 0 50px rgba(6,34,46,.25);z-index:30;overflow-y:auto;padding:20px}
 #drawer .hist{font-size:13px;color:var(--muted);padding-left:16px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:40;font-size:15px}
-.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
-.faq summary{min-height:32px;display:flex;align-items:center}
+.faqside{position:sticky;top:24px}@media(max-width:820px){.faqside{position:static}}
+.faqcta{background:#06222e;color:#e6f4f8;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:4px;box-shadow:0 20px 40px rgba(6,34,46,.18)}.faqcta b{font-family:Manrope,Inter,sans-serif;font-size:19px}.faqcta span{color:#b6d3dc;font-size:15px}.faqcta button:not(.pri){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4);color:#fff}
+.faqtools{display:flex;flex-direction:column;gap:12px}.faqtools input{width:100%;min-height:52px;font-size:16px;padding:12px 16px 12px 46px;border-radius:14px;border:1px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230e7c7b' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 16px center no-repeat;color:var(--ink)}
+.faqtabs{display:flex;flex-wrap:wrap;gap:8px}.faqtabs button{min-height:40px;border-radius:999px;padding:6px 16px;font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--ink)}.faqtabs button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+.faq .fa{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}.faq .fa>p{overflow:hidden}.faq details[open] .fa{grid-template-rows:1fr}.faq details[open] summary{color:var(--hotink)}
+.faq mark{background:#c9efe9;color:inherit;border-radius:3px;padding:0 2px}
+.faqempty{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border:1px dashed var(--line);border-radius:16px;padding:22px;margin-top:8px}.faqempty b{font-family:Manrope,Inter,sans-serif;font-size:18px}.faqempty span{color:var(--muted)}.faqempty button{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.faq .fa{transition:none}}
+.faqg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:24px 56px;align-items:start}@media(max-width:820px){.faqg{grid-template-columns:minmax(0,1fr)}}
+.faql{border-top:1px solid var(--line)}.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:18px 0;font-family:Manrope,Inter,sans-serif;font-size:18px;font-weight:700}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"";flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--hot);background:linear-gradient(var(--hotink),var(--hotink)) center/12px 2px no-repeat,linear-gradient(var(--hotink),var(--hotink)) center/2px 12px no-repeat;transition:transform .2s}.faq details[open] summary::after{background:linear-gradient(#fff,#fff) center/12px 2px no-repeat,var(--hot);transform:rotate(180deg)}.faq summary:hover{color:var(--hotink)}.faq details p{margin:0 0 20px;color:var(--muted);max-width:62ch;font-size:16px}@media(prefers-reduced-motion:reduce){.faq summary::after{transition:none}}
 .quick{cursor:pointer;text-align:left;width:100%;height:100%;display:block}
 .quick b{font-family:Manrope;font-size:19px;display:block;margin-bottom:4px}
 
@@ -165,6 +174,9 @@ details pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;color:var(--mute
 .split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
 .split img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;display:block;box-shadow:0 24px 50px rgba(6,34,46,.25)}
 @media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.difs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px 32px;margin-top:28px}.difs b{font-family:Manrope;font-size:20px;font-weight:700;display:block;margin-bottom:6px}.difs p{margin:0;color:var(--muted)}
+.steps.flow{counter-reset:st;margin-top:28px}.steps.flow div{border-top:2px solid rgba(127,224,216,.5);padding-top:16px;color:#c5dde4}.steps.flow b{color:#fff}
+#contato .contato{background:#06222e;color:#e6f4f8;border:0}#contato .contato .note{color:#b6d3dc}#contato input{background:#0c3242;border-color:#1d4a5c;color:#fff}#contato input::placeholder{color:#8fb0bb}
 .bairros{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.bairros span{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;font-size:14px}
 .ccard{padding:0;overflow:hidden;display:flex;flex-direction:column}
 .ccard img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 92%;display:block;transition:transform .5s ease}
@@ -235,9 +247,9 @@ details pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;color:var(--mute
 .ci{position:relative}.fotobtn{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(6,34,46,.78);color:#fff;font-size:13px;font-weight:600;cursor:pointer;margin:0;backdrop-filter:blur(4px)}.fotobtn:hover{background:#0e7c7b}.fotobtn:focus-within{outline:2px solid #7fe0d8;outline-offset:2px}
 .upl{display:inline-flex;align-items:center;gap:8px;font-weight:700;min-height:42px;padding:8px 18px;border:0;border-radius:10px;background:#0e7c7b;color:#fff;cursor:pointer;font-size:14px;margin:0;box-shadow:0 4px 14px rgba(14,124,123,.35)}.upl:hover{background:#0b6564}.upl:focus-within{outline:2px solid #7fe0d8;outline-offset:2px}
 
-.brand .mk{width:40px;height:40px;flex:none}
-.wm{display:flex;flex-direction:column;line-height:1.05}.wm b{font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:20px;letter-spacing:-.01em}.wm small{font-family:Inter,sans-serif;font-size:12px;font-weight:500;opacity:.75;margin-top:3px}
-.side .brand .mk{width:34px;height:34px}.side .wm b{font-size:17px}
+.brand .mk{width:46px;height:46px;flex:none}.top .wm small,.side .wm small,.foot .wm small,.band .wm small{color:#7fe0d8}
+.wm{display:flex;flex-direction:column;line-height:1.05}.wm b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:25px;letter-spacing:0;line-height:1}.wm small{font-family:Montserrat,Inter,sans-serif;font-size:9.5px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;opacity:.85;color:var(--hotink);margin-top:3px}
+.side .brand .mk{width:34px;height:34px}.side .wm b{font-size:21px}
 .tbar{background:rgba(3,20,28,.55);font-size:13px;color:#cfe6ee;border-bottom:1px solid rgba(255,255,255,.08)}
 .tbar .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;padding-block:8px}.tbar a{color:#fff;text-decoration:none}
 @media(max-width:700px){.tbar span:first-child{display:none}}
@@ -264,22 +276,22 @@ section.s h2{margin-bottom:6px}
   <div class="tbar"><div class="wrap"><span>Sindicatura profissional para condomínios residenciais e comerciais em São Paulo</span><span><a href="mailto:contato@mmadministracao.com.br">contato@mmadministracao.com.br</a> · +55 (11) 99589-2222</span></div></div>
   <div class="wrap">
     <nav class="nav" aria-label="Site">
-      <span class="brand"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span>
-      <a href="#servicos">Serviços</a><a href="#sobre">Sobre</a><a href="#morador">Área do morador</a><a href="#condominios">Condomínios</a><a href="#contato">Contato</a>
+      <span class="brand"><svg class="mk" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#06222e"/><circle cx="80" cy="80" r="70" fill="none" stroke="#7fe0d8" stroke-width="4"/><circle cx="80" cy="80" r="62" fill="none" stroke="#7fe0d8" stroke-width="1.5"/><path d="M46 54 80 33 114 54" fill="none" stroke="#7fe0d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="111" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="62" fill="#fff" letter-spacing="-3">MM</text><path d="M52 124h56" stroke="#7fe0d8" stroke-width="2.5"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span>
+      <a href="#servicos">Serviços</a><a href="#contratacao">Como funciona</a><a href="#sobre">Quem somos</a><a href="#condominios">Condomínios</a><a href="#morador">Moradores</a><a href="#contato">Contato</a>
       <a href="#painel" class="pill" style="padding:6px 12px">Área da equipe</a>
     </nav>
     <div class="hero">
       <div>
         <span class="eyebrow">Sindicatura profissional em São Paulo</span>
-        <h1>Síndico profissional para o seu condomínio, com resposta na hora</h1>
-        <p>A MM assume a função de síndico do seu condomínio, residencial ou comercial: gestão financeira, manutenção predial, contratos e atendimento personalizado aos moradores 24h, agora também pelo WhatsApp.</p>
+        <h1>Sindicatura profissional para condomínios de São Paulo</h1>
+        <p>A MM Administração assume a função de síndico do seu condomínio, residencial ou comercial, com gestão financeira transparente, manutenção preventiva, contratos revisados por especialista em direito condominial e atendimento aos moradores 24 horas.</p>
         <div class="row" style="margin-top:24px">
-          <button class="pri" type="button" data-open>Falar com o atendimento</button>
-          <a href="#contato"><button type="button">Quero uma proposta</button></a>
+          <a href="#contato"><button class="pri" type="button">Solicitar proposta</button></a>
+          <button type="button" data-open>Falar com o atendimento</button>
         </div>
       </div>
       <div class="glass" aria-hidden="true">
-        <div class="gh"><span class="logo"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg></span><div><b>Atendimento <span class="bname">MM Administração</span></b><small>online agora</small></div></div>
+        <div class="gh"><span class="logo"><svg class="mk" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#06222e"/><circle cx="80" cy="80" r="70" fill="none" stroke="#7fe0d8" stroke-width="4"/><circle cx="80" cy="80" r="62" fill="none" stroke="#7fe0d8" stroke-width="1.5"/><path d="M46 54 80 33 114 54" fill="none" stroke="#7fe0d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="111" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="62" fill="#fff" letter-spacing="-3">MM</text><path d="M52 124h56" stroke="#7fe0d8" stroke-width="2.5"/></svg></span><div><b>Atendimento <span class="bname">MM Administração</span></b><small>online agora</small></div></div>
         <div class="gl">
           <div class="m me">Posso fazer mudança no sábado?</div>
           <div class="m bot">Pode sim! Mudanças são de segunda a sábado, das 8h às 17h, com agendamento de 48h.<span class="src">Fonte: Regulamento Interno</span></div>
@@ -295,7 +307,7 @@ section.s h2{margin-bottom:6px}
       <div><b>15+ anos</b><span>de experiência em gestão condominial</span></div>
       <div><b>24h</b><span>atendimento e suporte para o seu condomínio</span></div>
       <div><b>Desde 2009</b><span>em assessoria jurídica condominial</span></div>
-      <div><b>1 painel</b><span>com OS, conversas, documentos e equipe</span></div>
+      <div><b>10 bairros</b><span>de São Paulo com condomínios sob nossa gestão</span></div>
     </div>
   </div>
 
@@ -305,45 +317,38 @@ section.s h2{margin-bottom:6px}
     <div class="grid" id="sv" style="margin-top:22px"></div>
   </div></div>
 
-  <section class="s wrap">
-    <h2>Atendimento ao morador sem espera</h2>
-    <div class="steps">
-      <div><b>Identifica</b>O assistente pergunta nome, condomínio e unidade, e já reconhece o condomínio pelo começo do nome.</div>
-      <div><b>Responde</b>Dúvidas do dia a dia são respondidas na hora, com base nas atas, convenção e regulamento.</div>
-      <div><b>Resolve</b>Segunda via de boleto sai na própria conversa, sem precisar ligar.</div>
-      <div><b>Encaminha</b>O que precisa de uma pessoa vira uma ordem de serviço para o setor certo.</div>
+  <section class="s wrap" id="diferenciais">
+    <span class="eyebrow" style="color:var(--hotink)">Por que a MM</span>
+    <h2>Um síndico que trata o condomínio como empresa</h2>
+    <div class="difs">
+      <div><b>Contas abertas</b><p>Prestação de contas mensal ao conselho, com balancete, extratos e comprovantes organizados por condomínio.</p></div>
+      <div><b>Segurança jurídica</b><p>Contratos, notificações, multas e assembleias conduzidos com assessoria jurídica condominial desde 2009.</p></div>
+      <div><b>Manutenção preventiva</b><p>Vistorias com checklist, calendário de manutenções obrigatórias e orçamentos comparados antes de cada contratação.</p></div>
+      <div><b>Atendimento que não para</b><p>Moradores atendidos a qualquer hora pelo WhatsApp, com respostas baseadas na convenção e no regulamento do prédio.</p></div>
     </div>
   </section>
 
-  <section class="s wrap" style="padding-top:0">
+  <div class="band" id="contratacao"><div class="wrap">
+    <span class="eyebrow">Como funciona</span>
+    <h2>Da proposta à posse, em quatro etapas</h2>
+    <div class="steps flow">
+      <div><b>Diagnóstico</b>Conversamos com o conselho e visitamos o prédio para entender contratos, contas e pendências.</div>
+      <div><b>Proposta</b>Apresentamos o plano de trabalho e os honorários, por escrito, para análise do condomínio.</div>
+      <div><b>Assembleia</b>A MM é eleita em assembleia, como qualquer síndico, e assume com ata registrada.</div>
+      <div><b>Transição</b>Recebemos documentos, contas e contratos do síndico anterior e começamos a gestão no mesmo mês.</div>
+    </div>
+  </div></div>
+
+  <section class="s wrap">
     <div class="split">
-      <img src="img/rua.jpg" alt="Rua arborizada com prédios residenciais modernos em São Paulo" loading="lazy">
+      <img src="img/portaria.jpg" alt="Entrada de prédio residencial com jardim em São Paulo" loading="lazy">
       <div>
         <span class="eyebrow" style="color:var(--hotink)">Nossa cidade</span>
         <h2>Perto do seu condomínio, em toda São Paulo</h2>
-        <p style="color:var(--muted);font-size:17px">Conhecemos a rotina dos prédios da cidade: portaria, obras, assembleias e o morador que precisa de resposta rápida. Nossa equipe atende presencialmente e o assistente cuida do resto, a qualquer hora.</p>
-        <div class="bairros"><span>Vila Madalena</span><span>Pinheiros</span><span>Itaim Bibi</span><span>Vila Nova Conceição</span><span>Moema</span><span>Perdizes</span><span>Jardins</span><span>Brooklin</span></div>
+        <p style="color:var(--muted);font-size:17px">Cuidamos de prédios residenciais e comerciais em regiões centrais e da zona sul de São Paulo. A equipe vai até o condomínio para vistorias, assembleias e reuniões com o conselho, e cada gestor acompanha de perto uma carteira pequena de prédios.</p>
+        <div class="bairros"><span>Ipiranga</span><span>Vila Mariana</span><span>Perdizes</span><span>Higienópolis</span><span>Itaim Bibi</span><span>Vila Madalena</span><span>Bela Vista</span><span>Consolação</span><span>Chácara Klabin</span><span>Planalto Paulista</span></div>
       </div>
     </div>
-  </section>
-
-  <section class="s wrap" id="morador" style="padding-top:0">
-    <h2>Área do morador</h2>
-    <p class="note" style="font-size:16px">Resolva sem esperar: escolha o que precisa e o assistente já começa.</p>
-    <div class="grid" style="margin-top:16px">
-      <button type="button" class="card quick" data-ask="Quero a segunda via do boleto"><b>Segunda via do boleto</b><span class="note">Receba o boleto do mês na conversa.</span></button>
-      <button type="button" class="card quick" data-ask="Como alugo o salão de festas?"><b>Reservar áreas comuns</b><span class="note">Salão de festas, churrasqueira e regras de uso.</span></button>
-      <button type="button" class="card quick" data-ask="Quais são as regras para fazer obra no apartamento?"><b>Obras e mudanças</b><span class="note">Horários permitidos e o que enviar antes.</span></button>
-      <button type="button" class="card quick" data-ask="Quero falar com uma pessoa da manutenção"><b>Pedir manutenção</b><span class="note">Abra um chamado para a equipe.</span></button>
-    </div>
-  </section>
-
-  <section class="s wrap faq" style="padding-top:0">
-    <h2 style="margin-bottom:16px">Perguntas frequentes</h2>
-    <details><summary>O atendimento funciona fora do horário comercial?</summary><p>Sim. O assistente responde todos os dias, a qualquer hora. Casos que precisam de uma pessoa ficam registrados e a equipe retoma no próximo horário de atendimento.</p></details>
-    <details><summary>As respostas do assistente são confiáveis?</summary><p>Ele responde só com base nos documentos oficiais do seu condomínio, como convenção, regulamento e atas. Quando a resposta não está nesses documentos, ele passa para a equipe.</p></details>
-    <details><summary>Posso mandar áudio?</summary><p>Pode. O assistente entende o áudio e responde por escrito, ou em áudio se preferir.</p></details>
-    <details><summary>Como o condomínio contrata a MM como síndica profissional?</summary><p>O síndico profissional é eleito em assembleia, como qualquer síndico. Peça uma proposta no formulário abaixo, e a MM apresenta o plano de trabalho ao conselho e aos condôminos.</p></details>
   </section>
 
   <section class="s wrap" id="condominios" style="padding-top:0">
@@ -366,20 +371,62 @@ section.s h2{margin-bottom:6px}
     </div>
   </section>
 
+  <section class="s wrap" id="atendimento">
+    <span class="eyebrow" style="color:var(--hotink)">Para os moradores</span>
+    <h2>Atendimento ao morador sem espera</h2>
+    <div class="steps">
+      <div><b>Identifica</b>O assistente pergunta nome, condomínio e unidade, e já reconhece o condomínio pelo começo do nome.</div>
+      <div><b>Responde</b>Dúvidas do dia a dia são respondidas na hora, com base nas atas, convenção e regulamento.</div>
+      <div><b>Resolve</b>Segunda via de boleto sai na própria conversa, sem precisar ligar.</div>
+      <div><b>Encaminha</b>O que precisa de uma pessoa vira uma ordem de serviço para o setor certo.</div>
+    </div>
+  </section>
+
+  <section class="s wrap" id="morador" style="padding-top:0">
+    <h2>Área do morador</h2>
+    <p class="note" style="font-size:16px">Resolva sem esperar: escolha o que precisa e o assistente já começa.</p>
+    <div class="grid" style="margin-top:16px">
+      <button type="button" class="card quick" data-ask="Quero a segunda via do boleto"><b>Segunda via do boleto</b><span class="note">Receba o boleto do mês na conversa.</span></button>
+      <button type="button" class="card quick" data-ask="Como alugo o salão de festas?"><b>Reservar áreas comuns</b><span class="note">Salão de festas, churrasqueira e regras de uso.</span></button>
+      <button type="button" class="card quick" data-ask="Quais são as regras para fazer obra no apartamento?"><b>Obras e mudanças</b><span class="note">Horários permitidos e o que enviar antes.</span></button>
+      <button type="button" class="card quick" data-ask="Quero falar com uma pessoa da manutenção"><b>Pedir manutenção</b><span class="note">Abra um chamado para a equipe.</span></button>
+    </div>
+  </section>
+
+  <section class="s wrap faq" id="faq">
+    <div class="faqg">
+      <div class="faqside">
+        <span class="eyebrow" style="color:var(--hotink)">Dúvidas</span><h2>Perguntas frequentes</h2>
+        <p class="note" style="font-size:16px;margin:12px 0 20px">Respostas para conselheiros, síndicos e moradores. Use a busca ou escolha um assunto.</p>
+        <div class="faqcta"><b>Não encontrou sua dúvida?</b><span>Fale com um especialista da MM ou pergunte direto ao nosso assistente.</span><div class="row" style="margin-top:14px"><a href="#contato"><button class="pri" type="button">Falar com especialista</button></a><button type="button" id="faqask">Perguntar ao assistente</button></div></div>
+      </div>
+      <div>
+        <div class="faqtools">
+          <input type="search" id="faqq" placeholder="Buscar dúvida, por exemplo: mandato, contas, áudio" aria-label="Buscar nas perguntas frequentes">
+          <div class="faqtabs" role="group" aria-label="Assunto"><button type="button" data-fc="" aria-pressed="true">Todas</button><button type="button" data-fc="c" aria-pressed="false">Contratação</button><button type="button" data-fc="g" aria-pressed="false">Gestão</button><button type="button" data-fc="m" aria-pressed="false">Moradores</button></div>
+        </div>
+        <p class="note" id="faqn" role="status" style="margin:14px 0 4px;font-size:14px"></p>
+        <div class="faql" id="faql"><details data-cat="c"><summary>Quanto custa ter a MM como síndica profissional?</summary><div class="fa"><p>Os honorários dependem do tamanho do condomínio, do número de unidades e do que o prédio precisa. Depois da visita de diagnóstico, enviamos uma proposta por escrito, sem compromisso.</p></div></details><details data-cat="c"><summary>Como o condomínio contrata a MM?</summary><div class="fa"><p>O síndico profissional é eleito em assembleia, como qualquer síndico. A MM apresenta o plano de trabalho ao conselho e aos condôminos, e assume depois da eleição registrada em ata.</p></div></details><details data-cat="c"><summary>Por quanto tempo dura o mandato?</summary><div class="fa"><p>O prazo é o que a convenção do condomínio define, e o Código Civil limita o mandato do síndico a até dois anos, com possibilidade de reeleição.</p></div></details><details data-cat="c"><summary>Como é a transição do síndico atual para a MM?</summary><div class="fa"><p>Recebemos do síndico anterior as contas, os contratos, as chaves e os documentos, conferimos tudo com o conselho e registramos as pendências encontradas antes de começar a gestão.</p></div></details><details data-cat="c"><summary>A MM atende condomínios comerciais?</summary><div class="fa"><p>Sim. Fazemos a sindicatura de condomínios residenciais, comerciais e mistos, como prédios de salas e studios.</p></div></details><details data-cat="g"><summary>Como fica a prestação de contas?</summary><div class="fa"><p>O conselho recebe todo mês o balancete com extratos e comprovantes. As contas e os documentos do condomínio ficam organizados e disponíveis para consulta.</p></div></details><details data-cat="g"><summary>Quem cuida da parte jurídica?</summary><div class="fa"><p>Notificações, multas, cobranças, contratos e assembleias passam pela assessoria jurídica condominial da MM, que atua na área desde 2009.</p></div></details><details data-cat="g"><summary>Como são escolhidos os fornecedores?</summary><div class="fa"><p>Para cada serviço pedimos orçamentos de mais de uma empresa e apresentamos a comparação ao conselho antes de contratar. Os contratos de manutenção ficam registrados por condomínio.</p></div></details><details data-cat="m"><summary>O morador é atendido fora do horário comercial?</summary><div class="fa"><p>Sim. O assistente responde pelo WhatsApp todos os dias, a qualquer hora, com base na convenção, no regulamento e nas atas do prédio. O que precisa de uma pessoa fica registrado e a equipe retoma no próximo horário.</p></div></details><details data-cat="m"><summary>O morador pode mandar áudio?</summary><div class="fa"><p>Pode. O assistente entende áudio e responde por escrito, ou em áudio se a pessoa preferir.</p></div></details></div>
+        <div class="faqempty" id="faqe" hidden><b>Nenhuma pergunta encontrada.</b><span>Nosso assistente pode responder agora mesmo.</span><button type="button" class="pri" id="faqask2">Perguntar ao assistente</button></div>
+        <button type="button" data-ask="" id="faqhid" hidden></button>
+      </div>
+    </div>
+  </section>
+
   <section class="s wrap" id="contato" style="padding-top:0">
     <div class="card contato" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));padding:32px">
-      <div><h2>Entre em contato e conheça mais sobre nós</h2><p class="note" style="font-size:15px">Deixe seus dados e a equipe entra em contato. O pedido vira uma OS no painel.</p><p style="margin:14px 0 4px;font-size:17px"><b>contato@mmadministracao.com.br</b></p><p style="margin:0;font-size:17px"><b>+55 (11) 99589-2222</b></p></div>
+      <div><h2>Solicite uma proposta para o seu condomínio</h2><p class="note" style="font-size:16px">Conte um pouco sobre o seu condomínio. A equipe retorna para marcar uma conversa com o conselho e preparar a proposta.</p><p style="margin:14px 0 4px;font-size:17px"><b>contato@mmadministracao.com.br</b></p><p style="margin:0;font-size:17px"><b>+55 (11) 99589-2222</b></p></div>
       <form id="lead" style="display:grid;gap:10px">
         <input id="ln" placeholder="Seu nome" aria-label="Seu nome" required>
-        <input id="lc" placeholder="Condomínio e bairro" aria-label="Condomínio e bairro" required>
+        <input id="lc" placeholder="Condomínio, bairro e número de unidades" aria-label="Condomínio, bairro e número de unidades" required>
         <input id="lt" placeholder="Telefone ou e-mail" aria-label="Telefone ou e-mail" required>
-        <button class="pri" type="submit">Enviar pedido</button>
+        <button class="pri" type="submit">Solicitar proposta</button>
         <p class="note" id="lok" role="status"></p>
       </form>
     </div>
   </section>
   <footer class="foot"><div class="wrap fgrid">
-    <div><span class="brand"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span><p>Sindicatura profissional com gestão financeira, manutenção predial, contratos e atendimento 24h aos moradores.</p></div>
+    <div><span class="brand"><svg class="mk" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#06222e"/><circle cx="80" cy="80" r="70" fill="none" stroke="#7fe0d8" stroke-width="4"/><circle cx="80" cy="80" r="62" fill="none" stroke="#7fe0d8" stroke-width="1.5"/><path d="M46 54 80 33 114 54" fill="none" stroke="#7fe0d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="111" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="62" fill="#fff" letter-spacing="-3">MM</text><path d="M52 124h56" stroke="#7fe0d8" stroke-width="2.5"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span><p>Sindicatura profissional com gestão financeira, manutenção predial, contratos e atendimento 24h aos moradores.</p></div>
     <div><b>Navegação</b><a href="#servicos">Serviços</a><a href="#sobre">Sobre nós</a><a href="#morador">Área do morador</a><a href="#contato">Contato</a><a href="#painel">Área da equipe</a></div>
     <div><b>Contato</b><span>contato@mmadministracao.com.br</span><span>+55 (11) 99589-2222</span><span>São Paulo, SP</span><a href="https://www.mmadministracao.com.br">mmadministracao.com.br</a></div>
   </div><div class="wrap fbase"><span>© 2026 MM Administração. Todos os direitos reservados.</span><span>Atendimento ao morador 24h pelo WhatsApp</span></div></footer>
@@ -388,7 +435,7 @@ section.s h2{margin-bottom:6px}
 <!-- LOGIN -->
 <div id="login" hidden>
   <div class="lph">
-    <span class="brand"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span>
+    <span class="brand"><svg class="mk" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#06222e"/><circle cx="80" cy="80" r="70" fill="none" stroke="#7fe0d8" stroke-width="4"/><circle cx="80" cy="80" r="62" fill="none" stroke="#7fe0d8" stroke-width="1.5"/><path d="M46 54 80 33 114 54" fill="none" stroke="#7fe0d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="111" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="62" fill="#fff" letter-spacing="-3">MM</text><path d="M52 124h56" stroke="#7fe0d8" stroke-width="2.5"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span>
     <div><h2 style="font-size:clamp(28px,4vw,42px)">Área da equipe</h2><p>Cada pessoa entra com o próprio acesso e vê só o que é da sua função.</p></div>
   </div>
   <div class="lbox">
@@ -408,7 +455,7 @@ section.s h2{margin-bottom:6px}
 <div id="painel" hidden>
  <div class="app">
   <aside class="side" aria-label="Menu do painel">
-    <span class="brand"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span>
+    <span class="brand"><svg class="mk" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#06222e"/><circle cx="80" cy="80" r="70" fill="none" stroke="#7fe0d8" stroke-width="4"/><circle cx="80" cy="80" r="62" fill="none" stroke="#7fe0d8" stroke-width="1.5"/><path d="M46 54 80 33 114 54" fill="none" stroke="#7fe0d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="111" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="62" fill="#fff" letter-spacing="-3">MM</text><path d="M52 124h56" stroke="#7fe0d8" stroke-width="2.5"/></svg><span class="wm"><b class="bname">MM Administração</b><small>Sindicatura profissional</small></span></span>
     <nav id="pnav" style="display:contents"></nav>
     <div class="foot">
       <select id="role" hidden aria-hidden="true"></select>
@@ -429,7 +476,7 @@ section.s h2{margin-bottom:6px}
 <!-- CHAT -->
 <button id="fab" class="pri" type="button" data-open>Atendimento</button>
 <div id="chat" hidden role="dialog" aria-label="Atendimento">
-  <div class="ctop"><span class="logo"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0e7c7b"/><path d="M10 35V13l7 10 7-10v22M24 13l7 10 7-10v22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 39.5h28" stroke="#7fe0d8" stroke-width="2.4" stroke-linecap="round"/></svg></span><div><b>Atendimento <span class="bname">MM Administração</span></b><small id="csub">online</small></div><button type="button" id="cnew">Nova</button><button type="button" id="cclose" aria-label="Fechar">Fechar</button></div>
+  <div class="ctop"><span class="logo"><svg class="mk" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#06222e"/><circle cx="80" cy="80" r="70" fill="none" stroke="#7fe0d8" stroke-width="4"/><circle cx="80" cy="80" r="62" fill="none" stroke="#7fe0d8" stroke-width="1.5"/><path d="M46 54 80 33 114 54" fill="none" stroke="#7fe0d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="111" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="62" fill="#fff" letter-spacing="-3">MM</text><path d="M52 124h56" stroke="#7fe0d8" stroke-width="2.5"/></svg></span><div><b>Atendimento <span class="bname">MM Administração</span></b><small id="csub">online</small></div><button type="button" id="cnew">Nova</button><button type="button" id="cclose" aria-label="Fechar">Fechar</button></div>
   <div id="log" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
   <form class="send" id="send">
@@ -971,5 +1018,18 @@ brand();renderSite();route();
 })();
 }
 </script>
+<script>{
+const L=[...document.querySelectorAll("#faql details")],q=document.getElementById("faqq"),n=document.getElementById("faqn"),E=document.getElementById("faqe"),H=document.getElementById("faqhid");
+const T=L.map(d=>({d,s:d.querySelector("summary"),p:d.querySelector(".fa p"),qs:d.querySelector("summary").textContent,ps:d.querySelector(".fa p").textContent}));
+let cat="";const nz=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const es=t=>t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hl=(t,w)=>{if(!w)return es(t);const k=nz(t),i=k.indexOf(w);return i<0?es(t):es(t.slice(0,i))+"<mark>"+es(t.slice(i,i+w.length))+"</mark>"+es(t.slice(i+w.length))};
+function run(){const w=nz(q.value.trim());let c=0;for(const o of T){const ok=(!cat||o.d.dataset.cat===cat)&&(!w||nz(o.qs+" "+o.ps).includes(w));o.d.hidden=!ok;if(ok)c++;o.s.innerHTML=hl(o.qs,w);o.p.innerHTML=hl(o.ps,w);if(w&&ok&&nz(o.ps).includes(w))o.d.open=true}
+n.textContent=c===L.length?L.length+" perguntas":c+" de "+L.length+" perguntas";E.hidden=c>0}
+L.forEach(d=>d.addEventListener("toggle",()=>{if(d.open&&!q.value)L.forEach(x=>{if(x!==d)x.open=false})}));
+q.addEventListener("input",run);
+document.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{cat=b.dataset.fc;document.querySelectorAll("[data-fc]").forEach(x=>x.setAttribute("aria-pressed",x===b));run()});
+const ask=()=>{H.dataset.ask=q.value.trim()||"Tenho uma dúvida sobre a sindicatura profissional";H.click()};
+document.getElementById("faqask").onclick=ask;document.getElementById("faqask2").onclick=ask;run()}</script>
 </body>
 </html>
