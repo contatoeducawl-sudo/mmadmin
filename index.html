@@ -1123,8 +1123,7 @@ function vGeral(){
   <div class="grid" style="margin-top:16px">
    <div class="card"><h3 style="margin-bottom:10px">OS abertas por setor</h3>${por.map(([s,n])=>`<div class="bar"><span>${s}</span><span><i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join("")}</div>
    <div class="card"><h3 style="margin-bottom:6px">Atividade recente</h3><ul class="feed">${feed.map(h=>`<li><b>OS ${h.n}</b> · ${esc(h.x)}<br><span class="note">${h.t?esc(h.t)+" · ":""}${esc(h.ot)}</span></li>`).join("")||'<li class="note">Sem atividade.</li>'}</ul></div>
-  </div>
-  <p class="note">Números de exemplo, que mudam conforme você usa o atendimento do site.</p>`;
+  </div>`;
 }
 function vConv(){
   const list=st.convs.filter(c=>c.msgs.length&&(PAPEIS[role].setor?c.setor===PAPEIS[role].setor:true)&&has(c.nome,c.cond,c.un,...c.msgs.map(m=>m.x)));
@@ -1187,7 +1186,7 @@ function vMor(){
   const talk=moradores();
   return`<p class="note" style="margin-top:0">Cadastro de todas as unidades. Quem fala no WhatsApp é ligado à unidade certa pelo condomínio, torre e apartamento.</p>
   <div class="filters"><div><label for="mq">Buscar morador</label><input id="mq" type="search" value="${esc(mq)}" placeholder="Nome, condomínio ou apto"></div><div><label for="mcf">Condomínio</label><select id="mcf"><option value="">Todos (${st.condos.length})</option>${st.condos.map(c=>`<option value="${esc(c.id)}" ${c.id===mc?"selected":""}>${esc(c.nome)}</option>`).join("")}</select></div></div>
-  <p class="note">${rows.length.toLocaleString("pt-BR")} moradores encontrados${rows.length>mlim?`, mostrando ${mlim}`:""}. Nomes de exemplo.</p>
+  <p class="note">${rows.length.toLocaleString("pt-BR")} moradores encontrados${rows.length>mlim?`, mostrando ${mlim}`:""}.</p>
   <div class="card scroll"><table class="stack"><thead><tr><th>Morador</th><th>Condomínio</th><th>Unidade</th><th>Tipo</th><th>Situação</th><th>WhatsApp</th></tr></thead><tbody>
   ${rows.slice(0,mlim).map(({c,t,ap,m})=>{const tk=talk.filter(x=>x.cond===c.nome&&new RegExp("apto "+ap+"\\b").test(x.un)).length;return`<tr><td><b>${esc(m.nome)}</b></td><td>${esc(c.nome)}</td><td><button class="sm" type="button" data-goun="${esc(c.id)}|${c.torres.indexOf(t)}|${ap}">${esc(unLabel(c,t,ap))}</button></td><td>${esc(m.tipo)}</td><td>${m.atraso?'<span class="late">Em atraso</span>':"Em dia"}</td><td>${tk?tk+" conversa"+(tk>1?"s":""):""}</td></tr>`}).join("")||'<tr><td colspan="6" class="note">Ninguém encontrado.</td></tr>'}</tbody></table>
   ${rows.length>mlim?`<button type="button" data-act="mais" style="margin-top:10px">Mostrar mais</button>`:""}</div>`}
@@ -1215,7 +1214,7 @@ function vCond(){
   if(ctab==="un"&&!c.torres.length)return head+nuCard(c)+'<div class="card"><h3>Torres e apartamentos ainda não cadastrados</h3><p class="note">O Notion não tem o número de torres, andares e apartamentos deste condomínio. Cadastre na aba Editar, em "Torres e blocos", e o mapa do prédio aparece aqui.</p><button type="button" class="pri" data-ctab="dados">Cadastrar torres</button></div>';
   if(ctab==="docs")return head+`<div class="card"><h3>Documentos de ${esc(c.nome)}</h3><p class="note">A IA responde os moradores deste condomínio só com o que está aqui. Documentos de outros condomínios nunca entram na resposta.</p>
    ${c.docs.map((d,i)=>`<details><summary>${esc(d.t)}</summary><pre>${esc(d.x)}</pre><button class="sm" type="button" data-deldoc="${i}">Remover</button></details>`).join("")||'<p class="note">Nenhum documento ainda. Enquanto estiver vazio, a IA passa as dúvidas deste condomínio para a equipe.</p>'}
-   <form data-form="doc" style="display:grid;gap:8px;margin-top:10px"><label for="dt">Adicionar documento</label><input id="dt" name="t" placeholder="Título (ex.: Ata AGO 2025)" required><textarea name="x" rows="4" placeholder="Cole o texto do documento" aria-label="Texto" required></textarea><div class="row"><input type="file" accept=".txt,.md,text/plain" data-file aria-label="Arquivo de texto" style="flex:1 1 200px"><button class="pri" type="submit">Adicionar</button></div><p class="note">No sistema real, aqui também entram PDFs e Word.</p></form></div>`;
+   <form data-form="doc" style="display:grid;gap:8px;margin-top:10px"><label for="dt">Adicionar documento</label><input id="dt" name="t" placeholder="Título (ex.: Ata AGO 2025)" required><textarea name="x" rows="4" placeholder="Cole o texto do documento" aria-label="Texto" required></textarea><div class="row"><input type="file" accept=".txt,.md,text/plain" data-file aria-label="Arquivo de texto" style="flex:1 1 200px"><button class="pri" type="submit">Adicionar</button></div><p class="note">Arquivos de texto (.txt) entram direto. Para PDF ou Word, copie o texto do documento e cole na caixa acima.</p></form></div>`;
   if(ctab==="os")return head+`<div class="card scroll"><table class="stack"><thead><tr><th>OS</th><th>O que</th><th>Setor</th><th>Status</th></tr></thead><tbody>${oss.map(o=>`<tr><td><button class="sm" type="button" data-os="${o.n}">OS ${o.n}</button></td><td>${esc(o.t)}</td><td>${esc(o.s)}</td><td>${esc(o.st)}</td></tr>`).join("")||'<tr><td colspan="4" class="note">Nenhuma OS deste condomínio.</td></tr>'}</tbody></table></div>`;
   if(ctab==="dados")return head+`<div class="card"><form data-form="cedit" class="grid"><div><label for="ce1">Nome</label><input id="ce1" name="nome" value="${esc(c.nome)}" required></div><div><label for="ce2">Bairro</label><input id="ce2" name="bairro" value="${esc(c.bairro)}"></div><div><label for="ce3">Endereço</label><input id="ce3" name="end" value="${esc(c.end)}"></div><div><label for="ce4">Gestor</label><input id="ce4" name="gestor" value="${esc(c.gestor||"")}"></div><div><label for="ce5">CNPJ</label><input id="ce5" name="cnpj" value="${esc(c.cnpj||"")}"></div><div><label for="ce6">Responsável</label><input id="ce6" name="resp" value="${esc(c.resp||"")}"></div><div><label for="ce7">Contabilidade</label><input id="ce7" name="adm" value="${esc(c.adm||"")}"></div><button class="pri" type="submit" style="align-self:end">Salvar</button></form>
    <h3 style="margin:18px 0 8px">Torres e blocos</h3><div class="scroll"><table><thead><tr><th>Nome</th><th>Andares</th><th>Aptos por andar</th><th>Unidades</th><th></th></tr></thead><tbody>${c.torres.map((t,k)=>`<tr><td>${esc(t.n)}</td><td>${t.a}</td><td>${t.p}</td><td>${t.a*t.p}</td><td>${c.torres.length>1?`<button class="sm" type="button" data-deltorre="${k}">Remover</button>`:""}</td></tr>`).join("")}</tbody></table></div>
@@ -1250,8 +1249,7 @@ function vAssist(){return`<div class="grid">
   </div>
   <div class="card" style="margin-top:16px"><h3>Jeito de responder da equipe</h3><p class="note">A IA imita estas regras. Correções feitas na fase 1 entram aqui.</p>
   <ul>${st.estilo.map((s,i)=>`<li style="margin-bottom:6px">${esc(s)} <button class="sm" type="button" data-delst="${i}">remover</button></li>`).join("")}</ul>
-  <form data-form="st" class="row"><input name="x" placeholder="Nova regra de estilo" aria-label="Nova regra de estilo" style="flex:1 1 220px" required><button type="submit">Adicionar</button></form></div>
-  <div class="card" style="margin-top:16px"><h3>Dados de teste</h3><p class="note">Tudo fica salvo só neste navegador.</p><button type="button" data-act="reset">Apagar e voltar aos exemplos</button></div>`}
+  <form data-form="st" class="row"><input name="x" placeholder="Nova regra de estilo" aria-label="Nova regra de estilo" style="flex:1 1 220px" required><button type="submit">Adicionar</button></form></div>`}
 
 $("pv").addEventListener("click",e=>{
   const osEl=e.target.closest("[data-os]");if(osEl){drawerOS=osEl.dataset.os;drawer();return}
@@ -1281,7 +1279,7 @@ $("pv").addEventListener("click",e=>{
   if(d.act==="toia"&&c)c.st="IA";
   if(d.act==="dok"&&c){const v=$("dtx").value.trim();if(v){if(v!==c.draft.resposta)st.estilo.push(`Exemplo: em vez de “${c.draft.resposta.slice(0,100)}”, a equipe diria “${v.slice(0,160)}”`);c.msgs.push({f:"bot",x:v,src:c.draft.fonte||""});if(c.draft.encaminhar&&C&&C.id===c.id){C.step="setor";C.setor=c.draft.setor;C.resumo=c.draft.resumo_para_equipe}c.draft=null}}
   if(d.act==="dno"&&c)c.draft=null;
-  if(d.act==="reset"){st=ST0();C=null;brand();renderSite()}
+  
   save();renderPainel();renderLog();
 });
 $("pv").addEventListener("input",e=>{const id=e.target.id;if(id!=="cq"&&id!=="mq")return;if(id==="cq")cq=e.target.value;else{mq=e.target.value;mlim=60}renderPainel();const n=$(id);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}});
