@@ -543,6 +543,17 @@ section.s{padding-inline:20px}
 @media(max-width:700px){.urgb{order:3;width:100%;justify-content:center;margin:8px 0 0}}
 @media(prefers-reduced-motion:reduce){.urgb,.beacon::before,.beacon::after,.osur::after{animation:none}}
 #login .lph .wm small{color:#d2d5d9!important}#login .lph .wm b{color:#fff!important}
+
+/* celular: número ao lado do título nos diferenciais; rodapé com Serviços e Institucional lado a lado */
+@media(max-width:560px){
+#diferenciais .difs>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:baseline;padding:22px 0 18px!important}
+#diferenciais .difs>div::before{margin:0;font-size:22px;line-height:1.15}
+#diferenciais .difs b{margin-bottom:6px;font-size:24px!important}
+#diferenciais .difs p{grid-column:2}
+.fgrid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px;padding-block:40px 32px!important}
+.fbrand,.fgrid2 .fct{grid-column:1/-1}
+.fgrid2 nav{font-size:14.5px;gap:10px}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
