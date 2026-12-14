@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MM Administração | Sindicatura profissional em São Paulo</title>
 <meta name="description" content="Síndico profissional para condomínios residenciais e comerciais em São Paulo. Gestão financeira transparente, manutenção preventiva e atendimento 24h ao morador.">
@@ -24,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Cormorant+Garamond:wght@600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:only light;
 --bg:light-dark(#f5f6f7,#022541);--ink:light-dark(#022541,#eceef0);--muted:light-dark(#45505c,#9a9da1);
 --card:light-dark(#ffffff,#0a2f4d);--line:light-dark(#d9dcdf,#1c3d5a);--hot:#013a5e;--hotink:light-dark(#013a5e,#a9c3d9);
 --soft:light-dark(#f0f2f4,#06223b);--me:light-dark(#dbe7f3,#16395a);--team:light-dark(#d9ecff,#183e66);--deep:#022541}
@@ -569,6 +570,7 @@ section.s{padding-inline:20px}
 document.addEventListener("error",function(e){fix(e.target)},true);
 function varre(){[].forEach.call(document.images,function(i){if(i.complete&&!i.naturalWidth&&i.getAttribute("src"))fix(i)})}
 window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();</script>
+<style>html,body{forced-color-adjust:none}</style>
 </head>
 <body>
 
