@@ -1,0 +1,30 @@
+# A cada 3 dias: pede ao banco para gravar um relatório resumido (só contagens).
+# Isso gera uso real no banco, então o Supabase (plano grátis) não pausa.
+# O GitHub desliga rotinas de repositórios sem mudança há 60 dias; por isso, a cada ~45 dias
+# a rotina grava a data em .github/ultimo-relatorio.txt para manter o repositório ativo.
+name: Relatorio automatico
+on:
+  schedule:
+    - cron: "17 12 */3 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  relatorio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar relatório no banco
+        run: |
+          curl -fsS -X POST "https://owkrmspsecirmoovuzeo.supabase.co/rest/v1/rpc/gerar_relatorio" \
+            -H "apikey: sb_publishable_sJZC2ygD0_LiVXUp1n_nRA_Dmd7LiED" \
+            -H "Content-Type: application/json" -d '{}'
+      - name: Manter a rotina ligada
+        run: |
+          f=.github/ultimo-relatorio.txt
+          ult=$(git log -1 --format=%ct || echo 0)
+          if [ $(( $(date +%s) - ult )) -gt $((45*86400)) ]; then
+            date -u +%F > $f
+            git config user.name "rotina-automatica"; git config user.email "actions@users.noreply.github.com"
+            git add $f && git commit -m "Rotina: mantém o relatório automático ligado" && git push
+          fi
