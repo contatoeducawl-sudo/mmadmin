@@ -13,7 +13,9 @@ window.LIMP=(()=>{
  const chip=(t,c)=>`<span class="prb prb-${c}">${t}</span>`;
  function cartao(c){const f=[c.refazer?chip(c.refazer+' para refazer','Alta'):'',c.ocorrencias?chip(pl(c.ocorrencias,'ocorrência aberta','ocorrências abertas'),'Alta'):'',c.conferir?chip(c.conferir+' para conferir','Media'):''].join('');
   return `<a class="card" style="display:block;text-decoration:none;color:inherit" href="limpeza/#mm/${encodeURIComponent(c.id)}"><h3 style="margin-bottom:4px">${esc(c.nome)}</h3><p class="note" style="margin:0">${c.areas?`${pl(c.areas,'ambiente','ambientes')} · ${pl(c.hoje,'serviço feito hoje','serviços feitos hoje')}${c.ultimo?`<br>Último registro em ${br(c.ultimo)}`:''}`:'Ainda sem ambientes. Abra para montar.'}</p>${f?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${f}</div>`:''}</a>`}
- function view(){const l=atual(),db=window.__db;
+ const VOLTA='<p style="margin:0 0 14px"><a href="#painel" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font-weight:600;font-size:14px;text-decoration:none">← Painel geral</a></p>';
+ const view=()=>VOLTA+corpo();
+ function corpo(){const l=atual(),db=window.__db;
   if(!db||!db.on())return '<p class="note">A limpeza aparece aqui quando o portal está ligado ao banco de dados.</p>';
   if(erro)return `<p class="note">${erro}</p>`;
   if(!lista)return '<p class="note">Carregando a situação da limpeza.</p>';
