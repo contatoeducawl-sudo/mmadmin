@@ -104,7 +104,8 @@ const NV=(()=>{
 
  /* ---- qual tela mostrar. Devolve true quando a tela já foi desenhada aqui. ---- */
  const APP=['adm','eq','zl','exec','conf','qr'];
- function usar(k){kind=k;S=k==='app'?app:k==='pub'?pub:null;if(S)idx()}
+ function voltar(){$('volta').hidden=!(eu&&eu.mm);$('vcond').textContent=app?app.cond.nome:''} // atalhos de quem é da MM para o painel do portal
+ function usar(k){kind=k;voltar();S=k==='app'?app:k==='pub'?pub:null;if(S)idx()}
  function aviso(t,p,extra){usar('');$('modes').hidden=true;$('who').innerHTML=eu?`<span>${esc(first(eu.nome))}</span><button type="button" class="lk" data-act="logout">Sair</button>`:'';$('app').innerHTML=`<div class="qp"><div class="card"><h2>${t}</h2><p>${p}</p>${extra||''}</div></div>`;document.title=t+' · Limpeza · MM Administração';return true}
  const espere=()=>aviso('Carregando','Um instante.');
  function tela(r){
@@ -125,7 +126,7 @@ const NV=(()=>{
   if(!APP.includes(r.m)){usar('app');if(location.hash!==casa()){location.replace(casa());return true}}
   usar('app');return false}
  function escolha(){aviso('Limpeza dos condomínios','Carregando.');rpc('limpeza_resumo',{}).then(l=>{if(route().m!=='mm')return;
-  $('app').innerHTML=`<div class="main" style="max-width:1100px;margin:0 auto"><div class="phd"><h1>Limpeza dos condomínios</h1><a class="btn" href="../#painel-limpeza">Voltar ao portal</a></div><div class="cds">${l.map(c=>`<a href="#mm/${esc(encodeURIComponent(c.id))}"><b>${esc(c.nome)}</b><small>${c.areas?`${c.areas} ${c.areas===1?'ambiente':'ambientes'} · ${c.hoje} ${c.hoje===1?'serviço feito':'serviços feitos'} hoje`:'Ainda sem ambientes'}</small></a>`).join('')}</div></div>`}).catch(e=>aviso('Não deu para abrir',esc(e.message),'<button class="btn" data-act="nv-tentar">Tentar de novo</button>'))}
+  $('app').innerHTML=`<div class="main" style="max-width:1100px;margin:0 auto"><div class="phd"><h1>Limpeza dos condomínios</h1></div><div class="cds">${l.map(c=>`<a href="#mm/${esc(encodeURIComponent(c.id))}"><b>${esc(c.nome)}</b><small>${c.areas?`${c.areas} ${c.areas===1?'ambiente':'ambientes'} · ${c.hoje} ${c.hoje===1?'serviço feito':'serviços feitos'} hoje`:'Ainda sem ambientes'}</small></a>`).join('')}</div></div>`}).catch(e=>aviso('Não deu para abrir',esc(e.message),'<button class="btn" data-act="nv-tentar">Tentar de novo</button>'))}
 
  function iniciar(){try{if(localStorage.getItem('mm-tema')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
   const r=route(),etiqueta=()=>{const x=route();if(x.m==='qr'&&x.cod)ui.viaQR=x.v};etiqueta(); // só o endereço da etiqueta leva o código do condomínio: prova que a pessoa leu o QR Code

@@ -277,3 +277,8 @@ h1,h2,h3,.kpi b,.gauge2 .v{font-family:Manrope,Inter,sans-serif}
 .cds a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);box-shadow:var(--sh)}.cds a:hover{border-color:var(--blue)}.cds b{display:block}.cds .row{gap:6px;margin-top:8px}
 @media(max-width:700px){.lw b{font-size:14px}.logo img{height:34px}}
 @media(max-width:900px){.side a,.side b{flex:none;white-space:nowrap}}
+.volta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px max(5vw,16px);background:var(--pan);border-bottom:1px solid var(--line);font-size:14px}.volta[hidden]{display:none}
+.volta a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--nv);font-weight:600;text-decoration:none}.volta a:hover{border-color:var(--blue)}.volta b{margin-left:auto}
+@media(max-width:700px){.volta{padding:8px 12px}.volta a{flex:1;justify-content:center;padding:0 8px}.volta b{display:none}}
+@media print{.volta{display:none}}
+.modes[hidden]+#who{margin-left:auto}
