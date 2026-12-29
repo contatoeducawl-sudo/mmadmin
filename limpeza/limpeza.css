@@ -91,7 +91,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mut);font-weight:600}
 @media(max-width:700px){table.stack thead{display:none}table.stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}table.stack td{display:block;border:0;padding:3px 0}}
-/* raio-x grid */
+
 .xr{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .xt{border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;display:block;background:var(--bg);border-left:6px solid var(--line)}
 .xt.ok{border-left-color:var(--ok)}.xt.red{border-left-color:var(--red)}.xt.warn{border-left-color:var(--warn)}.xt.blue{border-left-color:var(--blue)}
