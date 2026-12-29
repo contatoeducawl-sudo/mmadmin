@@ -60,10 +60,11 @@ async function pdf({titulo,numero,blocos,rodape}){const{jsPDF}=await jspdf(),d=n
  y=42;txt("MM ADMINISTRAÇÃO",{b:1,s:14,c:[255,255,255],x:L+94});y=60;txt("Gestão condominial · Síndico profissional",{s:9,c:[195,207,219],x:L+94});
  y=128;txt(titulo,{b:1,s:18});if(numero){d.setFontSize(11);d.text(numero,L+W,127,{align:"right"})}y+=6;
  for(const b of blocos){if(b.t){y+=8;txt(b.t,{b:1,s:12});y+=2}
+  if(b.grande){y+=6;txt(b.grande,{b:1,s:15})}
   if(b.p)txt(b.p);
   if(b.kv)for(const[k,v]of b.kv.filter(x=>x[1])){folha();const y0=y;d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(69,80,92);d.text(k,L,y);txt(v,{b:1,x:L+130,w:W-130});if(y<y0+16)y=y0+16}
   if(b.tab){const X=b.larg.reduce((a,w)=>(a.push(a[a.length-1]+w),a),[L]),dir=b.dir||[];const ln=(c,bb)=>{d.setFont("helvetica",bb?"bold":"normal");d.setFontSize(9);d.setTextColor(2,37,65);const ls=c.map((x,i)=>d.splitTextToSize(String(x??""),b.larg[i]-8)),h=Math.max(...ls.map(l=>l.length))*11.5+7;if(y+h>790){d.addPage();y=56}ls.forEach((l,i)=>d.text(l,dir.includes(i)?X[i+1]-4:X[i],y+4,dir.includes(i)?{align:"right"}:{}));y+=h;d.setDrawColor(217,220,223);d.line(L,y-5,L+W,y-5);y+=4};ln(b.cab,1);b.tab.forEach(l=>ln(l));if(b.total)ln(b.total,1)}
-  if(b.grande){y+=6;txt(b.grande,{b:1,s:15})}y+=6}
+  y+=6}
  if(rodape){y+=6;txt(rodape,{s:9,c:[69,80,92]})}
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor(120,128,136);d.text("Emitido em "+quando(new Date())+(n>1?` · página ${i} de ${n}`:""),L,822)}
  return d.output("blob")}
