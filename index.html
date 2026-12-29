@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://owkrmspsecirmoovuzeo.supabase.co wss://owkrmspsecirmoovuzeo.supabase.co; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="vendor/protecao.js"></script>
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -510,7 +511,7 @@ section.s{padding-inline:20px}
 }
 
 #pwbox{position:fixed;inset:0;z-index:60;background:rgba(2,37,65,.55);display:grid;place-items:center;padding:16px}
-#pwbox[hidden]{display:none}
+#pwbox[hidden]{display:none}#mfabox{position:fixed;inset:0;z-index:61;background:rgba(2,37,65,.55);display:grid;place-items:center;padding:16px}#mfabox[hidden]{display:none}#mfabox .card{max-width:380px;width:100%}#mfacod{font-size:22px;letter-spacing:.3em;text-align:center}.mfaqr{display:block;width:180px;height:180px;margin:10px auto;background:#fff;border-radius:8px}
 #pwf{width:min(420px,100%);display:grid;gap:8px;padding:24px}#pwf h3{margin:0}#pwerr{color:#c1121f;margin:0;min-height:1.2em;font-size:14px}
 #pwbtn{margin-bottom:6px}
 
@@ -831,11 +832,17 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
 <!-- CHAT -->
 <div id="pwbox" hidden role="dialog" aria-modal="true" aria-labelledby="pwt"><form id="pwf" class="card">
   <h3 id="pwt">Meus dados</h3><div class="mdtop"><span class="avatar mdav" id="mdav"></span><div><label class="sm mdfoto">Trocar foto<input type="file" accept="image/*" id="mdf" hidden></label><p class="note" style="margin:6px 0 0">Aparece no menu e na lista da equipe.</p></div></div><dl class="kv" id="pwme"></dl><label for="mdw">WhatsApp</label><div class="row" style="gap:8px"><input id="mdw" type="tel" placeholder="(11) 90000-0000" style="flex:1"><button type="button" id="mds" class="sm">Salvar</button></div><h4 style="margin:14px 0 2px;font-size:16px">Trocar senha</h4><p class="note" id="pwmsg">Se quiser, escolha uma senha nova, com pelo menos 8 caracteres.</p>
+  <div id="mfasec" hidden class="card" style="margin:10px 0;padding:12px"><b>Verificação em duas etapas</b><p class="note" id="mfast" style="margin:4px 0 8px">Proteção extra: além da senha, o painel pede um código do aplicativo do celular (Google Authenticator ou Microsoft Authenticator). Mesmo que alguém descubra a sua senha, não consegue entrar.</p><button type="button" class="sm" id="mfabtn">Ativar</button></div>
   <label for="pw0">Senha atual</label><input id="pw0" type="password" autocomplete="current-password" required>
   <label for="pw1">Nova senha</label><input id="pw1" type="password" autocomplete="new-password" minlength="8" required>
   <label for="pw2">Repita a nova senha</label><input id="pw2" type="password" autocomplete="new-password" minlength="8" required>
   <p id="pwerr" role="alert"></p>
   <div class="row"><button class="pri" type="submit">Salvar nova senha</button><button type="button" id="pwx">Fechar</button></div></form></div>
+<div id="mfabox" hidden role="dialog" aria-modal="true" aria-labelledby="mfat"><form id="mfaf" class="card">
+  <h3 id="mfat">Verificação em duas etapas</h3><div id="mfatx"></div>
+  <label for="mfacod">Código de 6 números do aplicativo</label><input id="mfacod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+  <p id="mfaerr" role="alert"></p>
+  <div class="row"><button class="pri" type="submit">Confirmar</button><button type="button" id="mfax">Cancelar</button></div></form></div>
 <button id="fab" class="pri" type="button" data-open>Atendimento</button>
 <div id="chat" hidden role="dialog" aria-label="Atendimento">
   <div class="ctop"><span class="logo"><img class="mk" src="img/logo-mm-claro.png?v=3" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='img/logo-mm-claro.png?r='+Date.now()}" alt="" width="228" height="150"></span><div class="ctt"><b>Atendimento <span class="bname">MM Administração</span></b><small><i class="dot"></i><span id="csub">online</span></small></div><div class="cact"><button type="button" id="cnew" class="ib" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="cclose" class="ib" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
@@ -1459,7 +1466,7 @@ B.forEach((b,k)=>b.onclick=()=>{user=true;clearInterval(tm);set(k)});set(0);
 }</script>
 <script>{const n=document.querySelector("#site .nav"),b=n&&n.querySelector(".mbtn");if(b){b.onclick=()=>{const o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)};n.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{n.classList.remove("open");b.setAttribute("aria-expanded",false)}))}}</script>
 <script>{const $=id=>document.getElementById(id);
-window.pwOpen=f=>{$("pwbox").hidden=false;const me=__pw.ME()||{},PN={admin:"Administração geral",atend:"Atendente",fin:"Financeiro",man:"Manutenção",gestor:"Gestor de carteira"},E=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));const av=$("mdav");av.textContent=me.f?"":(me.n||"?")[0];av.style.backgroundImage=me.f?`url(${me.f})`:"";$("mdw").value=me.w||"";$("pwme").innerHTML=`<dt>Nome</dt><dd><b>${E(me.n)}</b></dd><dt>E-mail</dt><dd>${E(me.e)}</dd><dt>Perfil</dt><dd>${E(PN[me.p]||me.p)}</dd><dt>Setor</dt><dd>${E(me.s)}</dd>`;$("pwf").reset();$("mdw").value=(__pw.ME()||{}).w||"";$("pwerr").textContent="";$("pw0").focus()};
+window.pwOpen=f=>{$("pwbox").hidden=false;try{window.__mfaStatus&&window.__mfaStatus()}catch(e){}const me=__pw.ME()||{},PN={admin:"Administração geral",atend:"Atendente",fin:"Financeiro",man:"Manutenção",gestor:"Gestor de carteira"},E=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));const av=$("mdav");av.textContent=me.f?"":(me.n||"?")[0];av.style.backgroundImage=me.f?`url(${me.f})`:"";$("mdw").value=me.w||"";$("pwme").innerHTML=`<dt>Nome</dt><dd><b>${E(me.n)}</b></dd><dt>E-mail</dt><dd>${E(me.e)}</dd><dt>Perfil</dt><dd>${E(PN[me.p]||me.p)}</dd><dt>Setor</dt><dd>${E(me.s)}</dd>`;$("pwf").reset();$("mdw").value=(__pw.ME()||{}).w||"";$("pwerr").textContent="";$("pw0").focus()};
 $("pwbtn").onclick=()=>pwOpen(false);
 const mdSave=(ch,msg)=>{const me=__pw.ME();if(!me)return;Object.assign(me,ch);__pw.save();if(window.__db&&window.__db.on())window.__db.meusDados(ch);pwOpen(false);__pw.render();const sv=$("sav");sv.textContent=me.f?"":me.n[0];sv.style.backgroundImage=me.f?`url(${me.f})`:"";__pw.toast(msg)};
 $("mds").onclick=()=>mdSave({w:$("mdw").value.trim()},"WhatsApp salvo");
@@ -1590,8 +1597,34 @@ async function enviarPublico(){
 let timer_pend=false;window.__dbsave=()=>{saveSeq++;clearTimeout(timer);timer_pend=true;timer=setTimeout(async()=>{timer_pend=false;if(eu){enviando=true;try{await enviar()}finally{enviando=false}}else enviarPublico()},700)};
 db.osPublica=async o=>{const r=await sb.rpc("atendimento_os",{p:{t:o.t,s:o.s,c:o.c||"",un:o.un||"",o:o.o||"Site",r:S.respDe(o.s)}});if(r.error){console.warn("[banco] os",r.error);return""}return r.data};
 /* entrar e sair */
+/* verificação em duas etapas (código do aplicativo) */
+let mfaRes=null;
+function mfaPedir(txt,qr){return new Promise(ok=>{mfaRes=ok;$("mfatx").innerHTML=(qr?`<img class="mfaqr" alt="QR Code para o aplicativo" src="${qr.replace(/"/g,"%22")}">`:"")+`<p class="note">${txt}</p>`;$("mfaerr").textContent="";$("mfacod").value="";$("mfabox").hidden=false;setTimeout(()=>$("mfacod").focus(),50)})}
+const mfaFim=v=>{$("mfabox").hidden=true;const r=mfaRes;mfaRes=null;r&&r(v)};
+$("mfax").onclick=()=>mfaFim(null);
+let mfaVerif=null;
+$("mfaf").onsubmit=async e=>{e.preventDefault();const c=$("mfacod").value.replace(/\D/g,"");if(c.length!==6){$("mfaerr").textContent="Digite os 6 números.";return}
+ if(mfaVerif){const r=await mfaVerif(c);if(r){$("mfaerr").textContent=r;return}}mfaFim(c)};
+async function mfaPrecisa(){try{const{data}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();return data&&data.nextLevel==="aal2"&&data.currentLevel!=="aal2"}catch(e){return false}}
+async function mfaConfirmar(){const f=await sb.auth.mfa.listFactors();const t=(f.data&&f.data.totp||[]).find(x=>x.status==="verified");if(!t)return true;
+ mfaVerif=async c=>{const r=await sb.auth.mfa.challengeAndVerify({factorId:t.id,code:c});return r.error?"Código incorreto ou vencido. Veja o código novo no aplicativo.":""};
+ const c=await mfaPedir("Abra o aplicativo de autenticação no celular e digite o código da MM Administração.");mfaVerif=null;return !!c}
+async function mfaStatus(){const b=$("mfabtn"),t=$("mfast");if(!eu){$("mfasec").hidden=true;return}$("mfasec").hidden=false;
+ const f=await sb.auth.mfa.listFactors().catch(()=>({}));const v=(f.data&&f.data.totp||[]).find(x=>x.status==="verified");
+ b.textContent=v?"Desativar":"Ativar";b.dataset.on=v?v.id:"";if(v)t.innerHTML="<b>Ativada.</b> O painel pede o código do aplicativo sempre que você entra num aparelho novo.";}
+$("mfabtn").onclick=async()=>{if(!eu)return;const id=$("mfabtn").dataset.on;
+ if(id){const r=await sb.auth.mfa.unenroll({factorId:id});S.toast(r.error?"Não consegui desativar agora. Saia, entre de novo e tente outra vez.":"Verificação em duas etapas desativada");return mfaStatus()}
+ const old=await sb.auth.mfa.listFactors();for(const x of (old.data&&old.data.all||[]))if(x.status!=="verified")await sb.auth.mfa.unenroll({factorId:x.id}).catch(()=>{});
+ const r=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"MM "+new Date().toISOString().slice(0,16)});
+ if(r.error){S.toast("Não consegui ativar agora. Tente de novo em instantes.");return}
+ mfaVerif=async c=>{const v=await sb.auth.mfa.challengeAndVerify({factorId:r.data.id,code:c});return v.error?"Código incorreto. Confira se o aplicativo leu o QR Code e digite o código que aparece agora.":""};
+ const c=await mfaPedir(`1) Instale o Google Authenticator ou o Microsoft Authenticator no celular.<br>2) No aplicativo, toque em <b>+</b> e leia este QR Code (ou digite a chave <b style="overflow-wrap:anywhere">${String(r.data.totp.secret).replace(/[^A-Z0-9]/gi,"")}</b>).<br>3) Digite abaixo o código de 6 números que aparecer.`,r.data.totp.qr_code);mfaVerif=null;
+ if(!c){await sb.auth.mfa.unenroll({factorId:r.data.id}).catch(()=>{});return}
+ S.toast("Pronto! A verificação em duas etapas está ativada.");mfaStatus()};
+window.__mfaStatus=mfaStatus;
 async function entrar(sess){
  const u=sess&&sess.user;if(!u)return false;
+ if(await mfaPrecisa()){if(!await mfaConfirmar()){await sb.auth.signOut();return"mfa"}}
  const r=await sb.from("equipe").select("*").eq("user_id",u.id).maybeSingle();
  if(r.error||!r.data){await sb.auth.signOut();return"sem"}
  eu={id:u.id,email:u.email,...r.data};await puxar();ouvir();if(window.FIN)FIN.entrou(sb,eu,()=>sb2);
@@ -1601,7 +1634,7 @@ $("lform").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(
  $("lerr").textContent="";b.disabled=true;b.textContent="Entrando...";
  try{const r=await sb.auth.signInWithPassword({email:em,password:pw});
   if(r.error){$("lerr").textContent=/confirm/i.test(r.error.message)?"Esse e-mail ainda não foi confirmado.":"E-mail ou senha incorretos.";return}
-  const ok=await entrar(r.data.session);if(ok==="sem"){$("lerr").textContent="Este e-mail não tem acesso à área da equipe. Se você é do condomínio ou da contabilidade, use os links abaixo.";return}
+  const ok=await entrar(r.data.session);if(ok==="mfa"){$("lerr").textContent="Entrada cancelada: falta o código do aplicativo.";return}if(ok==="sem"){$("lerr").textContent="Este e-mail não tem acesso à área da equipe. Se você é do condomínio ou da contabilidade, use os links abaixo.";return}
   $("lp").value="";
  }catch(x){$("lerr").textContent="Não consegui conectar. Verifique a internet e tente de novo."}
  finally{b.disabled=false;b.textContent="Entrar"}};
