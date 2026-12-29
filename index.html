@@ -944,8 +944,8 @@ const unLabel=(c,t,ap)=>(c.torres.length>1?t.n+", ":"")+"apto "+ap;
 function morador(c,t,ap){const ov=(st.mor||{})[c.id+"|"+t.n+"|"+ap];return ov&&ov.nome?ov:null}
 function osDaUn(c,t,ap){const re=new RegExp("apto "+ap+"\\b");return st.os.filter(o=>o.c===c.nome&&re.test((o.un||"")+" "+o.t)&&(c.torres.length<2||((o.un||o.t).includes(t.n))))}
 const SETORES=["Financeiro","Administrativo","Manutenção","Jurídico","Comercial"];
-const PAPEIS={admin:{n:"Administração geral",tabs:["geral","conversas","os","moradores","condominios","servicos","equipe","assistente","seguranca"]},atend:{n:"Atendente",tabs:["conversas","os","moradores","condominios"]},fin:{n:"Financeiro",setor:"Financeiro",tabs:["os","conversas"]},man:{n:"Manutenção",setor:"Manutenção",tabs:["os"]},gestor:{n:"Gestor de carteira",tabs:["geral","conversas","os","moradores","condominios"]}};
-const TABS={geral:"Visão geral",conversas:"Conversas",os:"Ordens de serviço",moradores:"Moradores",condominios:"Condomínios",servicos:"Serviços",equipe:"Equipe e perfis",assistente:"Assistente de IA",seguranca:"Segurança"};
+const PAPEIS={admin:{n:"Administração geral",tabs:["geral","conversas","os","moradores","condominios","limpeza","servicos","equipe","assistente","seguranca"]},atend:{n:"Atendente",tabs:["conversas","os","moradores","condominios","limpeza"]},fin:{n:"Financeiro",setor:"Financeiro",tabs:["os","conversas"]},man:{n:"Manutenção",setor:"Manutenção",tabs:["os","limpeza"]},gestor:{n:"Gestor de carteira",tabs:["geral","conversas","os","moradores","condominios","limpeza"]}};
+const TABS={geral:"Visão geral",conversas:"Conversas",os:"Ordens de serviço",moradores:"Moradores",condominios:"Condomínios",limpeza:"Limpeza",servicos:"Serviços",equipe:"Equipe e perfis",assistente:"Assistente de IA",seguranca:"Segurança"};
 const ST0=()=>({v:1,real:1,nome:"MM Administração",modo:"auto",voz:"",
  condos:condosSeed(),mor:{},
  servicos:[{n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"},{n:"Gestão financeira",d:"Especialistas em finanças para gerir e melhorar a saúde financeira: contabilidade precisa, controle de despesas e orçamento.",s:"Financeiro"},{n:"Manutenção predial",d:"Inspeções regulares, reparos e manutenção preventiva para preservar a segurança e valorizar o patrimônio.",s:"Manutenção"},{n:"Atendimento personalizado",d:"Atendimento e suporte 24h para o seu condomínio, com respostas rápidas aos moradores.",s:"Administrativo"},{n:"Gestão de contratos e compras",d:"Contratos com fornecedores, compras e processos organizados e transparentes.",s:"Administrativo"}],
@@ -1137,7 +1137,7 @@ let heard="";
 $("mic").onclick=()=>{if(!dict)return;if($("mic").classList.contains("on")){dict.stop().catch(()=>{});return}heard="";dict.start().catch(()=>{})};
 
 /* ---------- PAINEL ---------- */
-const ICON={seguranca:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',geral:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',conversas:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',os:'<path d="M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"/>',moradores:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/>',condominios:'<path d="M4 21V5l8-3v19M12 21h8V9l-8-2M8 8v1M8 12v1M8 16v1M16 12v1M16 16v1"/>',servicos:'<path d="M14 7l3-3 3 3-3 3zM4 20l9-9M7 4a3 3 0 0 0 4 4L4 15l2 2 7-7a3 3 0 0 0 4 4"/>',equipe:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',assistente:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h0M15 13h0"/>'};
+const ICON={limpeza:'<path d="M14 3l-5 9M6 12h8l2 9H4zM8 21v-4M12 21v-4"/><path d="M19 4v4M17 6h4"/>',seguranca:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',geral:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',conversas:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',os:'<path d="M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"/>',moradores:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/>',condominios:'<path d="M4 21V5l8-3v19M12 21h8V9l-8-2M8 8v1M8 12v1M8 16v1M16 12v1M16 16v1"/>',servicos:'<path d="M14 7l3-3 3 3-3 3zM4 20l9-9M7 4a3 3 0 0 0 4 4L4 15l2 2 7-7a3 3 0 0 0 4 4"/>',equipe:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',assistente:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h0M15 13h0"/>'};
 const PRS=["Baixa","Média","Alta","Urgente"];
 let q="",fs="",fr="",fp="",drawerOS=null;
 document.addEventListener("click",e=>{if(e.target.closest("#urgb")){fp="Urgente";if(location.hash==="#painel-os")renderPainel();else location.hash="painel-os"}});
@@ -1165,14 +1165,14 @@ function renderPainel(){
   $("ptitle").textContent=TABS[tab];
   {const nu=st.os.filter(o=>o.pr==="Urgente"&&o.st!=="Concluída"&&(!P.setor||o.s===P.setor)).length;$("urgb").hidden=!nu;$("urgt").textContent=nu?`Atenção: ${nu} OS urgente${nu>1?"s":""}`:"";}
   const me=ME();$("av").textContent=me&&me.f?"":(me?me.n:P.n)[0];$("av").style.backgroundImage=me&&me.f?`url(${me.f})`:"";$("av").title=(me?me.n+" · ":"")+P.n;
-  const f={geral:vGeral,conversas:vConv,os:vOS,moradores:vMor,condominios:vCond,servicos:vServ,equipe:vEquipe,assistente:vAssist,seguranca:vSeg}[tab];
+  const f={geral:vGeral,conversas:vConv,os:vOS,moradores:vMor,condominios:vCond,servicos:vServ,equipe:vEquipe,assistente:vAssist,seguranca:vSeg,limpeza:()=>window.LIMP?LIMP.view():""}[tab];
   $("pv").innerHTML=f();
   if(drawerOS)drawer();
 }
 function vGeral(){
   const ab=st.os.filter(o=>o.st!=="Concluída");const ia=st.convs.filter(c=>c.res&&c.st==="IA").length;const tot=st.convs.filter(c=>c.msgs.length>1).length||1;
   const por=SETORES.map(s=>[s,ab.filter(o=>o.s===s).length]);const mx=Math.max(1,...por.map(p=>p[1]));
-  const alerts=[...st.os.filter(late).map(o=>[`OS ${o.n} está atrasada: ${o.t}`,`data-os="${o.n}"`,"Abrir"]),
+  const alerts=[...(window.LIMP?LIMP.alertas():[]),...st.os.filter(late).map(o=>[`OS ${o.n} está atrasada: ${o.t}`,`data-os="${o.n}"`,"Abrir"]),
     ...st.os.filter(o=>o.pr==="Urgente"&&o.st!=="Concluída"&&!late(o)).map(o=>[`OS ${o.n} é urgente: ${o.t}`,`data-os="${o.n}"`,"Abrir"]),
     ...st.convs.filter(c=>c.draft).map(c=>[`${c.nome} espera aprovação de uma resposta da IA`,`data-goconv="${esc(c.id)}"`,"Ver conversa"]),
     ...st.convs.filter(c=>c.st==="Equipe"&&c.msgs.length&&c.msgs[c.msgs.length-1].f!=="team").map(c=>[`${c.nome} (${c.cond}) espera resposta da equipe`,`data-goconv="${esc(c.id)}"`,"Responder"])];
@@ -1470,6 +1470,7 @@ $("pwf").onsubmit=e=>{e.preventDefault();const me=__pw.ME();if(!me)return;
  me.h=SHA(a);me.tr=false;__pw.save();$("pwbox").hidden=true;__pw.toast("Senha alterada");__pw.render()};
 }</script>
 <script src="vendor/supabase.js"></script>
+<script src="limpeza/painel.js?v=1"></script>
 <script>{
 /* ---------- BANCO DE DADOS (Supabase) ---------- */
 const URL_="https://owkrmspsecirmoovuzeo.supabase.co",KEY_="sb_publishable_sJZC2ygD0_LiVXUp1n_nRA_Dmd7LiED";
@@ -1622,7 +1623,7 @@ db.addPessoa=async(p,form)=>{
  const w=await sb.from("equipe").insert({user_id:id,nome:p.n,email:p.e,papel:p.p,setor:p.s||"Administrativo",trocar_senha:true});
  if(w.error){erro(w.error,"equipe");return}
  S.st.equipe.push({id,n:p.n,e:p.e,p:p.p,s:p.s,tr:true});if(form)form.reset();S.toast(p.n+" cadastrado(a). Passe o e-mail e a senha provisória para a pessoa.");S.renderPainel()};
-db.backup=async()=>{if(!eu||eu.papel!=="admin")return;try{const m=await buscar(TABS_);const blob=new Blob([JSON.stringify({gerado_em:new Date().toISOString(),por:eu.email,tabelas:m})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="copia-portal-mm-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);S.toast("Cópia de segurança baixada")}catch(e){erro(e,"cópia")}};
+db.backup=async()=>{if(!eu||eu.papel!=="admin")return;try{const m=await buscar(TABS_);const blob=new Blob([JSON.stringify({gerado_em:new Date().toISOString(),por:eu.email,tabelas:{...m,...(window.LIMP?await LIMP.copia().catch(()=>({limpeza:"não foi possível copiar"})):{})}})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="copia-portal-mm-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);S.toast("Cópia de segurança baixada")}catch(e){erro(e,"cópia")}};
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#bkp"))db.backup()});
 db.relatorios=async()=>{try{const r=await sb.rpc("painel_relatorios");S.st.rel=r.error?{erro:"Não consegui carregar os relatórios agora."}:(r.data||[])}catch(e){S.st.rel={erro:"Não consegui carregar os relatórios agora."}}S.renderPainel()};
 let pdfLib=null;const carregaPdf=()=>pdfLib||(pdfLib=new Promise((ok,no)=>{if(window.jspdf)return ok(window.jspdf);const sc=document.createElement("script");sc.src="vendor/jspdf.umd.min.js";sc.onload=()=>ok(window.jspdf);sc.onerror=no;document.head.appendChild(sc)}));
