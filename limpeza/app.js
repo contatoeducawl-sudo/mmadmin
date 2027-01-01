@@ -18,7 +18,7 @@ const ini=n=>String(n||'?').split(/\s+/).filter(w=>/^[A-ZÀ-Ú]/.test(w)).slice(
 const first=n=>String(n||'').split(/[\s·]+/)[0];
 const lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
 const longDate=s=>new Date(s+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-const BASE=()=>location.href.split('#')[0];
+const BASE=()=>location.origin+location.pathname;
 const qrURL=a=>BASE()+'#qr/'+NV.prefixo()+a.id;
 const RIMG=p=>NV.foto(p);
 
@@ -455,7 +455,7 @@ const A={
  'pdf-ex':pdfEx,'pdf-dia'(id){pdfDia(id)},'pdf-per'(id){pdfPer()},'pdf-etq':pdfEtq,
  'pdf-share':pdfShare,'pdf-dl'(){const p=ui.pdf;if(p){dlBlob(p.name,p.blob);toast('PDF baixado')}},
  async csv(id){if(id==='all'){ui.flt=null;if(!await NV.ampliar(S.inicio))return}csv()},
- 'nv-link'(id){NV.link(id)},'nv-tentar'(){location.reload()},
+ 'nv-link'(id){NV.link(id)},'nv-tentar'(){location.reload()},'nv-instalar'(){NV.instalar()},'nv-colar'(){NV.colar()},
  'oc-new'(aid){const p=me();form('Avisar um problema',[{k:'area',l:'Local',t:'sel',o:S.areas.map(a=>[a.id,a.nome]),w:1},{k:'tipo',l:'Tipo',t:'sel',o:OCT.map(t=>[t,t]),w:1},{k:'desc',l:'O que aconteceu',t:'area',req:1,rows:3},...(p?[]:[{k:'por',l:'Seu nome e apartamento',w:1,h:'opcional',ph:'Ex.: Ana, apto 52A'}])],{area:aid||(S.areas[0]||{}).id,tipo:p?'Falta de material':'Reclamação de morador'},o=>{S.oc.push({id:uid(),data:today(),hora:hm(),area:o.area,por:p?p.nome:(o.por?'Morador ('+o.por+')':'Morador'),tipo:o.tipo,desc:o.desc,fotos:ui.ocf||[],st:'aberta'});ui.ocf=null;toast('Aviso enviado ao zelador. Obrigado!')},'',`Enviar aviso`);
   ui.ocf=[];const fm=$('mf');const box=document.createElement('div');box.className='w';box.id='ocph';fm.appendChild(box);if(NV.kind==='pub')return;const upd=()=>{box.innerHTML=`<span style="font-size:14px;font-weight:500">Foto (opcional)</span>${phPicker('oc',ui.ocf,'Tirar foto')}`};upd();box._upd=upd},
  'oc-res'(id){const o=S.oc.find(x=>x.id===id);form('Resolver ocorrência',[{k:'nota',l:'O que foi feito',t:'area',rows:3}],{},v=>{o.st='resolvida';o.res={por:me().nome,data:today(),nota:v.nota};toast('Ocorrência resolvida')},`<p>${esc(o.tipo)}: ${esc(o.desc)}</p>`)},

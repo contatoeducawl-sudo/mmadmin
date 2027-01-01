@@ -1,0 +1,30 @@
+{
+ "name": "Zelador · MM Administração",
+ "short_name": "Zelador MM",
+ "lang": "pt-BR",
+ "id": "/app-zelador",
+ "start_url": "../limpeza/?app=zelador",
+ "scope": "../limpeza/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#022541",
+ "theme_color": "#022541",
+ "icons": [
+  {
+   "src": "icones/zelador-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/zelador-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/zelador-cheio.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
