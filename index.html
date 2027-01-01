@@ -1066,7 +1066,18 @@ function conv(){return st.convs.find(c=>c.id===C.id)}
 function startChat(){
   C={id:"c"+Date.now()+Math.random().toString(36).slice(2,8),step:"nome",erros:0};
   st.convs.unshift({id:C.id,nome:"",cond:"",un:"",st:"IA",msgs:[]});save();
+  if(window.__conversa){C.step="conversa";bot("Oi! Aqui é a Equipe MM. Me conta numa mensagem só, do seu jeito: seu nome, o condomínio, o apartamento e o que você precisa.");return}
   bot("Oi! Aqui é o atendimento da "+st.nome+". Para começar, qual é o seu nome?");
+}
+/* conversa livre: quem lê a mensagem é o servidor, o mesmo motor do WhatsApp */
+async function conversa(text){
+  const c=C,cv=conv();if(cv.st==="Equipe")return;
+  C.typing=true;renderLog();const r=await window.__conversa(c.est||{},text);if(C!==c)return;C.typing=false;
+  if(!r){bot("Não consegui responder agora. Tente de novo em instantes ou chame a equipe no WhatsApp: (11) 94551-4931.");return}
+  c.est=r.estado;cv.nome=r.estado.nome;cv.cond=r.estado.condominio;cv.un=r.estado.unidade;cv.res=r.situacao==="respondido"||cv.res;
+  bot(r.resposta);if(r.situacao!=="equipe"){save();return}
+  cv.st="Equipe";cv.setor=r.setor;const os=newOS({t:`${(r.pedido||text).slice(0,160)} (${[cv.nome,cv.un].filter(Boolean).join(", ")||"sem identificação"})`,s:r.setor,c:cv.cond,o:"Site"});
+  const fim=()=>{cv.os=os.n;save();if(os.n)bot(`O número do seu atendimento é ${os.n}.`);else renderLog()};if(os.p)os.p.then(fim,fim);else fim();
 }
 function push(m){m.t=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});conv().t=now();conv().msgs.push(m);save();renderLog();if(view==="painel"&&tab==="conversas")renderPainel()}
 function bot(x,o={}){push({f:"bot",x,src:o.src||"",btns:o.btns||null});if(st.voz&&tts)tts.speak(x.replace(/https:\/\/\S+/g,"o link"),{voice:st.voz,language:"pt-BR"}).catch(()=>{})}
@@ -1087,7 +1098,7 @@ $("log").onclick=e=>{const b=e.target.closest(".btns button");if(b)hear(b.textCo
 $("chips").onclick=e=>{const b=e.target.closest("button");if(b)hear(b.textContent)};
 $("send").onsubmit=e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";hear(v)};
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{$("chat").hidden=false;$("fab").hidden=true;if(!C)startChat();else renderLog();$("txt").focus()});
-document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{$("chat").hidden=false;$("fab").hidden=true;if(!C)startChat();if(C.step==="livre")hear(b.dataset.ask);else{C.ask=b.dataset.ask;renderLog()}});
+document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{$("chat").hidden=false;$("fab").hidden=true;if(!C)startChat();if(C.step==="livre"||C.step==="conversa")hear(b.dataset.ask);else{C.ask=b.dataset.ask;renderLog()}});
 $("cclose").onclick=()=>{$("chat").hidden=true;$("fab").hidden=false};
 $("cnew").onclick=startChat;
 
@@ -1098,6 +1109,7 @@ async function hear(text,aud){
   text=String(text).trim();if(!text||!C)return;
   const cv=conv();const lastBtns=(cv.msgs[cv.msgs.length-1]||{}).btns;
   push({f:"me",x:text,aud:!!aud});
+  if(C.step==="conversa")return conversa(text);
   if(C.step==="nome"){cv.nome=text.replace(/^(meu nome (é|e)|sou (o|a)?|aqui (é|e) (o|a)?)\s*/i,"").split(" ")[0].replace(/^./,c=>c.toUpperCase());C.step="cond";bot(`Prazer, ${cv.nome}! De qual condomínio você fala?`);return}
   if(C.step==="cond"){
     if(C.pend&&/^sim/i.test(text)){pickCond(C.pend);return}
@@ -1174,7 +1186,7 @@ function local(q){const cv=conv();const qt=norm(q).split(" ").flatMap(w=>[w,...(
   [...docsOf(cv.cond),...BASE_GERAL].forEach(d=>d.x.split("\n").filter(p=>p.length>40).forEach(p=>{const n=norm(p);let s=0;qt.forEach(w=>{if(n.includes(w.slice(0,6)))s++});if(s>best.s)best={s,p,d:d.t}}));
   if(best.s>=2)return{resposta:`${cv.nome}, ${/^Regra geral/.test(best.d)?"pela regra geral da lei: ":"encontrei isto: "}${best.p.replace(/^Art\. \d+\.\s*/,"")}${/^Regra geral/.test(best.d)?" O regulamento do seu prédio pode trazer detalhes; se quiser, passo para a equipe confirmar.":""}`,fonte:best.d,encaminhar:false};
   return{resposta:`${cv.nome}, essa eu não encontrei nos documentos. Vou te passar para a equipe. Sobre o que é?`,encaminhar:true,opcoes:SETORES.slice(0,4),resumo_para_equipe:q}}
-async function think(q){if(!sample){const r=window.__atende&&await window.__atende(conv(),q);return r||local(q)}
+async function think(q){if(!sample){return local(q)}
   try{const r=await sample(prompt(q),{cache:false});const t=r.text,a=t.indexOf("{"),b=t.lastIndexOf("}");return JSON.parse(t.slice(a,b+1))}
   catch(e){if(e&&e.code==="not_granted")sample=null;return local(q)}}
 
@@ -1655,7 +1667,7 @@ async function enviarPublico(){
 }
 let timer_pend=false;window.__dbsave=()=>{saveSeq++;clearTimeout(timer);timer_pend=true;timer=setTimeout(async()=>{timer_pend=false;if(eu){enviando=true;try{await enviar()}finally{enviando=false}}else enviarPublico()},700)};
 /* a resposta vem do servidor: o mesmo motor que atende o WhatsApp */
-window.__atende=async(c,q)=>{try{const r=await sb.rpc("atendimento_responder",{p_cond:c.cond,p_nome:c.nome,p_pergunta:q});if(r.error||!r.data)return null;const d=r.data,e=d.situacao==="equipe";return{resposta:d.resposta,fonte:d.fonte,encaminhar:e,opcoes:[],resumo_para_equipe:e?q:""}}catch(e){return null}};
+window.__conversa=async(e,q)=>{try{const r=await sb.rpc("atendimento_conversa",{p_estado:e,p_mensagem:q});return r.error?null:r.data}catch(x){return null}};
 db.osPublica=async o=>{const r=await sb.rpc("atendimento_os",{p:{t:o.t,s:o.s,c:o.c||"",un:o.un||"",o:o.o||"Site",r:S.respDe(o.s)}});if(r.error){console.warn("[banco] os",r.error);return""}return r.data};
 /* entrar e sair */
 /* verificação em duas etapas (código do aplicativo) */

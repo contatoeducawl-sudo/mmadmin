@@ -17,7 +17,6 @@ function w_igual(string $a, string $b): bool {   // aceita erro pequeno de digit
 function w_ativo(array $c): bool { return (json_decode($c['dados'] ?? '{}')->fluxo ?? true) !== false; }
 function w_condominios(): array { return linhas('SELECT id, nome, bairro, dados FROM condominios ORDER BY nome'); }
 /* só devolve um condomínio quando não há dúvida de qual é. Procura em todos, para um prédio desativado nunca virar outro parecido */
-function w_condominio(string $dito): ?array { $c = w_achar($dito); return $c && w_ativo($c) ? $c : null; }
 function w_achar(string $dito): ?array {
   $p = array_values(array_unique(array_filter(explode(' ', w_norm($dito))))); if (!$p) return null;
   $cs = w_condominios(); $nota = [];
@@ -80,15 +79,8 @@ function w_responder(?array $c, string $q, string $nome): array {
   if (!$c) return $eq(($oi !== '' ? $oi . 'para' : 'Para') . ' responder com certeza eu preciso confirmar o seu condomínio. Vou passar para a nossa equipe, que continua com você por aqui.');   // regra da MM: sem condomínio identificado, não responde
   $g = array_map(fn($b) => ['titulo' => $b['t'], 'texto' => $b['x']], json_decode((string)file_get_contents(__DIR__ . '/base-geral.json'), true));
   if ($d = w_trecho([$g[0]], $q, 2)) return ['situacao' => 'respondido', 'resposta' => 'Pela regra geral da lei: ' . $d['texto'] . ' O regulamento do seu prédio pode trazer detalhes.', 'fonte' => $d['titulo']];
-  return $eq(($nome !== '' ? "$nome, não" : 'Não') . ' tenho essa informação em mãos agora. Vou passar para a nossa equipe, que continua com você por aqui.');
+  return $eq(($nome !== '' ? "$nome, vou" : 'Vou') . ' verificar isso com a nossa equipe, que continua com você por aqui.');
 }
-/* chamada pelo "Resolva agora" do site */
-function f_atendimento_responder(object $a): array {
-  $c = null; foreach (w_condominios() as $x) if ($x['nome'] === tx($a, 'p_cond') && w_ativo($x)) $c = $x;
-  return w_responder($c, limpo(tx($a, 'p_pergunta'), 2000), explode(' ', limpo(tx($a, 'p_nome'), 80))[0]);
-}
-/* Número do menu do WhatsApp (1 a 8, a mesma ordem do DEPS do site) para o setor do painel */
-function w_setor(string $n): string { return ['', 'Financeiro', 'Financeiro', 'Administrativo', 'Administrativo', 'Administrativo', 'Manutenção', 'Jurídico', 'Administrativo'][preg_match('/[1-8]/', $n, $x) ? (int)$x[0] : 0]; }
 function w_guardar(string $fone, string $nome, string $cond, string $un, string $sit, array $novas, string $setor = ''): void {
   $id = 'w' . $fone . '-' . hojeSP('Ym');      // uma conversa por telefone e mês; este formato não aceita mensagens pelo site
   junto(function () use ($id, $nome, $cond, $un, $sit, $novas, $setor) {

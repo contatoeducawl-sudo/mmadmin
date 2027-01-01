@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /* Ações do portal e do financeiro. As que estão em SEM_LOGIN funcionam para o visitante. */
-const SEM_LOGIN = ['atendimento_condominios','site_condominios','atendimento_salvar','atendimento_responder','atendimento_os','gerar_relatorio','limpeza_publico','limpeza_aviso','reclamacao_morador','reclamacao_morador_ver'];
+const SEM_LOGIN = ['atendimento_condominios','site_condominios','atendimento_salvar','atendimento_conversa','atendimento_os','gerar_relatorio','limpeza_publico','limpeza_aviso','reclamacao_morador','reclamacao_morador_ver'];
 
 /* ---- site e atendimento ---- */
 function f_atendimento_condominios(): array {
