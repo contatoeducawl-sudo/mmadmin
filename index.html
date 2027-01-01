@@ -87,6 +87,7 @@ footer{padding:28px 0;font-size:14px;color:var(--muted);border-top:1px solid var
 .m .src{display:block;font-size:12px;color:var(--muted);margin-top:4px}
 .m .t{display:block;text-align:right;font-size:11px;color:var(--muted)}
 .btns{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+.btns .zap{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--hot);color:#fff;font-weight:600;text-decoration:none}
 .btns button{min-height:38px;font-size:14px;color:var(--hotink)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 10px 0}
 .chips button{flex:none;font-size:13px;min-height:32px;padding:2px 10px;border-radius:16px}
@@ -755,7 +756,7 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
     <h2>Mais facilidade no seu dia a dia. Mais proximidade com você.</h2>
     <p class="note" style="font-size:17px;max-width:760px;margin:8px 0 0">Criamos um canal de atendimento para tornar sua experiência com a gestão do condomínio mais simples, ágil e acessível.</p>
     <div class="steps">
-      <div><b>Conhecemos você</b>Nosso assistente identifica seu condomínio e sua unidade para oferecer um atendimento direcionado à sua realidade.</div>
+      <div><b>Conhecemos você</b>Nosso atendimento identifica seu condomínio e sua unidade para oferecer um atendimento direcionado à sua realidade.</div>
       <div><b>Esclarecemos suas dúvidas</b>Precisa saber sobre reservas, regras de convivência ou decisões de assembleias? Consulte as informações do seu condomínio de forma prática e rápida.</div>
       <div><b>Facilitamos sua rotina</b>Acesse informações e solicite a segunda via do seu boleto diretamente pela conversa, sem complicações.</div>
       <div><b>Estamos ao seu lado</b>Quando sua solicitação precisar de atenção especial, ela será encaminhada à equipe responsável, garantindo a continuidade do atendimento.</div>
@@ -765,12 +766,12 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
 
   <section class="s wrap" id="morador" style="padding-top:0">
     <h3 style="font-family:Manrope,Inter,sans-serif;font-size:20px;margin:0">Resolva agora</h3>
-    <p class="note" style="font-size:16px">Escolha o que precisa e o assistente já começa a conversa.</p>
+    <p class="note" style="font-size:16px">Escolha o que precisa e a conversa já começa.</p>
     <div class="grid" style="margin-top:16px">
       <button type="button" class="card quick" data-ask="Quero a segunda via do boleto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><b>Segunda via do boleto</b><span class="note">Receba o boleto do mês na conversa.</span></button>
       <button type="button" class="card quick" data-ask="Como alugo o salão de festas?"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Reservar áreas comuns</b><span class="note">Salão de festas, churrasqueira e regras de uso.</span></button>
       <button type="button" class="card quick" data-ask="Quais são as regras para fazer obra no apartamento?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/></svg><b>Obras e mudanças</b><span class="note">Horários permitidos e o que enviar antes.</span></button>
-      <button type="button" class="card quick" data-ask="Quero falar com uma pessoa da manutenção"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><b>Pedir manutenção</b><span class="note">Abra um chamado para a equipe.</span></button>
+      <button type="button" class="card quick" data-ask="Preciso de um serviço de manutenção"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><b>Pedir manutenção</b><span class="note">Abra um chamado para a equipe.</span></button>
     </div>
   </section>
 
@@ -779,7 +780,7 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
       <div class="faqside">
         <span class="eyebrow" style="color:var(--hotink)">Dúvidas</span><h2>Perguntas frequentes</h2>
         <p class="note" style="font-size:16px;margin:12px 0 20px">Respostas para conselheiros, síndicos e moradores. Use a busca ou escolha um assunto.</p>
-        <div class="faqcta"><b>Não encontrou sua dúvida?</b><span>Fale com um especialista da MM ou pergunte direto ao nosso assistente.</span><div class="row" style="margin-top:14px"><a href="#contato"><button class="pri" type="button">Falar com especialista</button></a><button type="button" id="faqask">Perguntar ao assistente</button></div></div>
+        <div class="faqcta"><b>Não encontrou sua dúvida?</b><span>Fale com um especialista da MM ou pergunte agora mesmo por aqui.</span><div class="row" style="margin-top:14px"><a href="#contato"><button class="pri" type="button">Falar com especialista</button></a><button type="button" id="faqask">Perguntar agora</button></div></div>
       </div>
       <div>
         <div class="faqtools">
@@ -787,8 +788,8 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
           <div class="faqtabs" role="group" aria-label="Assunto"><button type="button" data-fc="" aria-pressed="true">Todas</button><button type="button" data-fc="c" aria-pressed="false">Contratação</button><button type="button" data-fc="g" aria-pressed="false">Gestão</button><button type="button" data-fc="m" aria-pressed="false">Moradores</button></div>
         </div>
         <p class="note" id="faqn" role="status" style="margin:14px 0 4px;font-size:14px"></p>
-        <div class="faql" id="faql"><details data-cat="c"><summary>Quanto custa ter a MM como síndica profissional?</summary><div class="fa"><p>Os honorários dependem do tamanho do condomínio, do número de unidades e do que o prédio precisa. Depois da visita de diagnóstico, enviamos uma proposta por escrito, sem compromisso.</p></div></details><details data-cat="c"><summary>Como o condomínio contrata a MM?</summary><div class="fa"><p>O síndico profissional é eleito em assembleia, como qualquer síndico. A MM apresenta o plano de trabalho ao conselho e aos condôminos, e assume depois da eleição registrada em ata.</p></div></details><details data-cat="c"><summary>Por quanto tempo dura o mandato?</summary><div class="fa"><p>O prazo é o que a convenção do condomínio define, e o Código Civil limita o mandato do síndico a até dois anos, com possibilidade de reeleição.</p></div></details><details data-cat="c"><summary>Como é a transição do síndico atual para a MM?</summary><div class="fa"><p>Recebemos do síndico anterior as contas, os contratos, as chaves e os documentos, conferimos tudo com o conselho e registramos as pendências encontradas antes de começar a gestão.</p></div></details><details data-cat="c"><summary>A MM atende condomínios comerciais?</summary><div class="fa"><p>Sim. Fazemos a sindicatura de condomínios residenciais, comerciais e mistos, como prédios de salas e studios.</p></div></details><details data-cat="g"><summary>Como fica a prestação de contas?</summary><div class="fa"><p>O conselho recebe todo mês o balancete com extratos e comprovantes. As contas e os documentos do condomínio ficam organizados e disponíveis para consulta.</p></div></details><details data-cat="g"><summary>Quem cuida da parte jurídica?</summary><div class="fa"><p>A MM cuida das notificações, multas, contratos e assembleias, sempre de acordo com a convenção. Ações judiciais e cobranças na Justiça ficam com o escritório de advocacia do condomínio, e a MM acompanha cada caso.</p></div></details><details data-cat="g"><summary>Como são escolhidos os fornecedores?</summary><div class="fa"><p>Para cada serviço pedimos orçamentos de mais de uma empresa e apresentamos a comparação ao conselho antes de contratar. Os contratos de manutenção ficam registrados por condomínio.</p></div></details><details data-cat="m"><summary>O morador é atendido fora do horário comercial?</summary><div class="fa"><p>Sim. O assistente responde pelo WhatsApp todos os dias, a qualquer hora, com base na convenção, no regulamento e nas atas do prédio. O que precisa de uma pessoa fica registrado e a equipe retoma no próximo horário.</p></div></details><details data-cat="m"><summary>O morador pode mandar áudio?</summary><div class="fa"><p>Pode. O assistente entende áudio e responde por escrito, ou em áudio se a pessoa preferir.</p></div></details></div>
-        <div class="faqempty" id="faqe" hidden><b>Nenhuma pergunta encontrada.</b><span>Nosso assistente pode responder agora mesmo.</span><button type="button" class="pri" id="faqask2">Perguntar ao assistente</button></div>
+        <div class="faql" id="faql"><details data-cat="c"><summary>Quanto custa ter a MM como síndica profissional?</summary><div class="fa"><p>Os honorários dependem do tamanho do condomínio, do número de unidades e do que o prédio precisa. Depois da visita de diagnóstico, enviamos uma proposta por escrito, sem compromisso.</p></div></details><details data-cat="c"><summary>Como o condomínio contrata a MM?</summary><div class="fa"><p>O síndico profissional é eleito em assembleia, como qualquer síndico. A MM apresenta o plano de trabalho ao conselho e aos condôminos, e assume depois da eleição registrada em ata.</p></div></details><details data-cat="c"><summary>Por quanto tempo dura o mandato?</summary><div class="fa"><p>O prazo é o que a convenção do condomínio define, e o Código Civil limita o mandato do síndico a até dois anos, com possibilidade de reeleição.</p></div></details><details data-cat="c"><summary>Como é a transição do síndico atual para a MM?</summary><div class="fa"><p>Recebemos do síndico anterior as contas, os contratos, as chaves e os documentos, conferimos tudo com o conselho e registramos as pendências encontradas antes de começar a gestão.</p></div></details><details data-cat="c"><summary>A MM atende condomínios comerciais?</summary><div class="fa"><p>Sim. Fazemos a sindicatura de condomínios residenciais, comerciais e mistos, como prédios de salas e studios.</p></div></details><details data-cat="g"><summary>Como fica a prestação de contas?</summary><div class="fa"><p>O conselho recebe todo mês o balancete com extratos e comprovantes. As contas e os documentos do condomínio ficam organizados e disponíveis para consulta.</p></div></details><details data-cat="g"><summary>Quem cuida da parte jurídica?</summary><div class="fa"><p>A MM cuida das notificações, multas, contratos e assembleias, sempre de acordo com a convenção. Ações judiciais e cobranças na Justiça ficam com o escritório de advocacia do condomínio, e a MM acompanha cada caso.</p></div></details><details data-cat="g"><summary>Como são escolhidos os fornecedores?</summary><div class="fa"><p>Para cada serviço pedimos orçamentos de mais de uma empresa e apresentamos a comparação ao conselho antes de contratar. Os contratos de manutenção ficam registrados por condomínio.</p></div></details><details data-cat="m"><summary>O morador é atendido fora do horário comercial?</summary><div class="fa"><p>Sim. Pelo WhatsApp e pelo site, todos os dias, a qualquer hora, com base na convenção, no regulamento e nas atas do prédio. O que precisa de uma pessoa fica registrado e a equipe retoma no próximo horário.</p></div></details><details data-cat="m"><summary>O morador pode mandar áudio?</summary><div class="fa"><p>Por enquanto, pedimos que a dúvida venha por escrito, para a resposta sair na hora.</p></div></details></div>
+        <div class="faqempty" id="faqe" hidden><b>Nenhuma pergunta encontrada.</b><span>Pergunte para a Equipe MM, que responde por aqui.</span><button type="button" class="pri" id="faqask2">Perguntar agora</button></div>
         <button type="button" data-ask="" id="faqhid" hidden></button>
       </div>
     </div>
@@ -1077,10 +1078,11 @@ async function conversa(text){
   c.est=r.estado;cv.nome=r.estado.nome;cv.cond=r.estado.condominio;cv.un=r.estado.unidade;cv.res=r.situacao==="respondido"||cv.res;
   bot(r.resposta);if(r.situacao!=="equipe"){save();return}
   cv.st="Equipe";cv.setor=r.setor;const os=newOS({t:`${(r.pedido||text).slice(0,160)} (${[cv.nome,cv.un].filter(Boolean).join(", ")||"sem identificação"})`,s:r.setor,c:cv.cond,o:"Site"});
-  const fim=()=>{cv.os=os.n;save();if(os.n)bot(`O número do seu atendimento é ${os.n}.`);else renderLog()};if(os.p)os.p.then(fim,fim);else fim();
+  const quem=[cv.nome&&"sou "+cv.nome,cv.cond&&"do "+cv.cond,cv.un&&"apartamento "+cv.un].filter(Boolean).join(", ");
+  const fim=()=>{cv.os=os.n;save();bot((os.n?`O número do seu atendimento é ${os.n}. `:"")+"Para a resposta chegar até você, toque abaixo e continue com a equipe no WhatsApp. A sua mensagem já vai escrita.",{zap:`Olá${quem?", "+quem:""}. ${r.pedido||text}${os.n?` (atendimento ${os.n})`:""}`})};if(os.p)os.p.then(fim,fim);else fim();
 }
 function push(m){m.t=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});conv().t=now();conv().msgs.push(m);save();renderLog();if(view==="painel"&&tab==="conversas")renderPainel()}
-function bot(x,o={}){push({f:"bot",x,src:o.src||"",btns:o.btns||null});if(st.voz&&tts)tts.speak(x.replace(/https:\/\/\S+/g,"o link"),{voice:st.voz,language:"pt-BR"}).catch(()=>{})}
+function bot(x,o={}){push({f:"bot",x,src:o.src||"",btns:o.btns||null,...(o.zap?{zap:o.zap}:{})});if(st.voz&&tts)tts.speak(x.replace(/https:\/\/\S+/g,"o link"),{voice:st.voz,language:"pt-BR"}).catch(()=>{})}
 function renderLog(){
   if(!C)return;const cv=conv();if(!cv)return;
   $("log").innerHTML=cv.msgs.map((m,i)=>{
@@ -1088,7 +1090,7 @@ function renderLog(){
     if(m.f==="me")return`<div class="m me">${m.aud?`<span class="who">Áudio transcrito</span>`:""}${fmt(m.x)}${tt}</div>`;
     if(m.f==="team")return`<div class="m team"><span class="who">${esc(m.who||"Equipe")}</span>${fmt(m.x)}</div>`;
     const last=i===cv.msgs.length-1;
-    return`<div class="m bot">${fmt(m.x)}${m.src?`<span class="src">Fonte: ${esc(m.src)}</span>`:""}${tt}</div>${last&&m.btns?`<div class="btns">${m.btns.map(b=>`<button type="button" class="sm">${esc(b)}</button>`).join("")}</div>`:""}`;
+    return`<div class="m bot">${fmt(m.x)}${m.src?`<span class="src">Fonte: ${esc(m.src)}</span>`:""}${tt}</div>${m.zap?`<div class="btns"><a class="zap" target="_blank" rel="noopener" href="https://wa.me/5511945514931?text=${encodeURIComponent(m.zap.slice(0,900))}">Continuar no WhatsApp</a></div>`:""}${last&&m.btns?`<div class="btns">${m.btns.map(b=>`<button type="button" class="sm">${esc(b)}</button>`).join("")}</div>`:""}`;
   }).join("")+(C.typing?`<div class="note">digitando…</div>`:"");
   $("log").scrollTop=1e9;
   $("chips").innerHTML=C.step==="livre"?SUG.map(s=>`<button type="button">${esc(s)}</button>`).join(""):"";
@@ -1522,7 +1524,7 @@ n.textContent=c===L.length?L.length+" perguntas":c+" de "+L.length+" perguntas";
 L.forEach(d=>d.addEventListener("toggle",()=>{if(d.open&&!q.value)L.forEach(x=>{if(x!==d)x.open=false})}));
 q.addEventListener("input",run);
 document.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{cat=b.dataset.fc;document.querySelectorAll("[data-fc]").forEach(x=>x.setAttribute("aria-pressed",x===b));run()});
-const ask=()=>{H.dataset.ask=q.value.trim()||"Tenho uma dúvida sobre a sindicatura profissional";H.click()};
+const ask=()=>{const t=q.value.trim();if(t){H.dataset.ask=t;H.click()}else document.getElementById("fab").click()};
 document.getElementById("faqask").onclick=ask;document.getElementById("faqask2").onclick=ask;run()}</script>
 <script>{
 const nav=document.querySelector("#site .nav"),ph=document.createElement("div");nav.after(ph);

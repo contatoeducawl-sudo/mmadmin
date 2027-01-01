@@ -12,7 +12,10 @@ try {
   if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') w_sai(['erro' => 'Pedido inválido.'], 405);
   $chave = trim((string)@file_get_contents(privado() . '/whatsapp-chave'));
   if (strlen($chave) < 32 || !hash_equals($chave, (string)($_SERVER['HTTP_X_MM_CHAVE'] ?? ''))) w_sai(['erro' => 'Chave recusada.'], 403);
-  $p = json_decode((string)file_get_contents('php://input', false, null, 0, 20000), false, 16, JSON_THROW_ON_ERROR);
+  $cru = (string)file_get_contents('php://input', false, null, 0, 20000); $p = json_decode($cru, false, 16);
+  // aspas ou quebra de linha na mensagem do morador podem chegar sem tratamento e estragar o JSON: lê os dois campos assim mesmo
+  if (!is_object($p) && preg_match('/"telefone"\s*:\s*"([^"]*)"\s*,\s*"mensagem"\s*:\s*"(.*)"\s*\}\s*$/su', $cru, $x)) $p = (object)['telefone' => $x[1], 'mensagem' => $x[2]];
+  if (!is_object($p)) w_sai(['erro' => 'Dados em formato inválido.'], 400);
   $fone = (string)preg_replace('/\D/', '', tx($p, 'telefone') ?? ''); $q = limpo(tx($p, 'mensagem'), 2000);
   if (!preg_match('/^\d{10,15}$/D', $fone)) w_sai(['erro' => 'Faltou o telefone.'], 400);
   if (preg_match('/^\{[^{}]*\}$/D', $q)) $q = '';   // campo ainda vazio no BotConversa chega como o próprio {nome do campo}
@@ -29,5 +32,4 @@ try {
     w_guardar($fone, $n['nome'], $n['condominio'], $n['unidade'], $a['situacao'], [['f' => 'me', 'x' => $q, 't' => $h, 'canal' => 'WhatsApp'], ['f' => 'bot', 'x' => $a['resposta'], 't' => $h, 'canal' => 'WhatsApp', 'estado' => $n]], $a['setor']);
   }
   w_sai(['situacao' => $a['situacao'], 'resposta' => $a['resposta']]);
-} catch (JsonException) { w_sai(['erro' => 'Dados em formato inválido.'], 400);
 } catch (Throwable $e) { error_log('[mm-whatsapp] ' . $e->getMessage()); w_sai(['situacao' => 'equipe', 'resposta' => 'Vou passar a sua mensagem para a nossa equipe.'], 200); }
