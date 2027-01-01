@@ -90,15 +90,18 @@ const NV=(()=>{
  addEventListener('appinstalled',()=>{instalou=true;convite=null;if(['instalar','app'].includes(route().m))render();else faixa()});
  const TK='mm-limpeza-link',tkLer=()=>{try{return localStorage.getItem(TK)||''}catch(e){return ''}},tkPor=t=>{try{t?localStorage.setItem(TK,t):localStorage.removeItem(TK)}catch(e){}};
  const podeInstalar=()=>CEL&&!noApp()&&!instalou&&(MOR||(!!eu&&!eu.mm));
- function faixa(){$('insta').hidden=!((kind==='app'||(MOR&&kind==='pub'))&&podeInstalar())}
+ function faixa(){const v=kind==='pub'&&!MOR,[s,a]=$('insta').children; // quem leu o QR Code sem ter o aplicativo vê tudo e recebe o convite
+  s.textContent=v?'Mora aqui? Crie um atalho na tela do celular.':'Tenha um atalho na tela do celular.';a.textContent='Criar atalho';a.href=v?'?app=morador#app':'#instalar';
+  $('insta').hidden=v?!(CEL&&!noApp()&&!instalou):!((kind==='app'||(MOR&&kind==='pub'))&&podeInstalar())}
  function telaInstalar(){const t=tkLer();
-  if(instalou)return aviso('Aplicativo instalado',`Procure o ícone <b>${NOMEAP}</b> na tela do celular. ${eu?'É só tocar nele para abrir a sua área.':MOR?'Abra o ícone e leia o QR Code do lugar.':'Abra o ícone e cole o link de autorização que a MM mandou no WhatsApp.'}`,eu||MOR?'<a class="btn pri" href="#inicio">Continuar por aqui</a>':'');
+  if(instalou)return aviso('Atalho criado',`Procure o ícone <b>${NOMEAP}</b> na tela do celular. ${eu?'É só tocar nele para abrir a sua área.':MOR?'Abra o ícone e leia o QR Code do lugar.':'Abra o ícone e cole o link de autorização que a MM mandou no WhatsApp.'}`,eu||MOR?'<a class="btn pri" href="#inicio">Continuar por aqui</a>':'');
   const passos=l=>`<ol class="passos">${l.map(x=>`<li>${x}</li>`).join('')}</ol>`,depois=eu?`<p>Depois é só tocar no ícone <b>${NOMEAP}</b>. Ele já abre na sua área, sem senha.</p>`:MOR?`<p>Depois, abra o ícone <b>${NOMEAP}</b> e leia o QR Code do lugar. Não precisa de cadastro nem senha.</p>`:`<p>Depois, abra o ícone <b>${NOMEAP}</b> e cole o link de autorização que a MM mandou no WhatsApp.</p>`,agora=eu||MOR?'<a class="btn" href="#inicio">Agora não, abrir por aqui</a>'+(IOS&&t&&!MOR?'<p style="margin-top:16px">Já colocou o ícone e ele pediu o link? <button type="button" class="lk" data-act="copy" data-id="'+esc(BASE()+'#entrar/'+t)+'">Copiar o meu link</button></p>':''):'';
-  if(IOS&&eu&&!t)return aviso('Coloque o aplicativo no iPhone','Abra de novo o link que a MM mandou no WhatsApp e siga os passos que aparecem. Se não achar o link, peça um novo.',agora);
+  if(IOS&&eu&&!t)return aviso('Crie o atalho no iPhone','Abra de novo o link que a MM mandou no WhatsApp e siga os passos que aparecem. Se não achar o link, peça um novo.',agora);
   if(IOS&&eu)history.replaceState(null,'',AQUI+'#entrar/'+t);
   const corpo=IOS?passos(['Toque no botão <b>Compartilhar</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2"/></svg> do navegador. Se ele não aparecer, toque antes nos três pontinhos.','Escolha <b>Adicionar à Tela de Início</b>.','Toque em <b>Adicionar</b>.'])
-   :`<a class="btn pri wide" href="../aplicativos/baixar/mm-${QUAL}.apk" download>Baixar o aplicativo</a><p style="margin-top:14px">Quando terminar, abra o arquivo baixado e toque em <b>Instalar</b>. Na primeira vez, o celular pede para permitir a instalação pelo navegador: toque em <b>Configurações</b> e ligue <b>Permitir desta fonte</b>.</p><details style="margin:0 0 14px"><summary style="cursor:pointer">Não conseguiu instalar?</summary><p style="margin-top:8px">Coloque só o ícone na tela. Funciona do mesmo jeito.</p>${convite?'<button type="button" class="btn pri wide" data-act="nv-instalar">Colocar o ícone na tela</button>':passos(['Toque nos <b>três pontinhos</b> do navegador, no alto da tela.','Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar aplicativo</b>.','Confirme em <b>Instalar</b> ou <b>Adicionar</b>.'])}</details>`;
-  return aviso(eu?'Coloque o aplicativo no celular':'Aplicativo '+DOAP,eu?`Olá, ${esc(first(eu.nome))}! Falta só um passo.`:'Primeiro, coloque o aplicativo na tela do celular.',corpo+depois+agora)}
+   :(convite?'<button type="button" class="btn pri wide" data-act="nv-instalar">Criar o atalho</button>':passos(['Toque nos <b>três pontinhos</b> do navegador, no alto da tela.','Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar aplicativo</b>.','Confirme em <b>Instalar</b> ou <b>Adicionar</b>.']))
+   +`<details style="margin:14px 0"><summary style="cursor:pointer">Prefere baixar o arquivo do aplicativo?</summary><p style="margin-top:8px"><a href="../aplicativos/baixar/mm-${QUAL}.apk" download>Baixar o arquivo</a>. Depois abra o arquivo e toque em <b>Instalar</b>. Na primeira vez, o celular pede para permitir: toque em <b>Configurações</b> e ligue <b>Permitir desta fonte</b>.</p></details>`;
+  return aviso(eu?'Crie o atalho no celular':'Aplicativo '+DOAP,eu?`Olá, ${esc(first(eu.nome))}! Falta só um passo.`:MOR?'Crie um atalho na tela do celular para abrir sempre com um toque.':'Primeiro, crie o atalho na tela do celular.',corpo+depois+agora)}
  async function instalar(){if(!convite)return;const c=convite;convite=null;await c.prompt();const r=await c.userChoice.catch(()=>({}));if(r.outcome==='accepted')instalou=true;render()}
  const campo=`<label class="f" style="margin:14px 0">Link de autorização<input id="lkc" placeholder="Cole aqui o link que você recebeu" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button type="button" class="btn pri wide" data-act="nv-colar">Ativar o aplicativo</button>`;
  const ativar=()=>aviso('Ative o aplicativo '+DOAP,erroIni?esc(erroIni):'No WhatsApp, copie o link de autorização que a MM mandou. Depois volte aqui e toque em ativar.',campo+'<p style="margin-top:16px">Não recebeu o link? Peça para a administração da MM. É só uma vez: depois o aplicativo abre direto.</p>');
@@ -143,7 +146,7 @@ const NV=(()=>{
  function inicioMorador(){usar('');faixaMor();$('modes').hidden=true;$('who').innerHTML='';const l=guarda(LUG).filter(x=>/^[0-9a-f]{12}_[\w-]+$/.test(x.h));
   $('app').innerHTML=`<div class="zel"><div class="zh"><small>MM Administração</small><h1>A limpeza do seu condomínio</h1></div><button class="zqr" data-act="scan">${QRI}<span><b>Ler o QR Code do lugar</b><small>Veja a limpeza dos últimos 7 dias e quem fez.</small></span></button>
   ${l.length?`<p class="sec">Lugares que você já leu</p>${l.map(x=>`<a class="zi" href="#qr/${esc(x.h)}"><b>${esc(x.n)}</b><small>${esc(x.c)}</small></a>`).join('')}`:'<p class="mut">A etiqueta com o QR Code fica no hall, no elevador, no salão e nos outros lugares do condomínio.</p>'}${minhas()}</div>`;document.title='Morador · MM Administração';return true}
- const faixaMor=()=>{$('insta').hidden=!podeInstalar()};
+ const faixaMor=()=>{faixa();$('insta').hidden=!podeInstalar()};
 
  /* ---- reclamações para a administração: morador (pelo QR Code), zelador (pelo link) ---- */
  let recl=null,reclK='',reclQ=0,reclE='';
@@ -169,7 +172,7 @@ const NV=(()=>{
   if(r.m==='qr'&&r.cod&&!(eu&&app&&cod===r.cod)){ // QR Code: enquanto não se sabe se a pessoa é deste condomínio, mostra a página pública
    if(carregando)return espere();
    if(!(eu&&ver&&!app)){const k=r.cod+'_'+r.v;
-    if(pubK!==k){pubK=k;pub=null;pubErro='';espere();rpc('limpeza_publico',{p_cod:r.cod,p_area:r.v}).then(x=>{if(pubK!==k)return;const s=clean(x);if(!validState(s))throw new Error('Não foi possível abrir este ambiente.');pub=s;if(MOR)lembrar();render()}).catch(e=>{if(pubK===k){pubErro=e.message;render()}});return true}
+    if(pubK!==k){pubK=k;pub=null;pubErro='';espere();rpc('limpeza_publico',{p_cod:r.cod,p_area:r.v}).then(x=>{if(pubK!==k)return;const s=clean(x);if(!validState(s))throw new Error('Não foi possível abrir este ambiente.');pub=s;lembrar();render()}).catch(e=>{if(pubK===k){pubErro=e.message;render()}});return true}
     if(pub){usar('pub');return false}
     return pubErro?aviso('Não deu para abrir',esc(pubErro),'<button class="btn" data-act="nv-tentar">Tentar de novo</button>'+(MOR?' <a class="btn pri" href="#inicio">Ler outro QR Code</a>':'')):espere()}}
   if(carregando)return espere();
