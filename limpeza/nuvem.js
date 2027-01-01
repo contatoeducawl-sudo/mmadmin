@@ -115,7 +115,7 @@ const NV=(()=>{
  async function recomecar(){app=null;abrindo=false;try{await situar()}catch(e){erroIni=e.message}render()}
  async function sair(){if(fila.size)await enviar();if(fila.size){toast('Há registros esperando conexão para enviar. Tente sair de novo quando a internet voltar.');return}
   if(sb===sbLink)tkPor('');await sb.auth.signOut({scope:'local'}).catch(()=>{});eu=null;escolher('');if(location.hash==='#entrar')render();else location.hash='#entrar'}
- const casa=()=>!eu?'#entrar':eu.mm&&!ver?'#mm':{admin:'#adm/painel',zelador:'#zl/conf',equipe:'#eq/hoje'}[eu.papel];
+ const casa=()=>!eu?'#entrar':eu.mm&&!ver?'#mm':{admin:'#adm',zelador:'#zl/conf',equipe:'#eq/hoje'}[eu.papel];
  let usado='';
  const NAOVALE='Este link não vale mais. Peça um novo à administração.',FORM=/^([0-9a-f]{20})\.([A-Za-z0-9]{24})$/,mailDe=t=>`limpeza-${t.slice(0,20)}@mmadministracao.com.br`;
  const sessao=async()=>{const {data}=await sbLink.auth.getSession();return data&&data.session};
