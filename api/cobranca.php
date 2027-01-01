@@ -45,8 +45,9 @@ function cob_http(string $metodo, string $url, array $cab, mixed $corpo = null, 
   curl_setopt_array($c, [CURLOPT_CUSTOMREQUEST => $metodo, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $seg, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_HTTPHEADER => [...$cab, 'Content-Type: application/json', 'Accept: application/json']] + ($corpo === null ? [] : [CURLOPT_POSTFIELDS => js($corpo)]));
   $r = curl_exec($c); return [(int)curl_getinfo($c, CURLINFO_RESPONSE_CODE), $r === false ? '' : (string)$r];
 }
-/* manda o e-mail; devolve nulo se saiu ou o motivo de não ter saído. Anexos: [nome, conteúdo] */
-function email(array $para, string $assunto, string $html, array $anexos = []): ?string {
+/* manda o e-mail; devolve nulo se saiu ou o motivo de não ter saído. Anexos: [nome, conteúdo].
+   $quem = [nome, e-mail] da pessoa da equipe: sai com o endereço dela (se for do domínio da MM) e as respostas voltam para ela. */
+function email(array $para, string $assunto, string $html, array $anexos = [], ?array $quem = null): ?string {
   $c = cob_cfg(); if ($c['modo'] === 'desligado') return COB_DESLIGADO;
   $para = emails_ok($para); if (!$para) return 'Sem e-mail cadastrado para este condomínio';
   if ($c['modo'] === 'teste') {          // em teste, nenhum condomínio recebe nada
@@ -55,10 +56,13 @@ function email(array $para, string $assunto, string $html, array $anexos = []): 
   }
   $de = emails_ok($c['remetente'])[0] ?? ''; if ($de === '' || $c['email_chave'] === '') return 'O serviço de e-mail ainda não foi configurado';
   $assunto = mb_substr(preg_replace('/\s+/u', ' ', $assunto), 0, 200); $an = array_map(fn($a) => ['filename' => $a[0], 'content' => base64_encode($a[1])], $anexos);
-  $alt = getenv('MM_EMAIL_URL') ?: null; $cab = ['Authorization: Bearer ' . $c['email_chave']];
-  [$s, $r] = $c['email_servico'] === 'resend'
-    ? cob_http('POST', $alt ?? 'https://api.resend.com/emails', $cab, ['from' => "MM Administração <$de>", 'to' => $para, 'reply_to' => $de, 'subject' => $assunto, 'html' => $html] + ($an ? ['attachments' => $an] : []))
-    : cob_http('POST', $alt ?? 'https://api.mailersend.com/v1/email', $cab, ['from' => ['email' => $de, 'name' => 'MM Administração'], 'to' => array_map(fn($e) => ['email' => $e], $para), 'reply_to' => ['email' => $de], 'subject' => $assunto, 'html' => $html] + ($an ? ['attachments' => array_map(fn($a) => $a + ['disposition' => 'attachment'], $an)] : []));
+  $alt = getenv('MM_EMAIL_URL') ?: null; $cab = ['Authorization: Bearer ' . $c['email_chave']]; $dom = fn(string $e) => strtolower(substr((string)strrchr($e, '@'), 1));
+  $pe = $quem ? (emails_ok($quem[1])[0] ?? null) : null; $resp = $pe ?? $de; $nome = $pe ? trim(preg_replace('/[<>"\x00-\x1f]+/', ' ', (string)$quem[0])) . ' – MM Administração' : 'MM Administração';
+  $manda = fn(string $de) => $c['email_servico'] === 'resend'
+    ? cob_http('POST', $alt ?? 'https://api.resend.com/emails', $cab, ['from' => "\"$nome\" <$de>", 'to' => $para, 'reply_to' => $resp, 'subject' => $assunto, 'html' => $html] + ($an ? ['attachments' => $an] : []))
+    : cob_http('POST', $alt ?? 'https://api.mailersend.com/v1/email', $cab, ['from' => ['email' => $de, 'name' => $nome], 'to' => array_map(fn($e) => ['email' => $e], $para), 'reply_to' => ['email' => $resp], 'subject' => $assunto, 'html' => $html] + ($an ? ['attachments' => array_map(fn($a) => $a + ['disposition' => 'attachment'], $an)] : []));
+  $proprio = $pe !== null && $pe !== $de && $dom($pe) === $dom($de); [$s, $r] = $manda($proprio ? $pe : $de);
+  if ($proprio && in_array($s, [400, 403, 422], true)) { error_log('[mm] remetente da equipe recusado: ' . $s . ' ' . substr($r, 0, 300)); [$s, $r] = $manda($de); }   // sai pelo endereço geral; a resposta continua indo para a pessoa
   if ($s >= 200 && $s < 300) return null;
   error_log('[mm] e-mail ' . $s . ' ' . substr($r, 0, 300)); return $s ? "O serviço de e-mail recusou o envio (código $s)" : 'Não consegui falar com o serviço de e-mail';
 }
@@ -82,9 +86,9 @@ function cob_cond(string $id): array {
 }
 /* quem recebe: todos os responsáveis do cadastro; sem eles, os e-mails já conhecidos do condomínio */
 function cob_emails(string $cond, string $tipo): array {
-  $d = cob_cond($cond)['d']; $resp = emails_ok(array_map(fn($r) => tx($r, 'email') ?? '', is_array($d->receb ?? null) ? $d->receb : []));
+  $d = cob_cond($cond)['d']; $l = is_array($d->receb ?? null) ? $d->receb : []; $le = fn(array $x) => emails_ok(array_map(fn($r) => tx($r, 'email') ?? '', $x)); $resp = $le($l); $fin = $le(array_filter($l, fn($r) => !empty($r->fin)));   // fin: responsável financeiro
   $f = uma('SELECT emails_reembolso, emails_cobranca FROM fin_condominios WHERE condominio_id = ?', [$cond]); $de = fn(string $c) => $f ? emails_ok(json_decode($f[$c])) : [];
-  return ($tipo === 'cobranca' ? ($resp ?: $de('emails_cobranca') ?: $de('emails_reembolso')) : ($de('emails_reembolso') ?: $resp)) ?: emails_ok(tx($d, 'emailc') ?? '') ?: emails_ok($d->emCond ?? []) ?: emails_ok($d->email ?? '');
+  return ($tipo === 'cobranca' ? ($resp ?: $de('emails_cobranca') ?: $de('emails_reembolso')) : ($fin ?: $de('emails_reembolso') ?: $resp)) ?: emails_ok(tx($d, 'emailc') ?? '') ?: emails_ok($d->emCond ?? []) ?: emails_ok($d->email ?? '');
 }
 function cob_recebedor(object $c): array { return [['Chave Pix', tx($c, 'pix')], ['Favorecido', tx($c, 'favorecido') ?: tx($c, 'razao')], ['CNPJ', tx($c, 'cnpj')], ['Banco', tx($c, 'banco')]]; }
 
@@ -260,28 +264,33 @@ function f_fin_reajustar(object $a): array {
 function cob_compras(array $ids, callable $f): array { return $ids ? array_values(array_filter(linhas('SELECT * FROM compras WHERE id IN (' . em($ids) . ') ORDER BY id', $ids), $f)) : []; }
 function cob_lista(array $cs): string { return implode('', array_map(fn($c) => quadro([['Reembolso nº', $c['id']], ['O que foi comprado', $c['descricao']], ['Fornecedor', $c['fornecedor']], ['Nota fiscal', $c['nota_numero']], ['Data da compra', br($c['data_compra'])], ['Valor', reais($c['valor'])]]), $cs)); }
 function cob_total(array $cs): string { return reais(array_sum(array_map(fn($c) => (int)round((float)$c['valor'] * 100), $cs)) / 100); }
-/* um e-mail por condomínio, com todos os pedidos e as notas; $lembrete repete até pagar */
+/* um e-mail por condomínio e por pessoa que pediu, com todas as notas; $lembrete repete até pagar.
+   Nota grande não fica de fora: o que passa do limite do serviço de e-mail vai em outro, numerado. */
+const COB_MAX_ANEXOS = 17000000;
 function cob_reembolso(array $ids, bool $lembrete = false): array {
-  $g = []; foreach (cob_compras($ids, fn($c) => $c['status'] === 'solicitado') as $c) $g[$c['condominio_id']][] = $c; $r = []; $f = cob_fin(); $area = cob_cfg()['site'] . '/condominio/';
-  foreach ($g as $cid => $cs) {
-    $c = cob_cond((string)$cid); $para = cob_emails((string)$cid, 'reembolso'); $dev = ''; foreach ($cs as $x) $dev = $dev ?: (string)$x['devolvido_motivo']; $an = []; $tam = 0; $ii = array_column($cs, 'id');
-    foreach (linhas("SELECT caminho, nome FROM fin_anexos WHERE tipo IN ('nota','solicitacao') AND compra_id IN (" . em($ii) . ') ORDER BY id', $ii) as $a) { $p = caminho('financeiro', $a['caminho']); if (!is_file($p) || $tam + filesize($p) > 12000000) continue; $tam += filesize($p); $an[] = [$a['nome'], (string)file_get_contents($p)]; }
+  $g = []; foreach (cob_compras($ids, fn($c) => $c['status'] === 'solicitado') as $c) $g[$c['condominio_id'] . '|' . $c['criado_por_id']][] = $c; $r = []; @ini_set('memory_limit', '512M'); $f = cob_fin(); $area = cob_cfg()['site'] . '/condominio/';
+  foreach ($g as $cs) {
+    $cid = $cs[0]['condominio_id']; $quem = $cs[0]['criado_por_id'] ? uma('SELECT nome, email FROM equipe WHERE user_id = ?', [$cs[0]['criado_por_id']]) : null; $quem = $quem ? [$quem['nome'], $quem['email']] : null;
+    $c = cob_cond((string)$cid); $para = cob_emails((string)$cid, 'reembolso'); $dev = ''; foreach ($cs as $x) $dev = $dev ?: (string)$x['devolvido_motivo']; $lotes = [[]]; $tam = 0; $falta = null; $ii = array_column($cs, 'id');
+    foreach (linhas("SELECT caminho, nome FROM fin_anexos WHERE tipo IN ('nota','solicitacao') AND compra_id IN (" . em($ii) . ') ORDER BY id', $ii) as $a) { $p = caminho('financeiro', $a['caminho']); if (!is_file($p)) { $falta = $a['nome']; continue; } if ($tam && $tam + filesize($p) > COB_MAX_ANEXOS) { $lotes[] = []; $tam = 0; } $tam += filesize($p); $lotes[array_key_last($lotes)][] = [$a['nome'], $p]; }
+    $an = fn(array $l) => array_map(fn($x) => [$x[0], (string)file_get_contents($x[1])], $l); $nl = count($lotes); $parte = fn(int $i) => $nl > 1 ? ' (' . ($i + 1) . " de $nl)" : '';
     $tit = $lembrete ? 'Lembrete: reembolso em aberto' : 'Solicitação de reembolso'; $q = count($cs) > 1 ? 'as despesas abaixo' : 'a despesa abaixo';
-    $erro = email($para, "$tit – {$c['nome']} – " . cob_total($cs), pagina($tit, '<p>Olá! ' . ($lembrete ? 'Ainda não identificamos o reembolso d' . $q . ', que a MM Administração pagou em nome do condomínio <b>' . h($c['nome']) . '</b>.' : 'A MM Administração pagou ' . $q . ' em nome do condomínio <b>' . h($c['nome']) . '</b> e solicita o reembolso.') . '</p>' . ($dev !== '' ? '<p style="background:#fff4e5;padding:10px;border-radius:8px"><b>Sobre o comprovante anterior:</b> ' . h($dev) . '</p>' : '')
-      . cob_lista($cs) . '<p style="font-size:18px">Total: <b>' . cob_total($cs) . '</b></p>' . quadro(cob_recebedor($f)) . '<p>Depois de pagar, entre na área do condomínio e anexe o comprovante. A nota fiscal segue anexa e também fica guardada lá.</p>' . ($lembrete ? '<p style="color:#45505c;font-size:14px">Se já pagou, envie o comprovante pela área do condomínio: os lembretes param assim que ele chega.</p>' : ''), [['Abrir a área do condomínio', $area]]), $an);
+    $erro = $falta !== null ? "O arquivo \"$falta\" não foi encontrado. Anexe a nota de novo" : email($para, $ass = "$tit – {$c['nome']} – " . cob_total($cs) . $parte(0), pagina($tit, '<p>Olá! ' . ($lembrete ? 'Ainda não identificamos o reembolso d' . $q . ', que a MM Administração pagou em nome do condomínio <b>' . h($c['nome']) . '</b>.' : 'A MM Administração pagou ' . $q . ' em nome do condomínio <b>' . h($c['nome']) . '</b> e solicita o reembolso.') . '</p>' . ($dev !== '' ? '<p style="background:#fff4e5;padding:10px;border-radius:8px"><b>Sobre o comprovante anterior:</b> ' . h($dev) . '</p>' : '')
+      . cob_lista($cs) . '<p style="font-size:18px">Total: <b>' . cob_total($cs) . '</b></p>' . quadro(cob_recebedor($f)) . '<p>Depois de pagar, entre na área do condomínio e anexe o comprovante. As notas fiscais seguem anexas' . ($nl > 1 ? ", divididas em $nl e-mails," : '') . ' e também ficam guardadas lá.</p>' . ($quem ? '<p>Pedido feito por <b>' . h($quem[0]) . '</b>, da MM Administração. Para falar com essa pessoa, é só responder este e-mail.</p>' : '') . ($lembrete ? '<p style="color:#45505c;font-size:14px">Se já pagou, envie o comprovante pela área do condomínio: os lembretes param assim que ele chega.</p>' : ''), [['Abrir a área do condomínio', $area]]), $an($lotes[0]), $quem);
+    for ($i = 1; !$erro && $i < $nl; $i++) $erro = email($para, substr($ass, 0, -strlen($parte(0))) . $parte($i), pagina('Mais notas fiscais deste pedido', '<p>Continuação do pedido de reembolso do condomínio <b>' . h($c['nome']) . '</b>, total de <b>' . cob_total($cs) . '</b>. Seguem as outras notas fiscais.</p>'), $an($lotes[$i]), $quem);
     foreach ($cs as $x) cob_muda('compras', (int)$x['id'], $erro ? ['email_erro' => $erro] : ['email_em' => agora(), 'email_para' => (cob_cfg()['modo'] === 'teste' ? '[teste] ' : '') . implode(', ', $para), 'email_erro' => null]);
     if (!$erro) foreach ($cs as $x) evento((int)$x['id'], null, $lembrete ? 'Lembrete enviado ao condomínio' : 'E-mail enviado ao condomínio');
     $r[] = ['condominio' => $c['nome'], 'para' => $para, 'erro' => $erro];
   }
   return $r;
 }
-/* lembra a cada X dias, até o condomínio anexar o comprovante (em conferência) ou pedir revisão. Um e-mail por condomínio por dia, com tudo o que está em aberto. */
+/* lembra a cada X dias, até o condomínio anexar o comprovante (em conferência) ou pedir revisão. Cada pessoa da equipe lembra dos próprios pedidos: um e-mail por dia, com tudo o que está em aberto. */
 function cob_lembra_reembolsos(int $cada, int &$feitos, int &$problemas): void {
   $hoje = hojeSP(); $dia = fn(string $t) => (new DateTime($t, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format('Y-m-d');
-  foreach (array_column(linhas("SELECT DISTINCT condominio_id FROM compras WHERE status = 'solicitado'"), 'condominio_id') as $cid) try {
-    cob_tranca('reemb-' . md5($cid), 0, function () use ($cid, $cada, $hoje, $dia, &$feitos, &$problemas) {
+  foreach (array_column(linhas("SELECT DISTINCT condominio_id FROM compras WHERE status = 'solicitado'"), 'condominio_id') as $cid) foreach (array_column(linhas("SELECT DISTINCT criado_por_id FROM compras WHERE status = 'solicitado' AND condominio_id = ?", [$cid]), 'criado_por_id') as $pes) try {
+    cob_tranca('reemb-' . md5($cid), 0, function () use ($cid, $pes, $cada, $hoje, $dia, &$feitos, &$problemas) {
       // entra quem já foi avisado e quem teve falha no envio; pedido feito com o envio desligado ou em teste espera alguém mandar
-      $cs = array_filter(linhas("SELECT * FROM compras WHERE status = 'solicitado' AND condominio_id = ?", [$cid]), fn($c) => $c['email_em'] !== null || ($c['email_erro'] !== null && !in_array($c['email_erro'], [COB_DESLIGADO, COB_ERA_TESTE], true)));
+      $cs = array_filter(linhas("SELECT * FROM compras WHERE status = 'solicitado' AND condominio_id = ? AND criado_por_id <=> ?", [$cid, $pes]), fn($c) => $c['email_em'] !== null || ($c['email_erro'] !== null && !in_array($c['email_erro'], [COB_DESLIGADO, COB_ERA_TESTE], true)));
       $vence = false; $avisado = false;
       foreach ($cs as $c) { if ($c['email_em'] === null) { $vence = true; continue; } $d = $dia($c['email_em']); $avisado = true; if ($d >= $hoje) return; if (cob_dias($d, $hoje) >= $cada) $vence = true; }
       if ($vence) foreach (cob_reembolso(array_map(fn($c) => (int)$c['id'], array_values($cs)), $avisado) as $r) $r['erro'] ? $problemas++ : $feitos++;
