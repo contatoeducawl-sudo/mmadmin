@@ -146,9 +146,13 @@ function f_fin_gerar_mes(object $a): array {
 }
 function f_fin_pagar_cobranca(object $a): array {
   if (!Eu::fin()) throw new Recusa('sem permissão'); if (!dataOk($a->p_data ?? null) || !is_numeric($a->p_valor ?? null)) throw new Recusa('Dados em formato inválido.', '22P02');
-  return junto(function () use ($a) {
-    $c = uma('SELECT * FROM cobrancas WHERE id = ? FOR UPDATE', [(int)($a->p_id ?? 0)]); if (!$c || $c['status'] !== 'aberta') return [];
+  $r = cob_baixa((int)($a->p_id ?? 0), $a->p_data, (float)$a->p_valor, tx($a, 'p_forma')); return $r ? [paraTela('cobrancas', $r)] : [];
+}
+/* dá baixa e numera o recibo; nulo se a fatura não estava mais em aberto */
+function cob_baixa(int $id, string $data, float $valor, ?string $forma): ?array {
+  return junto(function () use ($id, $data, $valor, $forma) {
+    $c = uma('SELECT * FROM cobrancas WHERE id = ? FOR UPDATE', [$id]); if (!$c || $c['status'] !== 'aberta') return null;
     $n = (int)valor("SELECT valor FROM contadores WHERE nome = 'recibo' FOR UPDATE") + 1; q("UPDATE contadores SET valor = ? WHERE nome = 'recibo'", [$n]);
-    return [paraTela('cobrancas', altera('cobrancas', $c, ['status' => 'paga', 'pago_em' => $a->p_data, 'valor_pago' => number_format((float)$a->p_valor, 2, '.', ''), 'pago_forma' => corta(tx($a, 'p_forma'), 40), 'recibo_numero' => $n]))];
+    return altera('cobrancas', $c, ['status' => 'paga', 'pago_em' => $data, 'valor_pago' => number_format($valor, 2, '.', ''), 'pago_forma' => corta($forma, 40), 'recibo_numero' => $n]);
   });
 }

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /* Porta única da API do portal MM. Recebe {op, ...} em JSON; a sessão vem no cabeçalho X-MM-Sessao. */
-require __DIR__ . '/nucleo.php'; require __DIR__ . '/tabelas.php'; require __DIR__ . '/conta.php'; require __DIR__ . '/funcoes.php'; require __DIR__ . '/limpeza.php'; require __DIR__ . '/arquivos.php';
+require __DIR__ . '/nucleo.php'; require __DIR__ . '/tabelas.php'; require __DIR__ . '/conta.php'; require __DIR__ . '/funcoes.php'; require __DIR__ . '/limpeza.php'; require __DIR__ . '/arquivos.php'; require __DIR__ . '/cobranca.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
 function responder(mixed $d, int $http = 200): never { http_response_code($http); echo js($d); exit; }
 try {
@@ -21,11 +21,13 @@ try {
     'entrar' => conta_entrar($p), 'sessao' => conta_sessao(), 'sair' => conta_sair(), 'criar' => conta_criar($p), 'senha' => conta_senha($p),
     'fatores' => conta_fatores(), 'fator_novo' => conta_fator_novo($p), 'fator_codigo' => conta_fator_codigo($p), 'fator_tirar' => conta_fator_tirar($p),
     'assinar' => arq_assinar($p), 'apagar_arquivos' => arq_apagar($p),
+    'cobranca' => cob_acao($p),
     'mudancas' => Eu::papel() ? (object)array_column(linhas('SELECT tabela, versao FROM mudancas'), 'versao', 'tabela') : new stdClass,
     default => throw new Recusa('Pedido inválido.'),
   };
   responder(['data' => $r]);
 } catch (Recusa $e) { responder(['error' => ['code' => $e->cod, 'message' => $e->getMessage(), 'status' => $e->http]], $e->http);
+} catch (AsaasErro $e) { responder(['error' => ['code' => 'asaas', 'message' => 'Asaas: ' . $e->getMessage(), 'status' => 502]], 502);
 } catch (JsonException $e) { responder(['error' => ['code' => '22P02', 'message' => 'Dados em formato inválido.', 'status' => 400]], 400);
 } catch (PDOException $e) {
   $s = (string)($e->errorInfo[0] ?? ''); $n = (int)($e->errorInfo[1] ?? 0);
