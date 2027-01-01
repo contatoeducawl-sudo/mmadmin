@@ -1,0 +1,62 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "br.com.mmadministracao.limpeza",
+   "sha256_cert_fingerprints": [
+    "40:01:2E:5F:BE:21:E8:BB:F0:9C:75:1C:36:14:6D:0C:78:70:9E:26:25:E6:60:C7:D0:53:64:AD:1B:CF:19:08"
+   ]
+  }
+ },
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "br.com.mmadministracao.zelador",
+   "sha256_cert_fingerprints": [
+    "40:01:2E:5F:BE:21:E8:BB:F0:9C:75:1C:36:14:6D:0C:78:70:9E:26:25:E6:60:C7:D0:53:64:AD:1B:CF:19:08"
+   ]
+  }
+ },
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "br.com.mmadministracao.morador",
+   "sha256_cert_fingerprints": [
+    "40:01:2E:5F:BE:21:E8:BB:F0:9C:75:1C:36:14:6D:0C:78:70:9E:26:25:E6:60:C7:D0:53:64:AD:1B:CF:19:08"
+   ]
+  }
+ },
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "br.com.mmadministracao.condominio",
+   "sha256_cert_fingerprints": [
+    "40:01:2E:5F:BE:21:E8:BB:F0:9C:75:1C:36:14:6D:0C:78:70:9E:26:25:E6:60:C7:D0:53:64:AD:1B:CF:19:08"
+   ]
+  }
+ },
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "br.com.mmadministracao.administrador",
+   "sha256_cert_fingerprints": [
+    "40:01:2E:5F:BE:21:E8:BB:F0:9C:75:1C:36:14:6D:0C:78:70:9E:26:25:E6:60:C7:D0:53:64:AD:1B:CF:19:08"
+   ]
+  }
+ }
+]

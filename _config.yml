@@ -2,7 +2,9 @@
 exclude:
   - supabase
   - hospedagem
+  - android
   - README.md
   - .github
 include:
   - robots.txt
+  - .well-known

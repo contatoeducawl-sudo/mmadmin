@@ -3,10 +3,11 @@ Options -Indexes
 DirectoryIndex index.html
 AddDefaultCharset utf-8
 AddType application/manifest+json .webmanifest
+AddType application/vnd.android.package-archive .apk
 
 RewriteEngine On
 # Arquivos do projeto que nunca devem abrir no site
-RewriteRule ^(supabase|hospedagem)(/|$) - [R=404,L]
+RewriteRule ^(supabase|hospedagem|android)(/|$) - [R=404,L]
 RewriteRule ^(README\.md|CNAME|_config\.yml)$ - [R=404,L]
 # Arquivos e pastas ocultos (.git, .github...), menos a validação do certificado https
 RewriteRule (^|/)\.(?!well-known(/|$)) - [R=404,L]
