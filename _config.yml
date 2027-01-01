@@ -1,7 +1,9 @@
 # Arquivos do projeto que NÃO são publicados no site (ficam só no GitHub)
 exclude:
   - supabase
+  - android
   - README.md
   - .github
 include:
   - robots.txt
+  - .well-known

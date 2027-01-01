@@ -80,9 +80,10 @@ const NV=(()=>{
     Android: o ícone usa a mesma entrada guardada no navegador. iPhone: o ícone tem memória própria, separada do Safari,
     por isso ele guarda o endereço com o link pessoal (fica só depois do #, que não é enviado ao servidor). */
  const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),CEL=IOS||/Android/.test(navigator.userAgent);
- const noApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const PAC=(()=>{let p=(/^android-app:\/\/br\.com\.mmadministracao\.(\w+)/.exec(document.referrer)||[])[1]||'';try{p?sessionStorage.setItem('mm-app',p):p=sessionStorage.getItem('mm-app')||''}catch(e){}return p})(); // aberto pelo aplicativo Android baixado
+ const noApp=()=>!!PAC||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  let convite=null,instalou=false;
- const QUAL=(/[?&]app=(zelador|morador)\b/.exec(location.search)||[,'limpeza'])[1],MOR=QUAL==='morador',NOMEAP={limpeza:'Limpeza MM',zelador:'Zelador MM',morador:'Morador MM'}[QUAL],DOAP={limpeza:'da limpeza',zelador:'do zelador',morador:'do morador'}[QUAL],AQUI=location.pathname+location.search;
+ const QUAL=(/[?&]app=(zelador|morador)\b/.exec(location.search)||[,PAC==='morador'||PAC==='zelador'?PAC:'limpeza'])[1],MOR=QUAL==='morador',NOMEAP={limpeza:'Limpeza MM',zelador:'Zelador MM',morador:'Morador MM'}[QUAL],DOAP={limpeza:'da limpeza',zelador:'do zelador',morador:'do morador'}[QUAL],AQUI=location.pathname+location.search;
  document.getElementById('icoap').href=`../aplicativos/icones/${QUAL}-180.png`;document.getElementById('nomeap').content=NOMEAP;
  if(!IOS||MOR){const l=document.createElement('link');l.rel='manifest';l.href=`../aplicativos/${QUAL}.webmanifest`;document.head.appendChild(l)} // no iPhone, o manifesto dos outros trocaria o endereço com o link pessoal
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();convite=e;if(['instalar','app'].includes(route().m))render()});
@@ -96,8 +97,7 @@ const NV=(()=>{
   if(IOS&&eu&&!t)return aviso('Coloque o aplicativo no iPhone','Abra de novo o link que a MM mandou no WhatsApp e siga os passos que aparecem. Se não achar o link, peça um novo.',agora);
   if(IOS&&eu)history.replaceState(null,'',AQUI+'#entrar/'+t);
   const corpo=IOS?passos(['Toque no botão <b>Compartilhar</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2"/></svg> do navegador. Se ele não aparecer, toque antes nos três pontinhos.','Escolha <b>Adicionar à Tela de Início</b>.','Toque em <b>Adicionar</b>.'])
-   :convite?'<button type="button" class="btn pri wide" data-act="nv-instalar">Instalar o aplicativo</button>'
-   :passos(['Toque nos <b>três pontinhos</b> do navegador, no alto da tela.','Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar aplicativo</b>.','Confirme em <b>Instalar</b> ou <b>Adicionar</b>.']);
+   :`<a class="btn pri wide" href="../aplicativos/baixar/mm-${QUAL}.apk" download>Baixar o aplicativo</a><p style="margin-top:14px">Quando terminar, abra o arquivo baixado e toque em <b>Instalar</b>. Na primeira vez, o celular pede para permitir a instalação pelo navegador: toque em <b>Configurações</b> e ligue <b>Permitir desta fonte</b>.</p><details style="margin:0 0 14px"><summary style="cursor:pointer">Não conseguiu instalar?</summary><p style="margin-top:8px">Coloque só o ícone na tela. Funciona do mesmo jeito.</p>${convite?'<button type="button" class="btn pri wide" data-act="nv-instalar">Colocar o ícone na tela</button>':passos(['Toque nos <b>três pontinhos</b> do navegador, no alto da tela.','Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar aplicativo</b>.','Confirme em <b>Instalar</b> ou <b>Adicionar</b>.'])}</details>`;
   return aviso(eu?'Coloque o aplicativo no celular':'Aplicativo '+DOAP,eu?`Olá, ${esc(first(eu.nome))}! Falta só um passo.`:'Primeiro, coloque o aplicativo na tela do celular.',corpo+depois+agora)}
  async function instalar(){if(!convite)return;const c=convite;convite=null;await c.prompt();const r=await c.userChoice.catch(()=>({}));if(r.outcome==='accepted')instalou=true;render()}
  const campo=`<label class="f" style="margin:14px 0">Link de autorização<input id="lkc" placeholder="Cole aqui o link que você recebeu" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button type="button" class="btn pri wide" data-act="nv-colar">Ativar o aplicativo</button>`;

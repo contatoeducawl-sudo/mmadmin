@@ -1,0 +1,29 @@
+// Cinco aplicativos Android que abrem o portal em tela cheia (Trusted Web Activity).
+// A chave de assinatura NÃO fica aqui: MM_CHAVE aponta para o arquivo .properties guardado fora do repositório.
+plugins { id 'com.android.application' }
+def ch = new Properties()
+if (System.getenv('MM_CHAVE')) new File(System.getenv('MM_CHAVE')).withInputStream { ch.load(it) }
+def site = 'www.mmadministracao.com.br'
+android {
+  namespace 'br.com.mmadministracao.app'
+  compileSdk 36
+  buildToolsVersion '36.0.0'
+  defaultConfig { minSdk 24; targetSdk 36; versionCode 1; versionName '1.0'
+    resValue 'string', 'site', "https://${site}"
+    resValue 'string', 'asset_statements', "[{ \\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": { \\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${site}\\\" } }]"
+    manifestPlaceholders = [site: site] }
+  flavorDimensions = ['publico']
+  productFlavors {
+    [limpeza      : ['Limpeza MM',    '/limpeza/?app=limpeza',     '/limpeza'],
+     zelador      : ['Zelador MM',    '/limpeza/?app=zelador',     '/limpeza'],
+     morador      : ['Morador MM',    '/limpeza/?app=morador',     '/limpeza'],
+     condominio   : ['Condomínio MM', '/condominio/',              '/condominio'],
+     administrador: ['Gestão MM',     '/?app=administrador#painel','/abrir-painel']].each { k, v ->
+      create(k) { dimension 'publico'; applicationId "br.com.mmadministracao.${k}"
+        resValue 'string', 'app_name', v[0]; resValue 'string', 'inicio', "https://${site}${v[1]}"
+        manifestPlaceholders = [site: site, caminho: v[2]] } } }
+  signingConfigs { release { if (ch.arquivo) { storeFile file(ch.arquivo); storePassword ch.senha; keyAlias ch.apelido; keyPassword ch.senha } } }
+  buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); signingConfig signingConfigs.release } }
+  lint { checkReleaseBuilds false }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.4' }
