@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /* Porta única da API do portal MM. Recebe {op, ...} em JSON; a sessão vem no cabeçalho X-MM-Sessao. */
-require __DIR__ . '/nucleo.php'; require __DIR__ . '/tabelas.php'; require __DIR__ . '/conta.php'; require __DIR__ . '/funcoes.php'; require __DIR__ . '/limpeza.php'; require __DIR__ . '/arquivos.php';
+require __DIR__ . '/nucleo.php'; require __DIR__ . '/tabelas.php'; require __DIR__ . '/conta.php'; require __DIR__ . '/funcoes.php'; require __DIR__ . '/atendimento.php'; require __DIR__ . '/limpeza.php'; require __DIR__ . '/arquivos.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
 function responder(mixed $d, int $http = 200): never { http_response_code($http); echo js($d); exit; }
 try {

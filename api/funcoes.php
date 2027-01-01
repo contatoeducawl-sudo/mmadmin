@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 /* Ações do portal e do financeiro. As que estão em SEM_LOGIN funcionam para o visitante. */
-const SEM_LOGIN = ['atendimento_condominios','site_condominios','atendimento_salvar','atendimento_os','gerar_relatorio','limpeza_publico','limpeza_aviso','reclamacao_morador','reclamacao_morador_ver'];
+const SEM_LOGIN = ['atendimento_condominios','site_condominios','atendimento_salvar','atendimento_responder','atendimento_os','gerar_relatorio','limpeza_publico','limpeza_aviso','reclamacao_morador','reclamacao_morador_ver'];
 
 /* ---- site e atendimento ---- */
 function f_atendimento_condominios(): array {
   $docs = []; foreach (linhas('SELECT condominio_id, titulo, texto FROM documentos ORDER BY ordem, id') as $d) $docs[$d['condominio_id']][] = ['t' => $d['titulo'], 'x' => $d['texto']];
-  return array_map(function ($c) use ($docs) { $d = json_decode($c['dados'] ?? '{}'); return ['id' => $c['id'], 'nome' => $c['nome'], 'bairro' => $c['bairro'], 'end' => $c['endereco'], 'torres' => $d->torres ?? [], 'docs' => $docs[$c['id']] ?? []]; },
+  return array_map(function ($c) use ($docs) { $d = json_decode($c['dados'] ?? '{}'); return ['id' => $c['id'], 'nome' => $c['nome'], 'bairro' => $c['bairro'], 'end' => $c['endereco'], 'torres' => $d->torres ?? [], 'fluxo' => ($d->fluxo ?? true) !== false, 'docs' => $docs[$c['id']] ?? []]; },
     linhas('SELECT id, nome, bairro, endereco, dados FROM condominios ORDER BY nome COLLATE utf8mb4_unicode_ci'));
 }
 function f_site_condominios(): array {

@@ -984,6 +984,8 @@ const aptos=t=>{const r=[];for(let a=t.a;a>=1;a--){const f=[];for(let k=1;k<=t.p
 const unLabel=(c,t,ap)=>(c.torres.length>1?t.n+", ":"")+"apto "+ap;
 function morador(c,t,ap){const ov=(st.mor||{})[c.id+"|"+t.n+"|"+ap];return ov&&ov.nome?ov:null}
 function osDaUn(c,t,ap){const re=new RegExp("apto "+ap+"\\b");return st.os.filter(o=>o.c===c.nome&&re.test((o.un||"")+" "+o.t)&&(c.torres.length<2||((o.un||o.t).includes(t.n))))}
+/* os mesmos departamentos do fluxo do WhatsApp: nome, setor, vai direto para a equipe, próxima pergunta */
+const DEPS=[["Segunda via de boleto","Financeiro",1],["Negociação de débitos e cobrança","Financeiro",1],["Reclamações e ocorrências","Administrativo",0,"Certo. Conte o que aconteceu, onde e quando."],["Portaria, acesso e cadastros","Administrativo",0,"Certo. É sobre TAG, controle, biometria ou cadastro? Escreva o que você precisa."],["Regras e regimento interno","Administrativo",0,"Certo. Qual regra você quer consultar? Exemplo: horário de silêncio, salão de festas, animais, garagem."],["Reformas e obras na unidade","Manutenção",0,"Certo. Escreva a sua dúvida sobre a obra ou a data que você pretende começar."],["Multas e notificações","Jurídico",1],["Outros assuntos","",0,"Certo. Escreva o que você precisa."]];
 const SETORES=["Financeiro","Administrativo","Manutenção","Jurídico","Comercial"];
 const PAPEIS={admin:{n:"Administração geral",tabs:["geral","conversas","os","moradores","reclamacoes","condominios","limpeza","servicos","equipe","aplicativos","assistente","financeiro","seguranca"]},atend:{n:"Atendente",tabs:["conversas","os","moradores","reclamacoes","condominios","limpeza"]},fin:{n:"Financeiro",setor:"Financeiro",tabs:["financeiro","os","conversas"]},man:{n:"Manutenção",setor:"Manutenção",tabs:["os","limpeza"]},gestor:{n:"Gestor de carteira",tabs:["geral","conversas","os","moradores","reclamacoes","condominios","limpeza","aplicativos"]}};
 const TABS={geral:"Visão geral",conversas:"Conversas",os:"Ordens de serviço",moradores:"Moradores",reclamacoes:"Reclamações",condominios:"Condomínios",limpeza:"Limpeza",servicos:"Serviços",equipe:"Equipe e perfis",aplicativos:"Aplicativos",assistente:"Assistente de IA",financeiro:"Financeiro",seguranca:"Segurança"};
@@ -1020,7 +1022,7 @@ const brDate=s=>s?s.split("-").reverse().join("/"):"";
 const respDe=s=>(st.equipe.find(p=>p.s===s)||st.equipe[0]||{n:"Equipe"}).n;
 let sample=null,tts=null,dict=null;
 
-const canSite=()=>role==="admin";const EMS=x=>(Array.isArray(x)?x:String(x||"").split(/[\s,;]+/)).map(e=>e.trim().toLowerCase()).filter(e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).filter((e,i,a)=>a.indexOf(e)===i);
+const canSite=()=>role==="admin";const noFluxo=c=>c.fluxo!==false,fluxoTg=c=>`<button type="button" class="sitetg" role="switch" data-fluxo="${esc(c.id)}" aria-checked="${noFluxo(c)}"><span>${noFluxo(c)?"No atendimento":"Fora do atendimento"}</span><i class="sw" aria-hidden="true"></i></button>`;const EMS=x=>(Array.isArray(x)?x:String(x||"").split(/[\s,;]+/)).map(e=>e.trim().toLowerCase()).filter(e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).filter((e,i,a)=>a.indexOf(e)===i);
 const PESSOA=nome=>{if(!nome)return null;const n=norm(nome);return st.equipe.find(p=>norm(p.n)===n)||st.equipe.find(p=>norm(p.n).split(" ")[0]===n.split(" ")[0])||null};
 const quemHTML=nome=>{if(!nome)return '<span class="note">Não definido</span>';const p=PESSOA(nome);return `<b>${esc(p?p.n:nome)}</b>${p?`<br><span class="note">${p.e?`<a href="mailto:${esc(p.e)}">${esc(p.e)}</a>`:""}${p.w?` · <a href="https://wa.me/55${esc(String(p.w).replace(/\D/g,"").replace(/^55/,""))}" target="_blank" rel="noopener">WhatsApp</a>`:""}</span>`:'<br><span class="note">Ainda sem login no sistema</span>'}`};
 const emHTML=x=>{const l=EMS(x);return l.length?l.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`).join("<br>"):"·"};
@@ -1062,7 +1064,7 @@ Dívidas, acordos e parcelamento são sempre tratados pelo setor Financeiro. Not
 const SUG=["Como alugo o salão de festas?","Quero a segunda via do boleto","Posso fazer obra no sábado?","Quando é a próxima assembleia?","Quero negociar uma dívida"];
 function conv(){return st.convs.find(c=>c.id===C.id)}
 function startChat(){
-  C={id:"c"+Date.now()+Math.random().toString(36).slice(2,8),step:"nome"};
+  C={id:"c"+Date.now()+Math.random().toString(36).slice(2,8),step:"nome",erros:0};
   st.convs.unshift({id:C.id,nome:"",cond:"",un:"",st:"IA",msgs:[]});save();
   bot("Oi! Aqui é o atendimento da "+st.nome+". Para começar, qual é o seu nome?");
 }
@@ -1090,7 +1092,7 @@ $("cclose").onclick=()=>{$("chat").hidden=true;$("fab").hidden=false};
 $("cnew").onclick=startChat;
 
 function match(q){const qt=norm(q).split(" ").filter(w=>w.length>=2&&!["condominio","edificio","residencial","do","da","de","meu"].includes(w));if(!qt.length)return[];
-  return st.condos.map(c=>{const ct=norm(c.nome).split(" ");let s=0;qt.forEach(w=>{if(ct.some(t=>t.startsWith(w)||(w.length>3&&t.includes(w))))s++});return{c,s}}).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).map(r=>r.c)}
+  return st.condos.filter(noFluxo).map(c=>{const ct=norm(c.nome).split(" ");let s=0;qt.forEach(w=>{if(ct.some(t=>t.startsWith(w)||(w.length>3&&t.includes(w))))s++});return{c,s}}).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).map(r=>r.c)}
 
 async function hear(text,aud){
   text=String(text).trim();if(!text||!C)return;
@@ -1099,23 +1101,24 @@ async function hear(text,aud){
   if(C.step==="nome"){cv.nome=text.replace(/^(meu nome (é|e)|sou (o|a)?|aqui (é|e) (o|a)?)\s*/i,"").split(" ")[0].replace(/^./,c=>c.toUpperCase());C.step="cond";bot(`Prazer, ${cv.nome}! De qual condomínio você fala?`);return}
   if(C.step==="cond"){
     if(C.pend&&/^sim/i.test(text)){pickCond(C.pend);return}
-    const exact=st.condos.find(c=>c.nome===text);if(exact){pickCond(exact);return}
-    C.pend=null;const r=match(text);
+    const exact=st.condos.find(c=>c.nome===text&&noFluxo(c));if(exact){pickCond(exact);return}
+    if(C.pend&&/^n[aã]o/i.test(text)){C.pend=null;bot("Sem problema. Escreva de novo o nome e a região do condomínio. Exemplo: Reference Ipiranga");return}
+    C.pend=null;const r=match(text);if(!r.length&&++C.erros>1){cv.cond=text;C.step="un";bot("Não consegui identificar esse condomínio, mas a nossa equipe vai ajudar. Qual é o número do seu apartamento? Se tiver torre ou bloco, mande junto.");return}
     if(r.length===1){C.pend=r[0];bot(`${r[0].nome}, foi isso que você quis dizer?`,{btns:["Sim","Não"]})}
-    else bot(r.length?"Achei mais de um. Qual deles?":"Não achei esse nome. Pode escrever o nome do condomínio ou do bairro? Alguns que atendemos:",{btns:(r.length?r.slice(0,6):st.condos.slice(0,6)).map(c=>c.nome)});
+    else bot(r.length?"Achei mais de um. Qual deles?":"Não achei esse nome. Pode escrever o nome do condomínio ou do bairro? Alguns que atendemos:",{btns:(r.length?r.slice(0,6):st.condos.filter(noFluxo).slice(0,6)).map(c=>c.nome)});
     return}
   if(C.step==="torre"){const c=st.condos.find(x=>x.id===C.cid);const t=c.torres.find(t=>norm(t.n)===norm(text))||c.torres.find(t=>norm(text).split(" ").some(w=>w.length&&norm(t.n).split(" ").slice(1).includes(w)));
     if(!t){bot("Não encontrei. Escolha uma das opções:",{btns:c.torres.map(t=>t.n)});return}C.torre=t.n;C.step="un";bot(`${t.n}, certo. E o número do apartamento?`);return}
   if(C.step==="un"){const c=st.condos.find(x=>x.id===C.cid);const t=c&&c.torres&&c.torres.find(t=>t.n===C.torre);const ap=+(text.match(/\d+/)||[])[0];
     if(t){if(!ap||!aptos(t).some(([,f])=>f.includes(ap))){bot(`Não achei esse apartamento ${c.torres.length>1?"na "+t.n:"no "+c.nome}. Os números vão de ${t.p<10?"11":"11"} a ${t.a*10+t.p} (andar + final, ex.: 52 é 5º andar, final 2). Pode conferir?`);return}
       text=unLabel(c,t,ap);const m=morador(c,t,ap);if(m&&norm(m.nome).split(" ")[0]!==norm(cv.nome))cv.obs="Nome diferente do cadastro da unidade ("+m.nome+")";}
-    cv.un=text;C.step="livre";save();if(C.ask){const a=C.ask;C.ask=null;bot(`Pronto, ${cv.nome}! Cadastro feito: ${cv.cond}, ${cv.un}.`);setTimeout(()=>hear(a),500);return}bot(`Pronto, ${cv.nome}! Cadastro feito: ${cv.cond}, ${cv.un}. Em que posso ajudar? Escolha uma opção ou escreva sua dúvida.`,{btns:["Segunda via do boleto","Reservar salão de festas","Regras de obra e mudança","Falar com uma pessoa"]});return}
+    cv.un=text;C.step="livre";save();if(C.ask){const a=C.ask;C.ask=null;bot(`Pronto, ${cv.nome}! Cadastro feito: ${cv.cond}, ${cv.un}.`);setTimeout(()=>hear(a),500);return}bot(`Pronto, ${cv.nome}! Cadastro feito: ${cv.cond}, ${cv.un}. Escolha o departamento ou escreva a sua dúvida.`,{btns:DEPS.map(d=>d[0])});return}
   if(C.step==="setor"){const s=SETORES.find(x=>norm(text).includes(norm(x)))||C.setor||"Administrativo";handoff(s,text);return}
   if(cv.st==="Equipe")return;
   const n=norm(text);
-  if(text==="Gerar segunda via"){const v=(st.condos.find(c=>c.nome===cv.cond)||{}).id==="r-nex-one-vila-madalena"?"1.120,00":"890,00";bot(`Aqui está, ${cv.nome}:\nCondomínio de janeiro/2027, ${cv.un}\nValor: R$ ${v}\nVencimento: 10/01/2027\nLinha digitável: 34191.79001 01043.510047 91020.150008 1 98760000112000\n\n(Simulação. No sistema real, o boleto vem do sistema de cobrança e sai em PDF aqui na conversa.)`);return}
-  if(text==="Falar com o financeiro"){handoff("Financeiro","Segunda via / dúvida de boleto");return}
-  if(/boleto|segunda via|2a via/.test(n)){bot(`Consigo gerar sua segunda via agora, ${cv.nome}. Quer que eu gere o boleto deste mês?`,{btns:["Gerar segunda via","Falar com o financeiro"]});return}
+  const dep=DEPS.find(d=>d[0]===text);
+  if(dep){C.setor=dep[1];if(dep[2]){handoff(dep[1],dep[0]);return}bot(dep[3]);return}
+  if(/boleto|segunda via|2a via/.test(n)){handoff("Financeiro","Segunda via de boleto");return}
   if(lastBtns&&SETORES.includes(text)){handoff(text,text);return}
   if(text==="Falar com uma pessoa"){C.step="setor";bot("Claro! Sobre qual assunto?",{btns:SETORES.slice(0,4)});return}
   C.typing=true;renderLog();
@@ -1129,6 +1132,7 @@ function pickCond(c){const cv=conv();cv.cond=c.nome;C.pend=null;C.cid=c.id;C.tor
   else{C.torre=c.torres&&c.torres[0]?c.torres[0].n:null;C.step="un";bot("Ótimo! E qual é o número do seu apartamento? Se tiver torre ou bloco, pode mandar junto.")}}
 function deliver(r){
   const cv=conv();
+  if(r.encaminhar&&C.setor){bot(r.resposta);C.resumo=r.resumo_para_equipe;handoff(C.setor,r.resumo_para_equipe||"Atendimento");return}
   if(r.encaminhar){C.setor=r.setor;C.resumo=r.resumo_para_equipe;C.step="setor";bot(r.resposta,{src:r.fonte,btns:(r.opcoes&&r.opcoes.length?r.opcoes:SETORES.slice(0,4)).slice(0,4)});}
   else{cv.res=true;save();bot(r.resposta,{src:r.fonte,btns:r.opcoes&&r.opcoes.length?r.opcoes.slice(0,3):null})}
 }
@@ -1170,7 +1174,7 @@ function local(q){const cv=conv();const qt=norm(q).split(" ").flatMap(w=>[w,...(
   [...docsOf(cv.cond),...BASE_GERAL].forEach(d=>d.x.split("\n").filter(p=>p.length>40).forEach(p=>{const n=norm(p);let s=0;qt.forEach(w=>{if(n.includes(w.slice(0,6)))s++});if(s>best.s)best={s,p,d:d.t}}));
   if(best.s>=2)return{resposta:`${cv.nome}, ${/^Regra geral/.test(best.d)?"pela regra geral da lei: ":"encontrei isto: "}${best.p.replace(/^Art\. \d+\.\s*/,"")}${/^Regra geral/.test(best.d)?" O regulamento do seu prédio pode trazer detalhes; se quiser, passo para a equipe confirmar.":""}`,fonte:best.d,encaminhar:false};
   return{resposta:`${cv.nome}, essa eu não encontrei nos documentos. Vou te passar para a equipe. Sobre o que é?`,encaminhar:true,opcoes:SETORES.slice(0,4),resumo_para_equipe:q}}
-async function think(q){if(!sample)return local(q);
+async function think(q){if(!sample){const r=window.__atende&&await window.__atende(conv(),q);return r||local(q)}
   try{const r=await sample(prompt(q),{cache:false});const t=r.text,a=t.indexOf("{"),b=t.lastIndexOf("}");return JSON.parse(t.slice(a,b+1))}
   catch(e){if(e&&e.code==="not_granted")sample=null;return local(q)}}
 
@@ -1181,6 +1185,7 @@ $("mic").onclick=()=>{if(!dict)return;if($("mic").classList.contains("on")){dict
 const ICON={reclamacoes:'<path d="M4 5h16v11H10l-5 4v-4H4zM12 8v3M12 13.5v.5"/>',aplicativos:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',limpeza:'<path d="M14 3l-5 9M6 12h8l2 9H4zM8 21v-4M12 21v-4"/><path d="M19 4v4M17 6h4"/>',financeiro:'<path d="M3 7h18v12H3zM3 11h18M7 15h4"/>',seguranca:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',geral:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',conversas:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',os:'<path d="M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"/>',moradores:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/>',condominios:'<path d="M4 21V5l8-3v19M12 21h8V9l-8-2M8 8v1M8 12v1M8 16v1M16 12v1M16 16v1"/>',servicos:'<path d="M14 7l3-3 3 3-3 3zM4 20l9-9M7 4a3 3 0 0 0 4 4L4 15l2 2 7-7a3 3 0 0 0 4 4"/>',equipe:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',assistente:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h0M15 13h0"/>'};
 const PRS=["Baixa","Média","Alta","Urgente"];
 let q="",fs="",fr="",fp="",drawerOS=null;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fluxo]");if(!b||!canSite())return;const c=st.condos.find(x=>x.id===b.dataset.fluxo);if(!c)return;c.fluxo=!noFluxo(c);save();renderPainel();toast(c.fluxo?c.nome+" entrou no atendimento":c.nome+" saiu do atendimento. Nada foi apagado.")});
 document.addEventListener("click",e=>{if(e.target.closest("#urgb,[data-urg]")){fp="Urgente";if(location.hash==="#painel-os")renderPainel();else location.hash="painel-os"}});
 const now=()=>new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const has=(...xs)=>!q||xs.some(x=>norm(x||"").includes(norm(q)));
@@ -1321,16 +1326,16 @@ function vCond(){
     if(cg===null)cg=role==="gestor"&&ME()?(gestores.find(g=>norm(g).split(" ")[0]===norm(ME().n).split(" ")[0])||""):"";
     const L=st.condos.map((c,i)=>({c,i})).filter(({c})=>(!cb||c.bairro===cb)&&(!cg||c.gestor===cg)&&(!cs||(cs==="sim")===!!c.site)&&(!cq||norm(c.nome+" "+c.bairro+" "+c.end+" "+(c.gestor||"")+" "+(c.cnpj||"")).includes(norm(cq))));
     const sem=st.condos.filter(c=>!c.docs.length).length,nos=st.condos.filter(c=>c.site).length;
-    return`<div class="pban" style="background-image:url(img/portaria.jpg?v=3);min-height:150px"><h2>Carteira de condomínios</h2><p>Toque num condomínio para ver os dados, contratos, documentos e OS. Para trocar a foto, abra o condomínio e use o botão "Trocar foto do prédio". A chave "Aparece no site" escolhe quais vão para a página principal.</p></div>
+    return`<div class="pban" style="background-image:url(img/portaria.jpg?v=3);min-height:150px"><h2>Carteira de condomínios</h2><p>Toque num condomínio para ver os dados, contratos, documentos e OS. Para trocar a foto, abra o condomínio e use o botão "Trocar foto do prédio". A chave "Aparece no site" escolhe quais vão para a página principal. A chave "No atendimento" põe ou tira o condomínio do Resolva agora e do WhatsApp, sem apagar nada.</p></div>
     <div class="grid" style="margin-bottom:16px"><div class="card kpi"><b>${st.condos.length}</b><span>condomínios</span></div><div class="card kpi"><b>${gestores.length}</b><span>gestores de carteira</span></div><div class="card kpi"><b>${nos}</b><span>aparecem no site</span></div><div class="card kpi"><b>${sem}</b><span>sem documentos para a IA</span></div></div>
     <div class="filters"><div><label for="cq">Buscar condomínio</label><input id="cq" type="search" value="${esc(cq)}" placeholder="Nome, endereço, CNPJ ou gestor"></div><div><label for="cgf">Visitas</label><select id="cgf"><option value="">Todos</option>${gestores.map(g=>`<option ${g===cg?"selected":""}>${esc(g)}</option>`).join("")}</select></div><div><label for="cbf">Bairro</label><select id="cbf"><option value="">Todos</option>${bairros.map(b=>`<option ${b===cb?"selected":""}>${esc(b)}</option>`).join("")}</select></div><div><label for="csf">No site</label><select id="csf"><option value="">Todos</option><option value="sim" ${cs==="sim"?"selected":""}>Aparecem no site</option><option value="nao" ${cs==="nao"?"selected":""}>Não aparecem</option></select></div></div>
-    <div class="cgrid">${L.map(({c,i})=>{const ab=st.os.filter(o=>o.c===c.nome&&o.st!=="Concluída").length;return`<div class="card ci"><button type="button" class="open" data-cond="${esc(c.id)}"><img src="${FOTOC(c,i)}" alt="" loading="lazy"><span class="cb"><b>${esc(c.nome)}</b><span class="note">${esc(c.bairro||c.end)}${(c.resp?" · Gerente: "+esc(c.resp):"")+(c.gestor?" · Visitas: "+esc(c.gestor):"")}</span><span class="tags">${c.docs.length?`<span class="pill">${c.docs.length} documentos</span>`:`<span class="pill warn">Sem documentos</span>`}${ab?`<span class="pill hot">${ab} OS abertas</span>`:""}</span></span></button>${canSite()?`<button type="button" class="sitetg" role="switch" data-site="${esc(c.id)}" aria-checked="${!!c.site}"><span>${c.site?"Aparece no site":"Não aparece no site"}</span><i class="sw" aria-hidden="true"></i></button>`:""}</div>`}).join("")||'<p class="note">Nenhum condomínio encontrado.</p>'}</div>
+    <div class="cgrid">${L.map(({c,i})=>{const ab=st.os.filter(o=>o.c===c.nome&&o.st!=="Concluída").length;return`<div class="card ci"><button type="button" class="open" data-cond="${esc(c.id)}"><img src="${FOTOC(c,i)}" alt="" loading="lazy"><span class="cb"><b>${esc(c.nome)}</b><span class="note">${esc(c.bairro||c.end)}${(c.resp?" · Gerente: "+esc(c.resp):"")+(c.gestor?" · Visitas: "+esc(c.gestor):"")}</span><span class="tags">${c.docs.length?`<span class="pill">${c.docs.length} documentos</span>`:`<span class="pill warn">Sem documentos</span>`}${ab?`<span class="pill hot">${ab} OS abertas</span>`:""}</span></span></button>${canSite()?`<button type="button" class="sitetg" role="switch" data-site="${esc(c.id)}" aria-checked="${!!c.site}"><span>${c.site?"Aparece no site":"Não aparece no site"}</span><i class="sw" aria-hidden="true"></i></button>${fluxoTg(c)}`:""}</div>`}).join("")||'<p class="note">Nenhum condomínio encontrado.</p>'}</div>
     ${role==="admin"?`<details class="card" style="margin-top:16px"><summary>Cadastrar condomínio</summary><form data-form="cond" class="grid" style="margin-top:10px"><input name="nome" placeholder="Nome" aria-label="Nome" required><input name="bairro" placeholder="Bairro" aria-label="Bairro" required><input name="end" placeholder="Endereço" aria-label="Endereço"><input name="gestor" placeholder="Gestor" aria-label="Gestor"><input name="cnpj" placeholder="CNPJ" aria-label="CNPJ"><input name="nt" type="number" min="1" max="12" value="1" aria-label="Número de torres" title="Torres"><input name="na" type="number" min="1" max="60" value="10" aria-label="Andares por torre" title="Andares"><input name="np" type="number" min="1" max="9" value="4" aria-label="Apartamentos por andar" title="Aptos por andar"><button class="pri" type="submit">Cadastrar</button></form><p class="note">Torres, andares e apartamentos por andar. Dá para ajustar cada torre depois.</p></details>`:""}`}
   const i=st.condos.indexOf(c);if(ctorre>=Math.max(1,c.torres.length))ctorre=0;const t=c.torres[ctorre];
   const oss=st.os.filter(o=>o.c===c.nome);
   const head=`<button type="button" class="sm" data-cond="" style="margin-bottom:12px">← Todos os condomínios</button>
    <div class="pban" style="background-image:url(${FOTOV(c)});background-position:center 90%;min-height:240px"><h2>${esc(c.nome)}</h2><p>${esc(c.end)}${c.bairro?", "+esc(c.bairro):""}${(c.resp?" · Gerente: "+esc(c.resp):"")+(c.gestor?" · Visitas: "+esc(c.gestor):"")}${nUn(c)?" · "+nUn(c)+" apartamentos":""}</p></div>
-   ${canSite()?`<div class="prow"><button type="button" class="sitetg" role="switch" data-site="${esc(c.id)}" aria-checked="${!!c.site}"><span>${c.site?"Aparece na página principal":"Não aparece na página principal"}</span><i class="sw" aria-hidden="true"></i></button><label class="upl"><input type="file" accept="image/*" data-foto="${esc(c.id)}" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> ${(c.foto||FIXO[c.id])?"Trocar foto do prédio":"Inserir foto do prédio"}</label>${c.foto?`<button type="button" class="sm" data-act="semfoto">Voltar à foto padrão</button>`:""}</div>`:""}
+   ${canSite()?`<div class="prow"><button type="button" class="sitetg" role="switch" data-site="${esc(c.id)}" aria-checked="${!!c.site}"><span>${c.site?"Aparece na página principal":"Não aparece na página principal"}</span><i class="sw" aria-hidden="true"></i></button>${fluxoTg(c)}<label class="upl"><input type="file" accept="image/*" data-foto="${esc(c.id)}" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> ${(c.foto||FIXO[c.id])?"Trocar foto do prédio":"Inserir foto do prédio"}</label>${c.foto?`<button type="button" class="sm" data-act="semfoto">Voltar à foto padrão</button>`:""}</div>`:""}
    <div class="tabs2" role="group" aria-label="Seções do condomínio">${[["info","Dados e contratos"],["un","Torres e unidades"],["docs",`Documentos (${c.docs.length})`],["os",`OS (${oss.filter(o=>o.st!=="Concluída").length} abertas)`],["dados","Editar"]].map(([k,n])=>`<button type="button" class="sm" data-ctab="${k}" aria-pressed="${ctab===k}">${n}</button>`).join("")}</div>`;
   if(ctab==="info")return head+`<div class="uwrap"><div style="display:grid;gap:16px;min-width:0"><div class="card"><h3>Contratos e manutenções</h3>${c.forn&&c.forn.length?`<div class="scroll"><table class="stack"><thead><tr><th>Serviço</th><th>Empresa</th><th>Telefone</th></tr></thead><tbody>${c.forn.map(f=>`<tr><td>${esc(f[0])}</td><td><b>${esc(f[1])}</b></td><td>${esc(f[2])}</td></tr>`).join("")}</tbody></table></div>`:'<p class="note">Nenhum contrato cadastrado ainda.</p>'}</div>
    <div class="card"><div class="edh"><h3>Responsáveis da MM</h3><button type="button" class="sm edc" data-ctab="dados" aria-label="Editar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> Editar</button></div><dl class="kv kvw"><dt>Gerente</dt><dd>${quemHTML(c.resp)}</dd><dt>Visitas (rua)</dt><dd>${quemHTML(c.gestor)}</dd></dl><p class="note">As duas pessoas são ligadas ao login da equipe. Para trocar, clique em Editar.</p></div>
@@ -1559,7 +1564,7 @@ async function publico(){
   const[a,b,c]=await Promise.all([sb.rpc("atendimento_condominios"),sb.rpc("site_condominios").then(r=>r.error?sb.from("condominios").select("id,dados").eq("mostrar_no_site",true):r),sb.from("config").select("chave,valor").in("chave",["servicos","voz"])]);
   if(eu)return;
   if(a.data&&a.data.length){const vis=new Map((b.data||[]).map(x=>[x.id,x.dados||{}]));const st=S.st;
-   st.condos=a.data.map(x=>{const o=st.condos.find(c=>c.id===x.id)||{};const dv=vis.get(x.id);return{id:x.id,nome:x.nome,forn:[],bairro:x.bairro||"",end:x.end||"",torres:x.torres||[],docs:x.docs||[],site:vis.has(x.id),foto:dv&&dv.foto?dv.foto:o.foto}})}
+   st.condos=a.data.map(x=>{const o=st.condos.find(c=>c.id===x.id)||{};const dv=vis.get(x.id);return{id:x.id,nome:x.nome,forn:[],bairro:x.bairro||"",end:x.end||"",torres:x.torres||[],docs:x.docs||[],fluxo:x.fluxo!==false,site:vis.has(x.id),foto:dv&&dv.foto?dv.foto:o.foto}})}
   (c.data||[]).forEach(r=>{if(r.chave==="servicos"&&Array.isArray(r.valor)&&r.valor.length)S.st.servicos=r.valor.filter(x=>!/^Assessoria jur/i.test(x.n||""));if(r.chave==="voz")S.st.voz=r.valor||""});
   localStorage.setItem("portal-administradora-v1",J(S.st));S.renderSite();
  }catch(e){console.warn("[banco] público",e)}
@@ -1645,6 +1650,8 @@ async function enviarPublico(){
   const r=await sb.rpc("atendimento_salvar",{p:{id:c.id,nome:c.nome,cond:c.cond,un:c.un,setor:c.setor||null,os:c.os?String(c.os):"",novas}});if(r.error){env[c.id]=n;console.warn("[banco] conversa",r.error)}}
 }
 let timer_pend=false;window.__dbsave=()=>{saveSeq++;clearTimeout(timer);timer_pend=true;timer=setTimeout(async()=>{timer_pend=false;if(eu){enviando=true;try{await enviar()}finally{enviando=false}}else enviarPublico()},700)};
+/* a resposta vem do servidor: o mesmo motor que atende o WhatsApp */
+window.__atende=async(c,q)=>{try{const r=await sb.rpc("atendimento_responder",{p_cond:c.cond,p_nome:c.nome,p_pergunta:q});if(r.error||!r.data)return null;const d=r.data,e=d.situacao==="equipe";return{resposta:d.resposta,fonte:d.fonte,encaminhar:e,opcoes:[],resumo_para_equipe:e?q:""}}catch(e){return null}};
 db.osPublica=async o=>{const r=await sb.rpc("atendimento_os",{p:{t:o.t,s:o.s,c:o.c||"",un:o.un||"",o:o.o||"Site",r:S.respDe(o.s)}});if(r.error){console.warn("[banco] os",r.error);return""}return r.data};
 /* entrar e sair */
 /* verificação em duas etapas (código do aplicativo) */

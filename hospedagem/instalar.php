@@ -7,6 +7,7 @@ $p = getenv('MM_PRIVADO') ?: dirname(__DIR__, 2) . '/mm-privado';
 foreach (['', '/arquivos', '/arquivos/financeiro', '/arquivos/limpeza'] as $d) { if (!is_dir($p . $d)) mkdir($p . $d, 0700, true); chmod($p . $d, 0700); }
 if (!is_file("$p/chave")) { file_put_contents("$p/chave", bin2hex(random_bytes(32))); chmod("$p/chave", 0600); }
 if (!is_file("$p/migra")) { file_put_contents("$p/migra", bin2hex(random_bytes(32))); chmod("$p/migra", 0600); }
+if (!is_file("$p/whatsapp-chave")) { file_put_contents("$p/whatsapp-chave", bin2hex(random_bytes(32))); chmod("$p/whatsapp-chave", 0600); }
 echo 'pasta pronta; resumo do código da cópia: ', hash('sha256', file_get_contents("$p/migra")), "\n";
 if (!is_file("$p/config.php")) { echo "falta o config.php\n"; exit; }
 chmod("$p/config.php", 0600);
