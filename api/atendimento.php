@@ -58,29 +58,44 @@ function w_pronta(string $q, string $nome, string $cond): ?string {
   $m = $nome !== '' ? str_ireplace('{nome}', $nome, $m) : (string)preg_replace(['/^\s*\{nome\}\s*,\s*/iu', '/,?\s*\{nome\}/iu'], '', $m);
   return trim(str_ireplace(['{condominio}', '{condomínio}', '{atendente}'], [$cond !== '' ? $cond : 'seu condomínio', $cond !== '' ? $cond : 'seu condomínio', 'a equipe'], $m));
 }
-/* a mesma resposta para o site e para o WhatsApp: emergência, documentos do prédio, regra geral, resposta pronta, equipe */
+/* regra da MM: pessoa irritada, ou que pede alguém, sai do automático e vai para a equipe */
+function w_irritado(string $q): bool {
+  $n = ' ' . w_norm($q) . ' ';
+  if (preg_match('/ (absurd[oa]s?|palhacada|vergonh(a|os[oa])|descaso|ridicul[oa]|pessim[oa]|horrivel|inadmissivel|inaceitavel|revoltad[oa]|indignad[oa]|irritad[oa]|furios[oa]|um lixo|uma porcaria|merda|porra|caralho|que droga|que inferno|incompeten\w+|procon|processar|reclame aqui|falta de respeito|desrespeito|de saco cheio|nao aguento mais|(estou|to|ja) cansad[oa]|ja (falei|mandei|pedi|liguei|reclamei|avisei)|(segunda|terceira|quarta|quinta|decima|milesima) vez|ninguem (responde|resolve|atende|faz|aparece|liga)|nao (resolvem|respondem|atendem) |nada (foi |e )?(resolvido|feito)|ate quando) /', $n)) return true;
+  $l = (string)preg_replace('/[^\p{L}]/u', '', $q); return mb_strlen($l) >= 15 && $l === mb_strtoupper($l) && str_contains($q, '!') || (bool)preg_match('/[!?]{3,}/', $q);
+}
+function w_quer_gente(string $q): bool { return (bool)preg_match('/ (robo|bot|com (uma )?maquina|inteligencia artificial|ia que|chatgpt|atendente|ser humano|humano|pessoa de verdade|falar com (alguem|uma pessoa|a equipe|o sindico|a sindica)|resposta automatica|mensagem automatica)( |$)/', ' ' . w_norm($q)); }
+
+/* a mesma resposta para o site e para o WhatsApp: emergência, pessoa irritada, documentos do prédio, regra geral, resposta pronta, equipe */
 function w_responder(?array $c, string $q, string $nome): array {
   $eq = fn(string $r) => ['situacao' => 'equipe', 'resposta' => $r, 'fonte' => ''];
   if (preg_match('/ (incendio|fogo|fumaca|gas|socorro|desabamento|desmaiou|infarto)( |$)|pres[oa] no elevador/', ' ' . w_norm($q)))
     return $eq('Se houver risco para alguém, ligue agora para os Bombeiros (193) ou para o SAMU (192) e avise a portaria. Já estou passando a sua mensagem para a nossa equipe.');
+  $oi = $nome !== '' ? "$nome, " : '';
+  if (w_irritado($q)) return $eq(($nome !== '' ? "$nome, entendo" : 'Entendo') . ' a sua insatisfação e sinto muito pelo transtorno. Vou passar a conversa agora para a nossa equipe cuidar disso com você.');
+  if (w_quer_gente($q)) return $eq(($oi !== '' ? $oi . 'vou' : 'Vou') . ' chamar alguém da nossa equipe para continuar com você por aqui.');
   if ($c && ($d = w_documento($c['id'], $q))) return ['situacao' => 'respondido', 'resposta' => $d['texto'], 'fonte' => $d['titulo'] . ', ' . $c['nome']];
   if ($x = w_pronta($q, $nome, $c['nome'] ?? '')) return $eq($x);
+  if (preg_match('/^ ?(muito |ok |ta |certo |entendi |perfeito |show |beleza |era so isso |so isso |nao )*(obrigad[oa]|valeu|agradeco|ok|entendi|perfeito|beleza|era so isso|so isso)( mesmo| muito| viu| pela (ajuda|atencao))* ?$/', w_norm($q))) return ['situacao' => 'respondido', 'resposta' => ($nome !== '' ? "Por nada, $nome!" : 'Por nada!') . ' Quando precisar, é só chamar.', 'fonte' => ''];
+  if (!$c) return $eq(($oi !== '' ? $oi . 'para' : 'Para') . ' responder com certeza eu preciso confirmar o seu condomínio. Vou passar para a nossa equipe, que continua com você por aqui.');   // regra da MM: sem condomínio identificado, não responde
   $g = array_map(fn($b) => ['titulo' => $b['t'], 'texto' => $b['x']], json_decode((string)file_get_contents(__DIR__ . '/base-geral.json'), true));
   if ($d = w_trecho([$g[0]], $q, 2)) return ['situacao' => 'respondido', 'resposta' => 'Pela regra geral da lei: ' . $d['texto'] . ' O regulamento do seu prédio pode trazer detalhes.', 'fonte' => $d['titulo']];
-  return $eq(($nome !== '' ? "$nome, não" : 'Não') . ' encontrei essa informação por aqui. Vou passar para a nossa equipe.');
+  return $eq(($nome !== '' ? "$nome, não" : 'Não') . ' tenho essa informação em mãos agora. Vou passar para a nossa equipe, que continua com você por aqui.');
 }
 /* chamada pelo "Resolva agora" do site */
 function f_atendimento_responder(object $a): array {
   $c = null; foreach (w_condominios() as $x) if ($x['nome'] === tx($a, 'p_cond') && w_ativo($x)) $c = $x;
   return w_responder($c, limpo(tx($a, 'p_pergunta'), 2000), explode(' ', limpo(tx($a, 'p_nome'), 80))[0]);
 }
-function w_guardar(string $fone, string $nome, string $cond, string $un, string $sit, array $novas): void {
+/* Número do menu do WhatsApp (1 a 8, a mesma ordem do DEPS do site) para o setor do painel */
+function w_setor(string $n): string { return ['', 'Financeiro', 'Financeiro', 'Administrativo', 'Administrativo', 'Administrativo', 'Manutenção', 'Jurídico', 'Administrativo'][preg_match('/[1-8]/', $n, $x) ? (int)$x[0] : 0]; }
+function w_guardar(string $fone, string $nome, string $cond, string $un, string $sit, array $novas, string $setor = ''): void {
   $id = 'w' . $fone . '-' . hojeSP('Ym');      // uma conversa por telefone e mês; este formato não aceita mensagens pelo site
-  junto(function () use ($id, $nome, $cond, $un, $sit, $novas) {
+  junto(function () use ($id, $nome, $cond, $un, $sit, $novas, $setor) {
     $v = uma('SELECT * FROM conversas WHERE id = ? FOR UPDATE', [$id]);
-    if (!$v) { nova('conversas', ['id' => $id, 'nome' => $nome, 'condominio' => $cond, 'unidade' => $un, 'status' => $sit === 'equipe' ? 'Equipe' : 'IA', 'mensagens' => js($novas), 'atualizado_em' => agora()]); return; }
+    if (!$v) { nova('conversas', ['id' => $id, 'nome' => $nome, 'condominio' => $cond, 'unidade' => $un, 'status' => $sit === 'equipe' ? 'Equipe' : 'IA', 'mensagens' => js($novas), 'atualizado_em' => agora()] + ($setor !== '' ? ['setor' => $setor] : [])); return; }
     $m = ['mensagens' => js([...(json_decode($v['mensagens'] ?? '[]') ?: []), ...$novas]), 'atualizado_em' => agora()];
-    foreach (['nome' => $nome, 'condominio' => $cond, 'unidade' => $un] as $c => $x) if ($x !== '') $m[$c] = $x;
+    foreach (['nome' => $nome, 'condominio' => $cond, 'unidade' => $un, 'setor' => $setor] as $c => $x) if ($x !== '') $m[$c] = $x;
     if ($sit === 'equipe') $m['status'] = 'Equipe';
     altera('conversas', $v, $m);
   });
