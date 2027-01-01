@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /* Motor do atendimento: o mesmo para o "Resolva agora" do site e para o WhatsApp (BotConversa). */
 const W_COMUNS = ['condominio','edificio','residencial','predio','one','my','nex','next','alto','vila','de','do','da','dos','das','e','by','you','sp','sao','paulo'];
-const W_VAZIAS = ['para','como','qual','quais','quando','onde','quem','que','porque','pode','posso','podem','tem','temos','ter','fazer','faco','quero','queria','gostaria','preciso','saber','sobre','meu','minha','meus','minhas','seu','sua','uma','uns','umas','com','sem','por','favor','bom','boa','dia','tarde','noite','ola','oi','obrigado','obrigada','voces','voce','aqui','isso','esse','essa','este','esta','dos','das','nos','nas','ate','mais','muito','algum','alguma','ser','sao','foi','esta','estou','condominio','predio','apartamento','apto','unidade','informacao','duvida','funciona','permitido'];
+const W_VAZIAS = ['para','como','qual','quais','quando','onde','quem','que','porque','pode','posso','podem','tem','temos','ter','fazer','faco','quero','queria','gostaria','preciso','saber','sobre','meu','minha','meus','minhas','seu','sua','uma','uns','umas','com','sem','por','favor','bom','boa','dia','tarde','noite','ola','oi','obrigado','obrigada','voces','voce','aqui','isso','esse','essa','este','esta','dos','das','nos','nas','ate','mais','muito','algum','alguma','ser','sao','foi','esta','estou','condominio','predio','apartamento','apto','unidade','informacao','duvida','funciona','permitido','morador','moradora'];
 const W_SINONIMOS = ['cachorro'=>'animais','cachorra'=>'animais','gato'=>'animais','pet'=>'animais','pets'=>'animais','animal'=>'animais','barulho'=>'silencio','som'=>'silencio','reforma'=>'obras','reformar'=>'obras','obra'=>'obras','festa'=>'salao','vaga'=>'garagem','carro'=>'garagem','academia'=>'academia','horarios'=>'horario'];
 
 function w_norm(string $s): string {
@@ -17,7 +17,6 @@ function w_igual(string $a, string $b): bool {   // aceita erro pequeno de digit
 function w_ativo(array $c): bool { return (json_decode($c['dados'] ?? '{}')->fluxo ?? true) !== false; }
 function w_condominios(): array { return linhas('SELECT id, nome, bairro, dados FROM condominios ORDER BY nome'); }
 /* só devolve um condomínio quando não há dúvida de qual é. Procura em todos, para um prédio desativado nunca virar outro parecido */
-function w_condominio(string $dito): ?array { $c = w_achar($dito); return $c && w_ativo($c) ? $c : null; }
 function w_achar(string $dito): ?array {
   $p = array_values(array_unique(array_filter(explode(' ', w_norm($dito))))); if (!$p) return null;
   $cs = w_condominios(); $nota = [];
@@ -37,16 +36,30 @@ function w_termos(string $q): array {
 }
 /* trecho do documento do próprio condomínio: precisa bater em duas palavras da pergunta, contando o título */
 function w_documento(string $cond, string $q): ?array {
-  return w_trecho(linhas('SELECT titulo, texto FROM documentos WHERE condominio_id = ? ORDER BY ordem, id', [$cond]), $q);
+  return w_trecho(linhas('SELECT titulo, texto FROM documentos WHERE condominio_id = ? ORDER BY ordem, id', [$cond]), $q, 1, .3, true);
 }
-function w_trecho(array $docs, string $q, int $min = 1): ?array {
+/* parágrafo com dado de pessoa (CPF, telefone, e-mail, número de unidade, nome e sobrenome) não sai em resposta automática: vai para a equipe */
+function w_pessoal(string $t): bool {
+  if (preg_match('/\d{3}\.?\d{3}\.?\d{3}-\d{2}|[\w.+-]+@[\w-]+\.\w|\(?\b\d{2}\)?\s?9?\d{4}[-\s]\d{4}\b|\b(?:apto|apartamento|unidade|ap)\.?\s*(?:n[º°o.]*\s*)?\d/iu', $t)) return true;
+  preg_match_all('/(?<!São )(?<!\p{L})(\p{Lu}\p{Ll}+)\s+(?:d[aeo]s?\s+)?\p{Lu}\p{Ll}+/u', $t, $x);
+  foreach ($x[1] as $n) if (str_contains(C_NOMES, ' ' . w_norm($n) . ' ')) return true;
+  return false;
+}
+/* perguntas frequentes do site (contratação, gestão, atendimento): o texto é o da própria página, então muda lá e muda aqui */
+function w_frequente(string $q): ?array {
+  preg_match_all('~<details data-cat="\w"><summary>(.*?)</summary><div class="fa"><p>(.*?)</p>~s', (string)@file_get_contents(__DIR__ . '/../index.html'), $x, PREG_SET_ORDER); if (!$x) return null;
+  $l = array_map(fn($p) => rtrim(html_entity_decode(strip_tags($p[1])), '? ') . ': ' . html_entity_decode(strip_tags($p[2])), $x);
+  $ts = w_termos($q); $l = array_filter($l, fn($x) => array_filter($ts, fn($t) => str_contains(' ' . w_norm(strstr($x, ':', true)), ' ' . $t)));   // o assunto precisa estar na pergunta, não só na resposta
+  return ($d = w_trecho([['titulo' => 'Perguntas frequentes', 'texto' => implode("\n", $l)]], $q, 1, .51)) ? ['titulo' => $d['titulo'], 'texto' => trim((string)preg_replace('/^[^:]*:/u', '', $d['texto']))] : null;
+}
+function w_trecho(array $docs, string $q, int $min = 1, float $parte = .3, bool $proteger = false): ?array {
   $ts = w_termos($q); if (!$ts) return null; $melhor = null; $nota = 0.0;
   foreach ($docs as $d)
     foreach (preg_split('/\R+/', $d['texto']) as $par) {
       $par = trim($par); if (mb_strlen($par) < 25) continue;
       $n = ' ' . w_norm($par); $cab = preg_match('/^([^:.]{3,60}):/u', $par, $x) ? ' ' . w_norm($x[1]) : ''; $s = 0; $dif = 0;
       foreach ($ts as $t) { if (str_contains($n, ' ' . $t)) { $s++; $dif++; } if ($cab !== '' && str_contains($cab, ' ' . $t)) $s++; }   // o assunto no começo do parágrafo vale em dobro
-      if ($s >= 2 && $dif >= $min && $dif / count($ts) >= .3 && $s > $nota) { $nota = $s; $melhor = ['titulo' => $d['titulo'], 'texto' => mb_strlen($par) > 900 ? mb_substr($par, 0, 900) . '...' : $par]; }
+      if ($s >= 2 && $dif >= $min && $dif / count($ts) >= $parte && $s > $nota && !($proteger && w_pessoal($par))) { $nota = $s; $melhor = ['titulo' => $d['titulo'], 'texto' => mb_strlen($par) > 900 ? mb_substr($par, 0, 900) . '...' : $par]; }
     }
   return $melhor;
 }
@@ -75,20 +88,14 @@ function w_responder(?array $c, string $q, string $nome): array {
   if (w_irritado($q)) return $eq(($nome !== '' ? "$nome, entendo" : 'Entendo') . ' a sua insatisfação e sinto muito pelo transtorno. Vou passar a conversa agora para a nossa equipe cuidar disso com você.');
   if (w_quer_gente($q)) return $eq(($oi !== '' ? $oi . 'vou' : 'Vou') . ' chamar alguém da nossa equipe para continuar com você por aqui.');
   if ($c && ($d = w_documento($c['id'], $q))) return ['situacao' => 'respondido', 'resposta' => $d['texto'], 'fonte' => $d['titulo'] . ', ' . $c['nome']];
+  if ($d = w_frequente($q)) return ['situacao' => 'respondido', 'resposta' => $oi !== '' ? $oi . mb_strtolower(mb_substr($d['texto'], 0, 1)) . mb_substr($d['texto'], 1) : $d['texto'], 'fonte' => ''];
   if ($x = w_pronta($q, $nome, $c['nome'] ?? '')) return $eq($x);
   if (preg_match('/^ ?(muito |ok |ta |certo |entendi |perfeito |show |beleza |era so isso |so isso |nao )*(obrigad[oa]|valeu|agradeco|ok|entendi|perfeito|beleza|era so isso|so isso)( mesmo| muito| viu| pela (ajuda|atencao))* ?$/', w_norm($q))) return ['situacao' => 'respondido', 'resposta' => ($nome !== '' ? "Por nada, $nome!" : 'Por nada!') . ' Quando precisar, é só chamar.', 'fonte' => ''];
   if (!$c) return $eq(($oi !== '' ? $oi . 'para' : 'Para') . ' responder com certeza eu preciso confirmar o seu condomínio. Vou passar para a nossa equipe, que continua com você por aqui.');   // regra da MM: sem condomínio identificado, não responde
   $g = array_map(fn($b) => ['titulo' => $b['t'], 'texto' => $b['x']], json_decode((string)file_get_contents(__DIR__ . '/base-geral.json'), true));
   if ($d = w_trecho([$g[0]], $q, 2)) return ['situacao' => 'respondido', 'resposta' => 'Pela regra geral da lei: ' . $d['texto'] . ' O regulamento do seu prédio pode trazer detalhes.', 'fonte' => $d['titulo']];
-  return $eq(($nome !== '' ? "$nome, não" : 'Não') . ' tenho essa informação em mãos agora. Vou passar para a nossa equipe, que continua com você por aqui.');
+  return $eq(($nome !== '' ? "$nome, vou" : 'Vou') . ' verificar isso com a nossa equipe, que continua com você por aqui.');
 }
-/* chamada pelo "Resolva agora" do site */
-function f_atendimento_responder(object $a): array {
-  $c = null; foreach (w_condominios() as $x) if ($x['nome'] === tx($a, 'p_cond') && w_ativo($x)) $c = $x;
-  return w_responder($c, limpo(tx($a, 'p_pergunta'), 2000), explode(' ', limpo(tx($a, 'p_nome'), 80))[0]);
-}
-/* Número do menu do WhatsApp (1 a 8, a mesma ordem do DEPS do site) para o setor do painel */
-function w_setor(string $n): string { return ['', 'Financeiro', 'Financeiro', 'Administrativo', 'Administrativo', 'Administrativo', 'Manutenção', 'Jurídico', 'Administrativo'][preg_match('/[1-8]/', $n, $x) ? (int)$x[0] : 0]; }
 function w_guardar(string $fone, string $nome, string $cond, string $un, string $sit, array $novas, string $setor = ''): void {
   $id = 'w' . $fone . '-' . hojeSP('Ym');      // uma conversa por telefone e mês; este formato não aceita mensagens pelo site
   junto(function () use ($id, $nome, $cond, $un, $sit, $novas, $setor) {
