@@ -2,6 +2,7 @@
 Options -Indexes
 DirectoryIndex index.html
 AddDefaultCharset utf-8
+AddType application/manifest+json .webmanifest
 
 RewriteEngine On
 # Arquivos do projeto que nunca devem abrir no site
@@ -18,7 +19,7 @@ RewriteRule ^(.*)$ https://www.mmadministracao.com.br/$1 [R=301,L]
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   # Páginas e códigos: sempre conferir se há versão nova. Imagens: 1 dia.
-  <FilesMatch "\.(html|js|css|txt)$">
+  <FilesMatch "\.(html|js|css|txt|json|webmanifest)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "\.(png|jpe?g|svg|webp|ico)$">

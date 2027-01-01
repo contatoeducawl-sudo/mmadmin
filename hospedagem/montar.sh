@@ -7,5 +7,5 @@ dest=${1:?informe a pasta de destino}
 raiz=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$dest"
 # Lista explícita: arquivo novo de bastidor nunca vai ao ar por engano.
-git -C "$raiz" archive HEAD .htaccess index.html robots.txt condominio contabilidade financeiro img limpeza vendor | tar -x -C "$dest"
+git -C "$raiz" archive HEAD .htaccess index.html robots.txt aplicativos condominio contabilidade financeiro img limpeza reclamacoes vendor | tar -x -C "$dest"
 echo "Pronto: $(find "$dest" -type f | wc -l) arquivos em $dest"
