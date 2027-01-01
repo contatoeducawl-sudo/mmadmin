@@ -23,8 +23,13 @@ function cfg(string $k): mixed {
 function bd(): PDO {
   static $b = null;
   if (!$b) {
-    $b = new PDO('mysql:host=' . cfg('host') . ';dbname=' . cfg('banco') . ';charset=utf8mb4', cfg('usuario'), cfg('senha'),
-      [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]);
+    // a hospedagem aceita 20 conexões novas por segundo: num pico, espera um instante e tenta de novo
+    for ($n = 0; !$b; $n++) {
+      try {
+        $b = new PDO('mysql:host=' . cfg('host') . ';dbname=' . cfg('banco') . ';charset=utf8mb4', cfg('usuario'), cfg('senha'),
+          [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]);
+      } catch (PDOException $e) { if ($n >= 7 || !in_array((int)$e->getCode(), [2002, 2006, 1040, 1203, 1226], true)) throw $e; usleep(random_int(150, 500) * 1000); }
+    }
     $b->exec("SET time_zone='+00:00', NAMES utf8mb4 COLLATE utf8mb4_bin, SESSION sql_mode='STRICT_ALL_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO'");
   }
   return $b;
