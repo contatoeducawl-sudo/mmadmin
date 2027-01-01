@@ -1076,7 +1076,7 @@ async function conversa(text){
   C.typing=true;renderLog();const r=await window.__conversa(c.est||{},text);if(C!==c)return;C.typing=false;
   if(!r){bot("Não consegui responder agora. Tente de novo em instantes ou chame a equipe no WhatsApp: (11) 94551-4931.");return}
   c.est=r.estado;cv.nome=r.estado.nome;cv.cond=r.estado.condominio;cv.un=r.estado.unidade;cv.res=r.situacao==="respondido"||cv.res;
-  bot(r.resposta);if(r.situacao!=="equipe"){save();return}
+  const eq=r.situacao==="equipe";bot(eq?r.resposta.replace(/,? (que continua com você( por aqui)?|para continuar com você por aqui)/,""):r.resposta);if(!eq){save();return}
   cv.st="Equipe";cv.setor=r.setor;const os=newOS({t:`${(r.pedido||text).slice(0,160)} (${[cv.nome,cv.un].filter(Boolean).join(", ")||"sem identificação"})`,s:r.setor,c:cv.cond,o:"Site"});
   const quem=[cv.nome&&"sou "+cv.nome,cv.cond&&"do "+cv.cond,cv.un&&"apartamento "+cv.un].filter(Boolean).join(", ");
   const fim=()=>{cv.os=os.n;save();bot((os.n?`O número do seu atendimento é ${os.n}. `:"")+"Para a resposta chegar até você, toque abaixo e continue com a equipe no WhatsApp. A sua mensagem já vai escrita.",{zap:`Olá${quem?", "+quem:""}. ${r.pedido||text}${os.n?` (atendimento ${os.n})`:""}`})};if(os.p)os.p.then(fim,fim);else fim();
