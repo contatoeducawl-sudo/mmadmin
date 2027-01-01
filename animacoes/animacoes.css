@@ -1,0 +1,27 @@
+/* Animações do site (feitas no SVGator, arquivos em animacoes/*.svg) */
+.ani{display:block;line-height:0}
+#site .ani>svg{display:block!important;width:100%;height:auto;padding:0;margin:0;background:none;border-radius:0;overflow:visible}
+/* Como funciona: um desenho por etapa */
+.tl .ani{width:min(100%,210px);aspect-ratio:20/13;margin:0 0 14px -12px}
+.tl::before{top:226px}
+@media(min-width:861px) and (max-width:1000px){.tl .ani{width:176px}.tl::before{top:204px}}
+@media(max-width:860px){.tl::before{top:0}.tl .ani{width:190px;margin:0 0 6px -10px}}
+/* Por que a MM: ícone no canto de cada coluna */
+#diferenciais .ani{position:absolute;top:22px;right:28px;width:60px;height:60px}
+@media(max-width:560px){#diferenciais .ani{top:16px;right:0;width:46px;height:46px}#diferenciais .difs b{padding-right:58px}}
+/* Para os moradores: conversa no celular */
+.atd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px 48px;align-items:center}
+.atd .ani{width:100%;max-width:440px;aspect-ratio:22/15;justify-self:center}
+@media(max-width:860px){.atd{grid-template-columns:minmax(0,1fr)}}
+#atendimento .steps{margin-top:28px}
+#atendimento .steps>div{position:relative;transition:opacity .25s}
+#atendimento .steps>div::before{content:"";position:absolute;left:0;top:-4px;height:4px;width:0;background:var(--gold)}
+#atendimento .steps>div.on::before{width:100%;transition:width 1.4s linear}
+/* Resolva agora */
+#morador .quick .ani{width:40px;height:40px;padding:9px;border-radius:12px;background:#e7ebef;margin-bottom:8px;box-sizing:border-box}
+#morador .quick .ani>svg{width:22px;height:22px}
+/* Pedido enviado */
+#lok .ani{display:inline-block;vertical-align:middle;width:52px;height:52px;margin-right:10px}
+/* Modo escuro: o azul-petróleo vira claro para não sumir no fundo */
+:root[data-theme=dark] #diferenciais .ani [stroke="#013a5e"]{stroke:#cfe0ef}
+:root[data-theme=dark] #diferenciais .ani [fill="#013a5e"]{fill:#cfe0ef}
