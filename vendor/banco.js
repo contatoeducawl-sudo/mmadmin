@@ -65,6 +65,6 @@ function createClient(_u,_k,op={}){
  const removeChannel=async c=>{canais.delete(c);if(!canais.size){clearInterval(relogio);relogio=vistas=null}return'ok'};
 
  return{from,rpc:(nome,args)=>chama('rpc',{nome,args:args||{}}),auth,storage,channel,removeChannel,
-  functions:{invoke:async()=>({data:null,error:{message:'O envio automático ainda não está ligado',context:{json:async()=>({})}}})}}}
+  functions:{invoke:async(_n,o)=>{const r=await chama('cobranca',(o&&o.body)||{});return r.error?{data:null,error:{message:r.error.message,context:{json:async()=>({erro:r.error.message})}}}:{data:r.data,error:null}}}}}
 window.supabase={createClient};
 })();

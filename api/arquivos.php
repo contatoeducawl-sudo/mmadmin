@@ -10,7 +10,7 @@ function caminho(string $b, string $p): string { if (!isset(BALDES[$b]) || !preg
 function veArquivo(string $b, string $p): bool {
   $c = explode('/', $p)[0];
   if ($b === 'limpeza') return limpeza_quem($c) !== null;
-  if (Eu::fin()) return true;
+  if (Eu::admin()) return true;
   if ($v = vCompras('c.')) if (valor('SELECT 1 FROM fin_anexos a JOIN compras c ON c.id = a.compra_id WHERE a.caminho = ? AND ' . $v[0] . ' LIMIT 1', [$p, ...$v[1]]) !== null) return true;
   $cs = Eu::conds(); return $cs && valor('SELECT 1 FROM fin_relatorios WHERE caminho = ? AND condominio_id IN (' . em($cs) . ') LIMIT 1', [$p, ...$cs]) !== null;
 }
@@ -25,7 +25,7 @@ function arq_assinar(object $p): array {
 }
 function arq_enviar(string $b, string $p): array {
   exigeSessao(); $f = caminho($b, $p); [$c, $pasta] = explode('/', $p);
-  if (!($b === 'limpeza' ? limpeza_quem($c) !== null : Eu::fin() || ($pasta === 'comprovantes' && Eu::meuCond($c)))) negar();
+  if (!($b === 'limpeza' ? limpeza_quem($c) !== null : Eu::admin() || (Eu::papel() && in_array($pasta, ['notas', 'solicitacoes'], true)) || ($pasta === 'comprovantes' && Eu::meuCond($c)))) negar();
   $max = BALDES[$b]['max']; if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > $max) throw new Recusa('Arquivo grande demais.', '413', 413);
   $d = file_get_contents('php://input', false, null, 0, $max + 1); if ($d === false || $d === '') throw new Recusa('Arquivo vazio.'); if (strlen($d) > $max) throw new Recusa('Arquivo grande demais.', '413', 413);
   // confere o conteúdo de verdade, não só o nome
@@ -37,4 +37,7 @@ function arq_enviar(string $b, string $p): array {
   $tmp = $f . '.' . bin2hex(random_bytes(4)) . '.tmp'; if (file_put_contents($tmp, $d) !== strlen($d) || !rename($tmp, $f)) { @unlink($tmp); throw new RuntimeException('disco'); }
   @chmod($f, 0600); return ['path' => $p];
 }
-function arq_apagar(object $p): array { if (($p->balde ?? '') !== 'financeiro' || !Eu::fin()) negar(); $r = []; foreach (array_slice((array)($p->caminhos ?? []), 0, 200) as $c) { $f = caminho('financeiro', (string)$c); if (is_file($f) && unlink($f)) $r[] = ['name' => $c]; } return $r; }
+function arq_apagar(object $p): array { if (($p->balde ?? '') !== 'financeiro' || !Eu::papel()) negar(); $r = []; foreach (array_slice((array)($p->caminhos ?? []), 0, 200) as $c) { $f = caminho('financeiro', (string)$c);
+  // a equipe só apaga nota ou solicitação que já saiu do cadastro
+  if (!Eu::admin() && (!preg_match('#/(notas|solicitacoes)/#', (string)$c) || valor('SELECT 1 FROM fin_anexos WHERE caminho = ? LIMIT 1', [$c]) !== null)) continue;
+  if (is_file($f) && unlink($f)) $r[] = ['name' => $c]; } return $r; }

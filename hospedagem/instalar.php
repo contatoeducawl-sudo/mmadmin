@@ -12,8 +12,8 @@ echo 'pasta pronta; resumo do código da cópia: ', hash('sha256', file_get_cont
 if (!is_file("$p/config.php")) { echo "falta o config.php\n"; exit; }
 chmod("$p/config.php", 0600);
 require dirname(__DIR__) . '/api/nucleo.php';
-if (linhas("SHOW TABLES LIKE 'usuarios'")) { echo 'banco já criado: ', count(linhas('SHOW TABLES')), " tabelas\n"; exit; }
 bd()->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
-$sql = preg_replace('/^\s*--.*$/m', '', file_get_contents(__DIR__ . '/banco.sql'));
-foreach (preg_split('/;\s*$/m', $sql) as $c) if (trim($c) !== '') bd()->exec($c);
-echo 'banco criado: ', count(linhas('SHOW TABLES')), ' tabelas, versão ', valor('SELECT VERSION()'), "\n";
+$roda = function (string $arq): void { $sql = preg_replace('/^\s*--.*$/m', '', file_get_contents(__DIR__ . "/$arq")); foreach (preg_split('/;\s*$/m', $sql) as $c) if (trim($c) !== '') bd()->exec($c); };
+$ja = (bool)linhas("SHOW TABLES LIKE 'usuarios'"); if (!$ja) $roda('banco.sql');
+$roda('banco-cobranca.sql');        // acréscimos que podem rodar de novo
+echo $ja ? 'banco já criado: ' : 'banco criado: ', count(linhas('SHOW TABLES')), ' tabelas, versão ', valor('SELECT VERSION()'), "\n";

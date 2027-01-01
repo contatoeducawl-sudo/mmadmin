@@ -122,6 +122,8 @@ function f_fin_contestar(object $a): void {
   });
 }
 /* ---- financeiro: equipe ---- */
+/* só os dados para o condomínio pagar; o resto dos ajustes é da Administração geral */
+function f_fin_recebedor(): array { if (!Eu::papel()) negar(); $d = cob_fin(); $r = []; foreach (['razao', 'cnpj', 'pix', 'favorecido', 'banco'] as $k) $r[$k] = tx($d, $k); return $r; }
 function f_fin_conferir(object $a): void {
   if (!Eu::fin()) throw new Recusa('sem permissão'); $ok = ($a->p_ok ?? null) === true; $m = limpo($a->p_motivo ?? '', 500);
   if (!$ok && mb_strlen($m) < 3) throw new Recusa('Escreva o motivo');
@@ -133,19 +135,19 @@ function f_fin_conferir(object $a): void {
   });
 }
 function f_fin_gerar_mes(object $a): array {
-  if (!Eu::fin()) throw new Recusa('sem permissão'); if (!dataOk($a->p_mes ?? null)) throw new Recusa('Escolha o mês.');
+  if (!Eu::admin()) throw new Recusa('sem permissão'); if (!dataOk($a->p_mes ?? null)) throw new Recusa('Escolha o mês.');
   $m = substr($a->p_mes, 0, 7); $r = [];
   return junto(function () use ($m, $r) {
     foreach (linhas('SELECT * FROM fin_condominios WHERE ativo = 1 AND valor_mensal > 0 ORDER BY condominio_id FOR UPDATE') as $f) {
       if (valor("SELECT 1 FROM cobrancas WHERE condominio_id = ? AND competencia = ? AND mensal = 1 AND status <> 'cancelada'", [$f['condominio_id'], $m . '-01'])) continue;
-      $v = $m . '-' . str_pad((string)$f['dia_vencimento'], 2, '0', STR_PAD_LEFT); if ($v < hojeSP()) $v = diaSP(5);   // boleto não aceita vencimento no passado
+      $v = $m . '-' . str_pad((string)$f['dia_vencimento'], 2, '0', STR_PAD_LEFT); if ($f['entrada'] && $v < $f['entrada']) continue; if ($v < hojeSP()) $v = diaSP(5);   // boleto não aceita vencimento no passado
       $r[] = (int)nova('cobrancas', ['condominio_id' => $f['condominio_id'], 'competencia' => $m . '-01', 'mensal' => 1, 'descricao' => $f['descricao'] . ' – ' . substr($m, 5) . '/' . substr($m, 0, 4), 'valor' => $f['valor_mensal'], 'vencimento' => $v, 'forma' => $f['forma']])['id'];
     }
     return $r;
   });
 }
 function f_fin_pagar_cobranca(object $a): array {
-  if (!Eu::fin()) throw new Recusa('sem permissão'); if (!dataOk($a->p_data ?? null) || !is_numeric($a->p_valor ?? null)) throw new Recusa('Dados em formato inválido.', '22P02');
+  if (!Eu::admin()) throw new Recusa('sem permissão'); if (!dataOk($a->p_data ?? null) || !is_numeric($a->p_valor ?? null)) throw new Recusa('Dados em formato inválido.', '22P02');
   $r = cob_baixa((int)($a->p_id ?? 0), $a->p_data, (float)$a->p_valor, tx($a, 'p_forma')); return $r ? [paraTela('cobrancas', $r)] : [];
 }
 /* dá baixa e numera o recibo; nulo se a fatura não estava mais em aberto */

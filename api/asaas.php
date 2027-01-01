@@ -15,15 +15,15 @@ try {
   $novo = is_object($ev) ? corta(tx($ev, 'id'), 190) : null;
   if (!$novo || $c['modo'] === 'desligado' || $amb !== cob_amb()) { fim(200, 'ignorado'); exit; }
   if (q('INSERT IGNORE INTO asaas_avisos (id, evento) VALUES (?,?)', [$novo, corta($t, 80)])->rowCount() === 0) { fim(200, 'repetido'); exit; }
-  $id = $novo; $pagou = null;
+  $id = $novo; $nota = null;
   if (str_starts_with($t, 'PAYMENT_')) {
     $b = uma('SELECT * FROM cobrancas WHERE asaas_id = ? AND ambiente = ?', [tx($ev->payment ?? null, 'id') ?? '', $amb]);
-    if ($b) { $b = cob_sincroniza($b); if ($b['status'] === 'paga') $pagou = (int)$b['id']; }
-  } elseif (str_starts_with($t, 'INVOICE_') && is_object($ev->invoice ?? null)) cob_nota($t, $ev->invoice, $amb);
+    if ($b) cob_sincroniza($b);
+  } elseif (str_starts_with($t, 'INVOICE_')) $nota = uma('SELECT * FROM cobrancas WHERE nf_id = ? AND ambiente = ?', [tx($ev->invoice ?? null, 'id') ?? '', $amb]);
   fim(200, 'ok');
-  // responde logo ao Asaas e só depois manda o recibo; se falhar, a rotina tenta de novo
+  // responde logo ao Asaas e só depois manda a nota com o pedido de pagamento; se falhar, a rotina tenta de novo
   if (function_exists('litespeed_finish_request')) litespeed_finish_request(); elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
-  if ($pagou) try { cob_depois($pagou); } catch (Throwable $e) { error_log('[mm] recibo: ' . $e->getMessage()); }
+  if ($nota) try { cob_nota($nota); } catch (Throwable $e) { error_log('[mm] nota: ' . $e->getMessage()); }
 } catch (Throwable $e) {
   error_log('[mm] aviso do Asaas: ' . $e->getMessage());
   if ($id !== null) try { q('DELETE FROM asaas_avisos WHERE id = ?', [$id]); } catch (Throwable) {}

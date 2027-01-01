@@ -57,7 +57,7 @@ t('meus dados',not R(At,'meus_dados',p={'whatsapp':'11'}).get('error') and err(R
 r=T(A,'fin_acessos','inserir',linhas={'user_id':Ci,'tipo':'condominio','condominio_id':'c1','nome':'Presidente','email':'cond@x.test'});t('acesso cond',not r.get('error'),r)
 r=T(A,'fin_acessos','inserir',linhas={'user_id':Ki,'tipo':'contabilidade','condominio_id':None,'nome':'Contador','email':'conta@x.test'});t('acesso cont',not r.get('error'),r)
 r=T(F,'compras','inserir',linhas={'condominio_id':'c1','descricao':'Lâmpada','categoria':'Manutenção','fornecedor':'F','valor':59.9,'data_compra':'2027-01-01','forma_pagamento':'Pix','status':'rascunho'},volta=True);t('compra',r.get('data') and r['data'][0]['valor']==59.9,r);cp=r['data'][0]['id']
-t('cond não vê rascunho',T(C,'compras')['data']==[]);t('atend não vê fin',T(At,'compras')['data']==[])
+t('cond não vê rascunho',T(C,'compras')['data']==[]);t('equipe não vê rascunho alheio',T(At,'compras')['data']==[])
 pdf=b'%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF';up=lambda tok,b,p,d:post(d,tok,U+f'?enviar={b}&p={p}',True)
 t('nota sobe',up(F,'financeiro','c1/notas/abc.pdf',pdf).get('data'),up(F,'financeiro','c1/notas/abc2.pdf',pdf));t('falso pdf',err(up(F,'financeiro','c1/notas/x.pdf',b'<?php echo 1;'))=='415');t('caminho ruim',err(up(F,'financeiro','../x.pdf',pdf))=='P0001');t('cond não sobe nota',err(up(C,'financeiro','c1/notas/z.pdf',pdf))=='42501');t('cond outro',err(up(C,'financeiro','c2/comprovantes/z.pdf',pdf))=='42501');t('sem login sobe',err(up(None,'financeiro','c1/comprovantes/z.pdf',pdf))=='PGRST301')
 T(F,'fin_anexos','inserir',linhas={'compra_id':cp,'tipo':'nota','caminho':'c1/notas/abc.pdf','nome':'n.pdf','mime':'application/pdf','tamanho':10})
@@ -71,11 +71,30 @@ t('área cond',R(C,'fin_minha_area')['data']['condominios'][0]['id']=='c1');t('�
 R(C,'fin_visto',p_ids=[cp]);t('visto',T(F,'compras')['data'][0]['visto_em']);up(C,'financeiro','c1/comprovantes/p1.pdf',pdf)
 r=R(C,'fin_informar_pagamento',p={'ids':[cp],'data':'2027-01-01','forma':'Pix','obs':'','anexos':[{'caminho':'c1/comprovantes/p1.pdf','nome':'p','mime':'application/pdf','tamanho':10}]});t('informar',not r.get('error'),r)
 t('cond não baixa',err(R(C,'fin_conferir',p_id=cp,p_ok=True))=='P0001');t('devolver',not R(F,'fin_conferir',p_id=cp,p_ok=False,p_motivo='errado').get('error'));t('contestar',not R(C,'fin_contestar',p_id=cp,p_motivo='não é meu').get('error'))
-R(F,'fin_conferir',p_id=cp,p_ok=True);t('baixado',T(K,'compras')['data'][0]['status']=='reembolsado');t('não muda valor pago',err(T(F,'compras','alterar',filtros=[['eq','id',cp]],linhas={'valor':1}))=='P0001');t('eventos',len(T(F,'fin_eventos',filtros=[['eq','compra_id',cp]])['data'])>=5)
-r=T(F,'fin_condominios','gravar',conflito='condominio_id',linhas={'condominio_id':'c1','valor_mensal':1500,'dia_vencimento':10,'descricao':'Sindicatura','forma':'BOLETO','ativo':True,'emails_reembolso':['a@b.c'],'emails_cobranca':[]});t('ficha',not r.get('error'),r)
-g=R(F,'fin_gerar_mes',p_mes='2027-01-01');t('gerar',len(g.get('data') or [])==1,g);t('não repete',R(F,'fin_gerar_mes',p_mes='2027-01-01')['data']==[])
-r=R(F,'fin_pagar_cobranca',p_id=g['data'][0],p_data='2027-01-01',p_valor=1500,p_forma='Pix');t('recibo 1',r.get('data') and r['data'][0]['recibo_numero']==1,r);t('pagar 2x',R(F,'fin_pagar_cobranca',p_id=g['data'][0],p_data='2027-01-01',p_valor=1500,p_forma='Pix')['data']==[])
-t('contador vê cobranças',len(T(K,'cobrancas')['data'])==1);t('cond não vê cobranças',T(C,'cobrancas')['data']==[]);t('fin_config',T(F,'fin_config',filtros=[['eq','id',1]])['data'],T(F,'fin_config'))
+R(F,'fin_conferir',p_id=cp,p_ok=True);t('baixado',T(K,'compras')['data'][0]['status']=='reembolsado');t('não muda valor pago',err(T(F,'compras','alterar',filtros=[['eq','id',cp]],linhas={'valor':1}))=='P0001');t('eventos',len(T(A,'fin_eventos',filtros=[['eq','compra_id',cp]])['data'])>=5)
+# equipe: só os próprios reembolsos
+W=lambda tok,i,**k:T(tok,'compras','alterar',filtros=[['eq','id',i]],linhas=k,volta=True)
+nc={'condominio_id':'c1','descricao':'Tinta','categoria':'Material','valor':100,'data_compra':'2027-01-01'}
+for nome,tok in [('atend',At),('gestor',G),('man',M)]:
+    r=T(tok,'compras','inserir',linhas=nc,volta=True);t('reembolso '+nome,r.get('data') and r['data'][0]['status']=='rascunho',r)
+    if nome=='atend': ca=r['data'][0]['id']
+t('equipe não cria já pedido',err(T(At,'compras','inserir',linhas={**nc,'status':'solicitado'}))=='42501');t('equipe não cria despesa da MM',err(T(At,'compras','inserir',linhas={**nc,'condominio_id':None}))=='42501');t('equipe não forja baixa',err(T(At,'compras','inserir',linhas={**nc,'baixa_por':'x'}))=='42501')
+t('não pede sem nota',err(W(At,ca,status='solicitado'))=='P0001')
+t('equipe sobe nota',up(At,'financeiro','c1/notas/eq1.pdf',pdf).get('data'));t('equipe não sobe relatório',err(up(At,'financeiro','c1/relatorios/eq.pdf',pdf))=='42501')
+ax={'compra_id':ca,'tipo':'nota','caminho':'c1/notas/eq1.pdf','nome':'n.pdf'};t('anexo',not T(At,'fin_anexos','inserir',linhas=ax).get('error'));t('anexo em compra alheia',err(T(M,'fin_anexos','inserir',linhas=ax))=='42501');t('anexo de outra pasta',err(T(At,'fin_anexos','inserir',linhas={**ax,'caminho':'c1/comprovantes/p1.pdf'}))=='42501')
+r=W(At,ca,status='solicitado');t('pede',r.get('data') and r['data'][0]['status']=='solicitado',r)
+t('colega vê',any(x['id']==ca for x in T(M,'compras')['data']));t('colega não mexe',W(M,ca,descricao='x').get('data')==[]);t('equipe não dá baixa',err(R(At,'fin_conferir',p_id=ca,p_ok=True))=='P0001' and err(W(At,ca,status='reembolsado'))=='42501' and err(W(At,ca,baixa_por='x'))=='42501' and err(W(At,ca,criado_por_id=None))=='42501')
+t('não apaga nota em uso',post({'op':'apagar_arquivos','balde':'financeiro','caminhos':['c1/notas/eq1.pdf']},At)['data']==[])
+for tab in ['cobrancas','fin_condominios','fin_config','fin_acessos','fin_relatorios','fin_reajustes']:
+    for nome,tok in [('atend',At),('fin',F)]: t(f'{nome} não vê {tab}',T(tok,tab)['data']==[])
+t('recebedor',R(At,'fin_recebedor')['data'].keys()=={'razao','cnpj','pix','favorecido','banco'});t('recebedor fora',R(K,'fin_recebedor').get('error'))
+t('equipe não ajusta',err(post({'op':'cobranca','acao':'ajustar','modo':'real'},F))=='42501' and err(post({'op':'cobranca','acao':'cobrar','ids':[1]},At))=='42501');t('estado curto','remetente' not in post({'op':'cobranca','acao':'estado'},At)['data'])
+t('fin não vê valores nem gera',err(T(F,'fin_condominios','gravar',conflito='condominio_id',linhas={'condominio_id':'c1','valor_mensal':1}))=='42501' and err(R(F,'fin_gerar_mes',p_mes='2027-01-01'))=='P0001' and err(R(F,'fin_pagar_cobranca',p_id=1,p_data='2027-01-01',p_valor=1,p_forma='x'))=='P0001')
+t('fin dá baixa',not R(F,'fin_conferir',p_id=ca,p_ok=True).get('error') and err(W(At,ca,descricao='x')) is None and W(At,ca,descricao='x')['data']==[])
+r=T(A,'fin_condominios','gravar',conflito='condominio_id',linhas={'condominio_id':'c1','valor_mensal':1500,'dia_vencimento':10,'descricao':'Sindicatura','forma':'BOLETO','ativo':True,'emails_reembolso':['a@b.c'],'emails_cobranca':[]});t('ficha',not r.get('error'),r)
+g=R(A,'fin_gerar_mes',p_mes='2027-01-01');t('gerar',len(g.get('data') or [])==1,g);t('não repete',R(A,'fin_gerar_mes',p_mes='2027-01-01')['data']==[])
+r=R(A,'fin_pagar_cobranca',p_id=g['data'][0],p_data='2027-01-01',p_valor=1500,p_forma='Pix');t('recibo 1',r.get('data') and r['data'][0]['recibo_numero']==1,r);t('pagar 2x',R(A,'fin_pagar_cobranca',p_id=g['data'][0],p_data='2027-01-01',p_valor=1500,p_forma='Pix')['data']==[])
+t('contador vê cobranças',len(T(K,'cobrancas')['data'])==1);t('cond não vê cobranças',T(C,'cobrancas')['data']==[]);t('fin_config',T(A,'fin_config',filtros=[['eq','id',1]])['data'],T(A,'fin_config'))
 # limpeza
 hj=(datetime.datetime.utcnow()-datetime.timedelta(hours=3)).strftime('%Y-%m-%d')
 L=lambda tok,c,d=0,**k:R(tok,'limpeza_ler',p_cond=c,p_desde=d,**k);Gv=lambda tok,c,*m:R(tok,'limpeza_gravar',p_cond=c,p_muda=list(m))

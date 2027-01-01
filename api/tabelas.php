@@ -14,9 +14,10 @@ const COLS = [
   'historico' => ['id'=>'i','tabela'=>'s','operacao'=>'s','antes'=>'j','quem'=>'s','quem_email'=>'s','quando'=>'t'],
   'relatorios' => ['id'=>'i','gerado_em'=>'t','origem'=>'s','dados'=>'j','manter'=>'b'],
   'fin_config' => ['id'=>'i','dados'=>'j'],
-  'fin_condominios' => ['condominio_id'=>'s','valor_mensal'=>'n','dia_vencimento'=>'i','descricao'=>'s','forma'=>'s','emails_reembolso'=>'j','emails_cobranca'=>'j','ativo'=>'b','asaas_cliente'=>'s','atualizado_em'=>'t'],
+  'fin_condominios' => ['condominio_id'=>'s','valor_mensal'=>'n','dia_vencimento'=>'i','descricao'=>'s','forma'=>'s','emails_reembolso'=>'j','emails_cobranca'=>'j','ativo'=>'b','asaas_cliente'=>'s','entrada'=>'d','indice'=>'s','indice_pct'=>'n','reajuste_em'=>'d','dias_envio'=>'i','atualizado_em'=>'t'],
+  'fin_reajustes' => ['id'=>'i','condominio_id'=>'s','de'=>'n','para'=>'n','pct'=>'n','indice'=>'s','vale_de'=>'d','quem'=>'s','quando'=>'t'],
   'fin_acessos' => ['id'=>'i','user_id'=>'s','tipo'=>'s','condominio_id'=>'s','nome'=>'s','email'=>'s','ativo'=>'b','criado_em'=>'t'],
-  'compras' => ['id'=>'i','condominio_id'=>'s','descricao'=>'s','categoria'=>'s','fornecedor'=>'s','nota_numero'=>'s','valor'=>'n','data_compra'=>'d','forma_pagamento'=>'s','observacao'=>'s','status'=>'s','solicitado_em'=>'t','visto_em'=>'t','email_em'=>'t','email_para'=>'s','email_erro'=>'s','contestacao'=>'s','devolvido_motivo'=>'s','reembolso_forma'=>'s','reembolso_data'=>'d','reembolso_obs'=>'s','informado_em'=>'t','baixa_em'=>'t','baixa_por'=>'s','criado_por'=>'s','criado_em'=>'t'],
+  'compras' => ['id'=>'i','condominio_id'=>'s','descricao'=>'s','categoria'=>'s','fornecedor'=>'s','nota_numero'=>'s','valor'=>'n','data_compra'=>'d','forma_pagamento'=>'s','observacao'=>'s','status'=>'s','solicitado_em'=>'t','visto_em'=>'t','email_em'=>'t','email_para'=>'s','email_erro'=>'s','contestacao'=>'s','devolvido_motivo'=>'s','reembolso_forma'=>'s','reembolso_data'=>'d','reembolso_obs'=>'s','informado_em'=>'t','baixa_em'=>'t','baixa_por'=>'s','criado_por'=>'s','criado_por_id'=>'s','criado_em'=>'t'],
   'fin_anexos' => ['id'=>'i','compra_id'=>'i','tipo'=>'s','caminho'=>'s','nome'=>'s','mime'=>'s','tamanho'=>'i','criado_em'=>'t'],
   'cobrancas' => ['id'=>'i','condominio_id'=>'s','competencia'=>'d','mensal'=>'b','descricao'=>'s','valor'=>'n','vencimento'=>'d','forma'=>'s','status'=>'s','email_em'=>'t','email_para'=>'s','email_erro'=>'s','asaas_id'=>'s','link'=>'s','boleto_url'=>'s','asaas_erro'=>'s','pago_em'=>'d','valor_pago'=>'n','pago_forma'=>'s','recibo_numero'=>'i','recibo_email_em'=>'t','nf_id'=>'s','nf_status'=>'s','nf_numero'=>'s','nf_pdf'=>'s','nf_xml'=>'s','nf_erro'=>'s','nf_email_em'=>'t','lembretes'=>'b','ambiente'=>'s','criado_por'=>'s','criado_em'=>'t'],
   'fin_relatorios' => ['id'=>'i','condominio_id'=>'s','titulo'=>'s','competencia'=>'d','caminho'=>'s','nome'=>'s','mime'=>'s','tamanho'=>'i','criado_por'=>'s','criado_em'=>'t'],
@@ -26,7 +27,7 @@ const COLS = [
   'reclamacoes' => ['id'=>'i','cod'=>'s','condominio_id'=>'s','origem'=>'s','user_id'=>'s','autor'=>'s','nome'=>'s','contato'=>'s','area_id'=>'s','local'=>'s','assunto'=>'s','texto'=>'s','status'=>'s','resposta'=>'s','respondido_por'=>'s','respondido_em'=>'t','criado_em'=>'t'],
 ];
 const CHAVE = ['equipe'=>['user_id'],'ordens_servico'=>['numero'],'config'=>['chave'],'fin_condominios'=>['condominio_id'],'limpeza_condominios'=>['condominio_id'],'limpeza_dados'=>['condominio_id','tipo','id']];   // as outras: id
-const AUTOID = ['moradores','documentos','compras','fin_anexos','cobrancas','fin_relatorios','fin_acessos','fin_eventos','reclamacoes','relatorios','historico'];
+const AUTOID = ['moradores','documentos','compras','fin_anexos','cobrancas','fin_relatorios','fin_acessos','fin_eventos','reclamacoes','relatorios','historico','fin_reajustes'];
 const COM_HIST = ['condominios','moradores','documentos','ordens_servico','equipe','config','fin_config','fin_condominios','fin_acessos','compras','cobrancas','limpeza_dados','reclamacoes'];
 const PADRAO = ['condominios'=>['dados'=>'{}'],'moradores'=>['dados'=>'{}'],'ordens_servico'=>['comentarios'=>'[]','historico'=>'[]','extra'=>'{}'],'conversas'=>['mensagens'=>'[]']];
 
@@ -45,23 +46,43 @@ function regras(string $t): array {
     case 'config': return ['ver'=>$eq ? $tudo : ["chave IN ('servicos','voz')", []], 'inserir'=>fn()=>$ad, 'alterar'=>fn()=>$ad, 'apagar'=>fn()=>$ad];
     case 'historico': case 'relatorios': case 'limpeza_condominios': case 'limpeza_dados': return ['ver'=>$ad ? $tudo : false];
     case 'reclamacoes': return ['ver'=>$at ? $tudo : false];
-    case 'fin_config': return ['ver'=>$fin ? $tudo : false, 'alterar'=>fn()=>$ad];
-    case 'fin_condominios': return ['ver'=>$fin ? $tudo : false, 'inserir'=>fn()=>$fin, 'alterar'=>fn()=>$fin];
-    case 'fin_acessos': return ['ver'=>$fin ? $tudo : false, 'inserir'=>fn()=>$ad, 'alterar'=>fn()=>$ad, 'apagar'=>fn()=>$ad];
-    case 'compras': return ['ver'=>vCompras(), 'inserir'=>fn()=>$fin, 'alterar'=>fn()=>$fin, 'apagar'=>fn()=>$fin];
-    case 'fin_anexos': $v = vCompras('c.'); return ['ver'=>$fin ? $tudo : ($v ? ['EXISTS (SELECT 1 FROM compras c WHERE c.id = fin_anexos.compra_id AND ' . $v[0] . ')', $v[1]] : false), 'inserir'=>fn()=>$fin, 'apagar'=>fn()=>$fin];
-    case 'cobrancas': return ['ver'=>$fin || Eu::contador() ? $tudo : false, 'inserir'=>fn()=>$fin, 'alterar'=>fn()=>$fin];
-    case 'fin_relatorios': return ['ver'=>$fin ? $tudo : $cond(), 'inserir'=>fn()=>$fin, 'apagar'=>fn()=>$fin];
-    case 'fin_eventos': return ['ver'=>$fin ? $tudo : false];
+    case 'fin_config': return ['ver'=>$ad ? $tudo : false, 'alterar'=>fn()=>$ad];
+    case 'fin_condominios': return ['ver'=>$ad ? $tudo : false, 'inserir'=>fn()=>$ad, 'alterar'=>fn()=>$ad];   // valores: só a Administração geral
+    case 'fin_reajustes': return ['ver'=>$ad ? $tudo : false];
+    case 'fin_acessos': return ['ver'=>$ad ? $tudo : false, 'inserir'=>fn()=>$ad, 'alterar'=>fn()=>$ad, 'apagar'=>fn()=>$ad];
+    case 'compras': return ['ver'=>vCompras(), 'inserir'=>fn($l)=>$ad || ($eq && compraNova($l)), 'alterar'=>fn($l)=>$fin || minhaCompra($l), 'fica'=>fn($n, $v)=>$n['criado_por_id'] === $v['criado_por_id'] && $n['criado_por'] === $v['criado_por'] && ($ad || ($n['status'] !== 'propria' && $n['condominio_id'] !== null && ($fin || compraPode($n, $v)))),
+      'apagar'=>fn($l)=>$fin || (minhaCompra($l) && $l['status'] === 'rascunho')];
+    case 'fin_anexos': $v = vCompras('c.'); return ['ver'=>$ad ? $tudo : ($v ? ['EXISTS (SELECT 1 FROM compras c WHERE c.id = fin_anexos.compra_id AND ' . $v[0] . ')', $v[1]] : false), 'inserir'=>fn($l)=>$ad || ($eq && anexoPode($l, true)), 'apagar'=>fn($l)=>$ad || ($eq && anexoPode($l, false))];
+    case 'cobrancas': return ['ver'=>$ad || Eu::contador() ? $tudo : false, 'inserir'=>fn()=>$ad, 'alterar'=>fn()=>$ad];
+    case 'fin_relatorios': return ['ver'=>$ad ? $tudo : $cond(), 'inserir'=>fn()=>$ad, 'apagar'=>fn()=>$ad];
+    case 'fin_eventos': $v = $eq ? vCompras('c.') : false; return ['ver'=>$ad ? $tudo : ($v ? ['EXISTS (SELECT 1 FROM compras c WHERE c.id = fin_eventos.compra_id AND ' . $v[0] . ')', $v[1]] : false)];
   }
   throw new Recusa('Pedido inválido.', 'PGRST205', 404);
 }
 function vCompras(string $p = ''): array|false {
-  if (Eu::fin()) return ['1=1', []];
+  if (Eu::admin()) return ['1=1', []];
+  if (Eu::fin()) return ["{$p}status <> 'propria'", []];     // despesa da própria MM: só a Administração geral
+  if (Eu::papel()) return ["({$p}status NOT IN ('propria','rascunho') OR ({$p}status = 'rascunho' AND {$p}criado_por_id = ?))", [Eu::id()]];
   $o = []; $v = []; $c = Eu::conds();
   if ($c) { $o[] = "({$p}status NOT IN ('rascunho','cancelado') AND {$p}condominio_id IN (" . em($c) . '))'; $v = $c; }
   if (Eu::contador()) $o[] = "({$p}status <> 'rascunho')";
   return $o ? ['(' . implode(' OR ', $o) . ')', $v] : false;
+}
+/* reembolso feito pela equipe: cada pessoa mexe só no que ela mesma pediu, e só enquanto o condomínio não pagou */
+const COMPRA_EQUIPE = ['condominio_id','descricao','categoria','fornecedor','nota_numero','valor','data_compra','forma_pagamento','observacao','status'];
+function minhaCompra(array $l): bool { return Eu::papel() && ($l['criado_por_id'] ?? null) === Eu::id() && in_array($l['status'], ['rascunho','solicitado','contestado'], true); }
+function compraNova(array $l): bool { return !empty($l['condominio_id']) && ($l['status'] ?? 'rascunho') === 'rascunho' && !array_diff(array_keys($l), COMPRA_EQUIPE); }
+function compraPode(array $n, array $v): bool {
+  foreach ($v as $c => $x) if (!in_array($c, COMPRA_EQUIPE, true) && $n[$c] !== $x && !($n[$c] === null && in_array($c, ['contestacao','email_erro'], true))) return false;
+  if ($n['status'] === $v['status'] || $n['status'] === 'cancelado') return true;
+  if ($n['status'] !== 'solicitado') return false;
+  if (valor("SELECT 1 FROM fin_anexos WHERE compra_id = ? AND tipo = 'nota' LIMIT 1", [$v['id']]) === null) throw new Recusa('Compra sem nota fiscal. Anexe a nota antes de pedir o reembolso.');
+  return true;
+}
+function anexoPode(array $a, bool $novo): bool {
+  if (!in_array($a['tipo'] ?? '', ['nota','solicitacao'], true)) return false;
+  $c = uma('SELECT * FROM compras WHERE id = ?', [$a['compra_id'] ?? 0]); if (!$c || $c['status'] === 'propria' || !(Eu::fin() || minhaCompra($c))) return false;
+  $p = (string)($a['caminho'] ?? ''); return !$novo || (str_starts_with($p, $c['condominio_id'] . ($a['tipo'] === 'nota' ? '/notas/' : '/solicitacoes/')) && is_file(caminho('financeiro', $p)));
 }
 function chave(string $t): array { return CHAVE[$t] ?? ['id']; }
 
@@ -100,7 +121,7 @@ function porChave(string $t, array $l, bool $trava = false): ?array {
   $k = chave($t); return uma("SELECT * FROM `$t` WHERE " . implode(' AND ', array_map(fn($c) => "`$c` = ?", $k)) . ($trava ? ' FOR UPDATE' : ''), array_map(fn($c) => $l[$c], $k));
 }
 function nova(string $t, array $l): array {
-  if ($t === 'compras' || $t === 'cobrancas') $l['criado_por'] = Eu::quem();
+  if ($t === 'compras' || $t === 'cobrancas') $l['criado_por'] = Eu::quem(); if ($t === 'compras') $l['criado_por_id'] = Eu::id();
   if ($t === 'compras' && ($l['status'] ?? '') === 'solicitado' && empty($l['solicitado_em'])) $l['solicitado_em'] = agora();
   foreach (PADRAO[$t] ?? [] as $c => $v) $l[$c] ??= $v;
   if ($t === 'limpeza_dados') $l += indice($l);
@@ -200,7 +221,7 @@ function tabela(object $p): mixed {
         if (!$r['inserir']($l)) negar();
         $velho = null;
         if ($acao === 'gravar' && !array_filter($conf, fn($c) => !isset($l[$c]))) $velho = uma("SELECT * FROM `$t` WHERE " . implode(' AND ', array_map(fn($c) => "`$c` = ?", $conf)) . ' FOR UPDATE', array_map(fn($c) => $l[$c], $conf));
-        if ($velho) { if (!isset($r['alterar']) || !$r['alterar']($velho) || (isset($r['fica']) && !$r['fica'](array_merge($velho, $l)))) negar(); $sai[] = altera($t, $velho, $l); }
+        if ($velho) { if (!isset($r['alterar']) || !$r['alterar']($velho) || (isset($r['fica']) && !$r['fica'](array_merge($velho, $l), $velho))) negar(); $sai[] = altera($t, $velho, $l); }
         else $sai[] = nova($t, $l);
       }
       return $sai;
@@ -212,7 +233,7 @@ function tabela(object $p): mixed {
     $ls = array_filter(linhas("SELECT `$t`.* FROM `$t` WHERE ($w) AND (" . $r['ver'][0] . ') FOR UPDATE', [...$v, ...$r['ver'][1]]), $r[$acao]);
     if ($acao === 'apagar') { foreach ($ls as $l) { apaga($t, $l); $sai[] = $l; } return $sai; }
     $m = []; foreach (get_object_vars($p->linhas ?? new stdClass) as $c => $x) { if (in_array($c, chave($t), true)) throw new Recusa('Pedido inválido.'); $m[$c] = paraBanco($t, (string)$c, $x); }
-    foreach ($ls as $l) { if (isset($r['fica']) && !$r['fica'](array_merge($l, $m))) negar(); $sai[] = altera($t, $l, $m); }
+    foreach ($ls as $l) { if (isset($r['fica']) && !$r['fica'](array_merge($l, $m), $l)) negar(); $sai[] = altera($t, $l, $m); }
     return $sai;
   });
   return $volta ? array_map(fn($l) => array_intersect_key(paraTela($t, $l), array_flip($cols)), $sai) : null;
