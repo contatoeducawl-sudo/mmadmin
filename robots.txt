@@ -3,6 +3,7 @@ User-agent: *
 Disallow: /condominio/
 Disallow: /contabilidade/
 Disallow: /limpeza/
+Disallow: /aplicativos/
 Disallow: /financeiro/
 Disallow: /vendor/
 

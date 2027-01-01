@@ -782,7 +782,7 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
   <div class="wrap fgrid2">
     <div class="fbrand"><span class="brand"><img class="mk" src="img/logo-mm-claro.png?v=3" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='img/logo-mm-claro.png?r='+Date.now()}" alt="" width="228" height="150"><span class="wm"><b class="bname">MM Administração</b><small>Gestão condominial · Síndico profissional</small></span></span><p>Sindicatura profissional para condomínios residenciais e comerciais em São Paulo, com gestão financeira transparente, manutenção preventiva e atendimento ao morador.</p></div>
     <nav aria-label="Serviços"><b>Serviços</b><a href="#servicos">Sindicatura profissional</a><a href="#servicos">Gestão financeira</a><a href="#servicos">Manutenção predial</a><a href="#servicos">Contratos e compras</a></nav>
-    <nav aria-label="Institucional"><b>Institucional</b><a href="#sobre">Quem somos</a><a href="#contratacao">Como funciona</a><a href="#faq">Perguntas frequentes</a><a href="#morador">Área do morador</a><a href="#painel">Área da equipe</a></nav>
+    <nav aria-label="Institucional"><b>Institucional</b><a href="#sobre">Quem somos</a><a href="#contratacao">Como funciona</a><a href="#faq">Perguntas frequentes</a><a href="#morador">Área do morador</a><a href="#painel">Área da equipe</a><a href="aplicativos/">Aplicativos</a></nav>
     <div class="fct"><b>Contato</b><a href="mailto:contato@mmadministracao.com.br"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>contato@mmadministracao.com.br</a><a href="https://wa.me/5511945514931" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>+55 (11) 94551-4931</a><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>São Paulo, SP</span></div>
   </div>
   <div class="wrap fbase"><span>© 2026 MM Administração. Todos os direitos reservados.</span><span>Sindicatura profissional em São Paulo</span></div></footer>
@@ -953,8 +953,8 @@ const unLabel=(c,t,ap)=>(c.torres.length>1?t.n+", ":"")+"apto "+ap;
 function morador(c,t,ap){const ov=(st.mor||{})[c.id+"|"+t.n+"|"+ap];return ov&&ov.nome?ov:null}
 function osDaUn(c,t,ap){const re=new RegExp("apto "+ap+"\\b");return st.os.filter(o=>o.c===c.nome&&re.test((o.un||"")+" "+o.t)&&(c.torres.length<2||((o.un||o.t).includes(t.n))))}
 const SETORES=["Financeiro","Administrativo","Manutenção","Jurídico","Comercial"];
-const PAPEIS={admin:{n:"Administração geral",tabs:["geral","conversas","os","moradores","condominios","limpeza","servicos","equipe","assistente","financeiro","seguranca"]},atend:{n:"Atendente",tabs:["conversas","os","moradores","condominios","limpeza"]},fin:{n:"Financeiro",setor:"Financeiro",tabs:["financeiro","os","conversas"]},man:{n:"Manutenção",setor:"Manutenção",tabs:["os","limpeza"]},gestor:{n:"Gestor de carteira",tabs:["geral","conversas","os","moradores","condominios","limpeza"]}};
-const TABS={geral:"Visão geral",conversas:"Conversas",os:"Ordens de serviço",moradores:"Moradores",condominios:"Condomínios",limpeza:"Limpeza",servicos:"Serviços",equipe:"Equipe e perfis",assistente:"Assistente de IA",financeiro:"Financeiro",seguranca:"Segurança"};
+const PAPEIS={admin:{n:"Administração geral",tabs:["geral","conversas","os","moradores","reclamacoes","condominios","limpeza","servicos","equipe","aplicativos","assistente","financeiro","seguranca"]},atend:{n:"Atendente",tabs:["conversas","os","moradores","reclamacoes","condominios","limpeza"]},fin:{n:"Financeiro",setor:"Financeiro",tabs:["financeiro","os","conversas"]},man:{n:"Manutenção",setor:"Manutenção",tabs:["os","limpeza"]},gestor:{n:"Gestor de carteira",tabs:["geral","conversas","os","moradores","reclamacoes","condominios","limpeza","aplicativos"]}};
+const TABS={geral:"Visão geral",conversas:"Conversas",os:"Ordens de serviço",moradores:"Moradores",reclamacoes:"Reclamações",condominios:"Condomínios",limpeza:"Limpeza",servicos:"Serviços",equipe:"Equipe e perfis",aplicativos:"Aplicativos",assistente:"Assistente de IA",financeiro:"Financeiro",seguranca:"Segurança"};
 const ST0=()=>({v:1,real:1,nome:"MM Administração",modo:"auto",voz:"",
  condos:condosSeed(),mor:{},
  servicos:[{n:"Sindicatura profissional",d:"A MM assume a função de síndico: representa o condomínio, conduz as assembleias, presta contas e faz cumprir a convenção. Síndica desde 2014, com formação em Direito.",s:"Administrativo"},{n:"Gestão financeira",d:"Especialistas em finanças para gerir e melhorar a saúde financeira: contabilidade precisa, controle de despesas e orçamento.",s:"Financeiro"},{n:"Manutenção predial",d:"Inspeções regulares, reparos e manutenção preventiva para preservar a segurança e valorizar o patrimônio.",s:"Manutenção"},{n:"Atendimento personalizado",d:"Atendimento e suporte 24h para o seu condomínio, com respostas rápidas aos moradores.",s:"Administrativo"},{n:"Gestão de contratos e compras",d:"Contratos com fornecedores, compras e processos organizados e transparentes.",s:"Administrativo"}],
@@ -1146,7 +1146,7 @@ let heard="";
 $("mic").onclick=()=>{if(!dict)return;if($("mic").classList.contains("on")){dict.stop().catch(()=>{});return}heard="";dict.start().catch(()=>{})};
 
 /* ---------- PAINEL ---------- */
-const ICON={limpeza:'<path d="M14 3l-5 9M6 12h8l2 9H4zM8 21v-4M12 21v-4"/><path d="M19 4v4M17 6h4"/>',financeiro:'<path d="M3 7h18v12H3zM3 11h18M7 15h4"/>',seguranca:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',geral:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',conversas:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',os:'<path d="M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"/>',moradores:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/>',condominios:'<path d="M4 21V5l8-3v19M12 21h8V9l-8-2M8 8v1M8 12v1M8 16v1M16 12v1M16 16v1"/>',servicos:'<path d="M14 7l3-3 3 3-3 3zM4 20l9-9M7 4a3 3 0 0 0 4 4L4 15l2 2 7-7a3 3 0 0 0 4 4"/>',equipe:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',assistente:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h0M15 13h0"/>'};
+const ICON={reclamacoes:'<path d="M4 5h16v11H10l-5 4v-4H4zM12 8v3M12 13.5v.5"/>',aplicativos:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',limpeza:'<path d="M14 3l-5 9M6 12h8l2 9H4zM8 21v-4M12 21v-4"/><path d="M19 4v4M17 6h4"/>',financeiro:'<path d="M3 7h18v12H3zM3 11h18M7 15h4"/>',seguranca:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',geral:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',conversas:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',os:'<path d="M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"/>',moradores:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/>',condominios:'<path d="M4 21V5l8-3v19M12 21h8V9l-8-2M8 8v1M8 12v1M8 16v1M16 12v1M16 16v1"/>',servicos:'<path d="M14 7l3-3 3 3-3 3zM4 20l9-9M7 4a3 3 0 0 0 4 4L4 15l2 2 7-7a3 3 0 0 0 4 4"/>',equipe:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',assistente:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h0M15 13h0"/>'};
 const PRS=["Baixa","Média","Alta","Urgente"];
 let q="",fs="",fr="",fp="",drawerOS=null;
 document.addEventListener("click",e=>{if(e.target.closest("#urgb")){fp="Urgente";if(location.hash==="#painel-os")renderPainel();else location.hash="painel-os"}});
@@ -1155,7 +1155,7 @@ const has=(...xs)=>!q||xs.some(x=>norm(x||"").includes(norm(q)));
 const late=o=>o.d&&o.st!=="Concluída"&&o.d<hoje();
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2600)}
 function moradores(){const m={};st.convs.forEach(c=>{if(!c.nome)return;const k=c.nome+"|"+c.cond+"|"+c.un;if(!m[k])m[k]={nome:c.nome,cond:c.cond,un:c.un,n:0,ult:c.t||"",os:[]};m[k].n++;if(c.os)m[k].os.push(c.os)});return Object.values(m)}
-function counts(){return{conversas:st.convs.filter(c=>c.draft||(c.st==="Equipe"&&c.msgs.length&&c.msgs[c.msgs.length-1].f==="me")).length,os:st.os.filter(o=>canSee(o)&&o.st==="Aberta").length,financeiro:window.FIN?FIN.contagem():0}}
+function counts(){return{conversas:st.convs.filter(c=>c.draft||(c.st==="Equipe"&&c.msgs.length&&c.msgs[c.msgs.length-1].f==="me")).length,os:st.os.filter(o=>canSee(o)&&o.st==="Aberta").length,financeiro:window.FIN?FIN.contagem():0,reclamacoes:window.RECL?RECL.contagem():0}}
 
 let view="site",tab="geral",role="admin",selConv=null,selCond=null,user=null;
 try{user=sessionStorage.getItem("painelUser")}catch(e){}
@@ -1174,14 +1174,14 @@ function renderPainel(){
   $("ptitle").textContent=TABS[tab];
   {const nu=st.os.filter(o=>o.pr==="Urgente"&&o.st!=="Concluída"&&(!P.setor||o.s===P.setor)).length;$("urgb").hidden=!nu;$("urgt").textContent=nu?`Atenção: ${nu} OS urgente${nu>1?"s":""}`:"";}
   const me=ME();$("av").textContent=me&&me.f?"":(me?me.n:P.n)[0];$("av").style.backgroundImage=me&&me.f?`url(${me.f})`:"";$("av").title=(me?me.n+" · ":"")+P.n;
-  const f={geral:vGeral,conversas:vConv,os:vOS,moradores:vMor,condominios:vCond,servicos:vServ,equipe:vEquipe,assistente:vAssist,seguranca:vSeg,financeiro:()=>window.FIN?FIN.view():"",limpeza:()=>window.LIMP?LIMP.view():""}[tab];
+  const f={geral:vGeral,conversas:vConv,os:vOS,moradores:vMor,condominios:vCond,servicos:vServ,equipe:vEquipe,assistente:vAssist,seguranca:vSeg,financeiro:()=>window.FIN?FIN.view():"",limpeza:()=>window.LIMP?LIMP.view():"",aplicativos:()=>window.APPS?APPS.view():"",reclamacoes:()=>window.RECL?RECL.view():""}[tab];
   $("pv").innerHTML=f();
   if(drawerOS)drawer();
 }
 function vGeral(){
   const ab=st.os.filter(o=>o.st!=="Concluída");const ia=st.convs.filter(c=>c.res&&c.st==="IA").length;const tot=st.convs.filter(c=>c.msgs.length>1).length||1;
   const por=SETORES.map(s=>[s,ab.filter(o=>o.s===s).length]);const mx=Math.max(1,...por.map(p=>p[1]));
-  const alerts=[...(window.FIN?FIN.alertas():[]),...(window.LIMP?LIMP.alertas():[]),...st.os.filter(late).map(o=>[`OS ${o.n} está atrasada: ${o.t}`,`data-os="${o.n}"`,"Abrir"]),
+  const alerts=[...(window.RECL?RECL.alertas():[]),...(window.FIN?FIN.alertas():[]),...(window.LIMP?LIMP.alertas():[]),...st.os.filter(late).map(o=>[`OS ${o.n} está atrasada: ${o.t}`,`data-os="${o.n}"`,"Abrir"]),
     ...st.os.filter(o=>o.pr==="Urgente"&&o.st!=="Concluída"&&!late(o)).map(o=>[`OS ${o.n} é urgente: ${o.t}`,`data-os="${o.n}"`,"Abrir"]),
     ...st.convs.filter(c=>c.draft).map(c=>[`${c.nome} espera aprovação de uma resposta da IA`,`data-goconv="${esc(c.id)}"`,"Ver conversa"]),
     ...st.convs.filter(c=>c.st==="Equipe"&&c.msgs.length&&c.msgs[c.msgs.length-1].f!=="team").map(c=>[`${c.nome} (${c.cond}) espera resposta da equipe`,`data-goconv="${esc(c.id)}"`,"Responder"])];
@@ -1480,6 +1480,10 @@ $("pwf").onsubmit=e=>{e.preventDefault();const me=__pw.ME();if(!me)return;
 }</script>
 <script src="vendor/supabase.js"></script>
 <script src="limpeza/painel.js?v=2"></script>
+<script src="reclamacoes/painel.js?v=1"></script>
+<script src="aplicativos/lista.js?v=2"></script>
+<script src="aplicativos/painel.js?v=2"></script>
+<script src="aplicativos/instalar.js?v=1" data-app="administrador"></script>
 <script src="financeiro/comum.js"></script>
 <script src="financeiro/painel.js"></script>
 <script>{
@@ -1660,7 +1664,7 @@ db.addPessoa=async(p,form)=>{
  const w=await sb.from("equipe").insert({user_id:id,nome:p.n,email:p.e,papel:p.p,setor:p.s||"Administrativo",trocar_senha:true});
  if(w.error){erro(w.error,"equipe");return}
  S.st.equipe.push({id,n:p.n,e:p.e,p:p.p,s:p.s,tr:true});if(form)form.reset();S.toast(p.n+" cadastrado(a). Passe o e-mail e a senha provisória para a pessoa.");S.renderPainel()};
-db.backup=async()=>{if(!eu||eu.papel!=="admin")return;try{const m=await buscar(TABS_);const blob=new Blob([JSON.stringify({gerado_em:new Date().toISOString(),por:eu.email,tabelas:{...m,...(window.FIN?await FIN.copia().catch(()=>({financeiro:"não foi possível copiar"})):{}),...(window.LIMP?await LIMP.copia().catch(()=>({limpeza:"não foi possível copiar"})):{})}})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="copia-portal-mm-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);S.toast("Cópia de segurança baixada")}catch(e){erro(e,"cópia")}};
+db.backup=async()=>{if(!eu||eu.papel!=="admin")return;try{const m=await buscar(TABS_);const blob=new Blob([JSON.stringify({gerado_em:new Date().toISOString(),por:eu.email,tabelas:{...m,...(window.FIN?await FIN.copia().catch(()=>({financeiro:"não foi possível copiar"})):{}),...(window.LIMP?await LIMP.copia().catch(()=>({limpeza:"não foi possível copiar"})):{}),...(window.RECL?await RECL.copia().catch(()=>({reclamacoes:"não foi possível copiar"})):{})}})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="copia-portal-mm-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);S.toast("Cópia de segurança baixada")}catch(e){erro(e,"cópia")}};
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#bkp"))db.backup()});
 db.relatorios=async()=>{try{const r=await sb.rpc("painel_relatorios");S.st.rel=r.error?{erro:"Não consegui carregar os relatórios agora."}:(r.data||[])}catch(e){S.st.rel={erro:"Não consegui carregar os relatórios agora."}}S.renderPainel()};
 let pdfLib=null;const carregaPdf=()=>pdfLib||(pdfLib=new Promise((ok,no)=>{if(window.jspdf)return ok(window.jspdf);const sc=document.createElement("script");sc.src="vendor/jspdf.umd.min.js";sc.onload=()=>ok(window.jspdf);sc.onerror=no;document.head.appendChild(sc)}));

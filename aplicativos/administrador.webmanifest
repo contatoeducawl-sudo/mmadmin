@@ -1,0 +1,30 @@
+{
+ "name": "Gestão · MM Administração",
+ "short_name": "Gestão MM",
+ "lang": "pt-BR",
+ "id": "/app-administrador",
+ "start_url": "../#painel",
+ "scope": "../",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#022541",
+ "theme_color": "#022541",
+ "icons": [
+  {
+   "src": "icones/administrador-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/administrador-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/administrador-cheio.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

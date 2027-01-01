@@ -9,10 +9,13 @@
 <meta name="theme-color" content="#022541">
 <title>Limpeza · MM Administração</title>
 <link rel="icon" type="image/png" href="../img/favicon.png?v=3">
-<link rel="apple-touch-icon" href="../img/favicon.png?v=3">
+<link rel="apple-touch-icon" href="../aplicativos/icones/limpeza-180.png" id="icoap">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Limpeza MM" id="nomeap">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="limpeza.css?v=2">
+<link rel="stylesheet" href="limpeza.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -21,6 +24,7 @@
  <span id="who"></span>
 </header>
 <nav class="volta" id="volta" aria-label="Voltar ao portal" hidden><a href="../#painel">← Painel geral</a><a href="../#painel-limpeza">Todos os condomínios</a><b id="vcond"></b></nav>
+<div class="volta" id="insta" hidden><span>Tenha este aplicativo na tela do celular.</span><a href="#instalar">Instalar</a></div>
 <main id="app"></main>
 <div class="ov" id="ov" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><h2><span id="mt"></span><button type="button" class="x" data-act="close" aria-label="Fechar">×</button></h2><div id="mb"></div></div></div>
 <div id="toast" role="status" hidden></div>
@@ -29,7 +33,7 @@
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.min.js"></script>
 <script src="../vendor/jspdf.umd.min.js"></script>
-<script src="nuvem.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="nuvem.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
