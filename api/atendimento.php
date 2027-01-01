@@ -76,6 +76,8 @@ function w_responder(?array $c, string $q, string $nome): array {
   if (w_quer_gente($q)) return $eq(($oi !== '' ? $oi . 'vou' : 'Vou') . ' chamar alguém da nossa equipe para continuar com você por aqui.');
   if ($c && ($d = w_documento($c['id'], $q))) return ['situacao' => 'respondido', 'resposta' => $d['texto'], 'fonte' => $d['titulo'] . ', ' . $c['nome']];
   if ($x = w_pronta($q, $nome, $c['nome'] ?? '')) return $eq($x);
+  if (preg_match('/^ ?(muito |ok |ta |certo |entendi |perfeito |show |beleza |era so isso |so isso |nao )*(obrigad[oa]|valeu|agradeco|ok|entendi|perfeito|beleza|era so isso|so isso)( mesmo| muito| viu| pela (ajuda|atencao))* ?$/', w_norm($q))) return ['situacao' => 'respondido', 'resposta' => ($nome !== '' ? "Por nada, $nome!" : 'Por nada!') . ' Quando precisar, é só chamar.', 'fonte' => ''];
+  if (!$c) return $eq(($oi !== '' ? $oi . 'para' : 'Para') . ' responder com certeza eu preciso confirmar o seu condomínio. Vou passar para a nossa equipe, que continua com você por aqui.');   // regra da MM: sem condomínio identificado, não responde
   $g = array_map(fn($b) => ['titulo' => $b['t'], 'texto' => $b['x']], json_decode((string)file_get_contents(__DIR__ . '/base-geral.json'), true));
   if ($d = w_trecho([$g[0]], $q, 2)) return ['situacao' => 'respondido', 'resposta' => 'Pela regra geral da lei: ' . $d['texto'] . ' O regulamento do seu prédio pode trazer detalhes.', 'fonte' => $d['titulo']];
   return $eq(($nome !== '' ? "$nome, não" : 'Não') . ' tenho essa informação em mãos agora. Vou passar para a nossa equipe, que continua com você por aqui.');
