@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://owkrmspsecirmoovuzeo.supabase.co wss://owkrmspsecirmoovuzeo.supabase.co; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="vendor/protecao.js"></script>
 <meta name="color-scheme" content="only light">
@@ -1524,7 +1524,8 @@ $("pwf").onsubmit=e=>{e.preventDefault();const me=__pw.ME();if(!me)return;
  if(a==="123456"||a==="12345678"){$("pwerr").textContent="Escolha uma senha menos óbvia.";return}
  me.h=SHA(a);me.tr=false;__pw.save();$("pwbox").hidden=true;__pw.toast("Senha alterada");__pw.render()};
 }</script>
-<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.min.js"></script>
+<script src="vendor/banco.js"></script>
 <script src="limpeza/painel.js?v=3"></script>
 <script src="reclamacoes/painel.js?v=1"></script>
 <script src="aplicativos/lista.js?v=2"></script>
@@ -1533,11 +1534,10 @@ $("pwf").onsubmit=e=>{e.preventDefault();const me=__pw.ME();if(!me)return;
 <script src="financeiro/comum.js"></script>
 <script src="financeiro/painel.js"></script>
 <script>{
-/* ---------- BANCO DE DADOS (Supabase) ---------- */
-const URL_="https://owkrmspsecirmoovuzeo.supabase.co",KEY_="sb_publishable_sJZC2ygD0_LiVXUp1n_nRA_Dmd7LiED";
+/* ---------- BANCO DE DADOS (pasta api/) ---------- */
 const $=id=>document.getElementById(id),S=window.__S;
 if(window.supabase&&S){
-const sb=window.supabase.createClient(URL_,KEY_);
+const sb=window.supabase.createClient();
 let eu=null,carregando=false,last={},timer=null,avisou=false;
 const J=x=>JSON.stringify(x);
 const db={on:()=>!!eu,publico:()=>!eu,sb};window.__db=db;
@@ -1700,7 +1700,7 @@ $("pwf").onsubmit=async e=>{e.preventDefault();if(!eu)return;const a=$("pw1").va
  await sb.rpc("senha_trocada");eu.trocar_senha=false;const me=S.st.equipe.find(p=>p.id===eu.id);if(me)me.tr=false;
  $("pwbox").hidden=true;S.toast("Senha alterada");S.renderPainel()};
 /* equipe: cadastrar e remover pessoas */
-const sb2=window.supabase.createClient(URL_,KEY_,{auth:{persistSession:false,autoRefreshToken:false,storageKey:"mm-cadastro"}});
+const sb2=window.supabase.createClient("","",{auth:{persistSession:false,autoRefreshToken:false,storageKey:"mm-cadastro"}});
 db.addPessoa=async(p,form)=>{
  const r=await sb2.auth.signUp({email:p.e,password:p.h});
  const id=r.data&&r.data.user&&r.data.user.id;

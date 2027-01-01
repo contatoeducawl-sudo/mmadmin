@@ -1,3 +1,4 @@
+DirectoryIndex index.php
 # Só estes dois arquivos respondem; o resto é código interno
 RewriteEngine On
 # (rotina.php só roda pela tarefa agendada)

@@ -2,6 +2,7 @@
 exclude:
   - supabase
   - hospedagem
+  - api
   - android
   - README.md
   - .github
