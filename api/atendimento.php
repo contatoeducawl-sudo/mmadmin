@@ -58,16 +58,27 @@ function w_pronta(string $q, string $nome, string $cond): ?string {
   $m = $nome !== '' ? str_ireplace('{nome}', $nome, $m) : (string)preg_replace(['/^\s*\{nome\}\s*,\s*/iu', '/,?\s*\{nome\}/iu'], '', $m);
   return trim(str_ireplace(['{condominio}', '{condomínio}', '{atendente}'], [$cond !== '' ? $cond : 'seu condomínio', $cond !== '' ? $cond : 'seu condomínio', 'a equipe'], $m));
 }
-/* a mesma resposta para o site e para o WhatsApp: emergência, documentos do prédio, regra geral, resposta pronta, equipe */
+/* regra da MM: pessoa irritada, ou que pede alguém, sai do automático e vai para a equipe */
+function w_irritado(string $q): bool {
+  $n = ' ' . w_norm($q) . ' ';
+  if (preg_match('/ (absurd[oa]s?|palhacada|vergonh(a|os[oa])|descaso|ridicul[oa]|pessim[oa]|horrivel|inadmissivel|inaceitavel|revoltad[oa]|indignad[oa]|irritad[oa]|furios[oa]|um lixo|uma porcaria|merda|porra|caralho|que droga|que inferno|incompeten\w+|procon|processar|reclame aqui|falta de respeito|desrespeito|de saco cheio|nao aguento mais|(estou|to|ja) cansad[oa]|ja (falei|mandei|pedi|liguei|reclamei|avisei)|(segunda|terceira|quarta|quinta|decima|milesima) vez|ninguem (responde|resolve|atende|faz|aparece|liga)|nao (resolvem|respondem|atendem) |nada (foi |e )?(resolvido|feito)|ate quando) /', $n)) return true;
+  $l = (string)preg_replace('/[^\p{L}]/u', '', $q); return mb_strlen($l) >= 15 && $l === mb_strtoupper($l) && str_contains($q, '!') || (bool)preg_match('/[!?]{3,}/', $q);
+}
+function w_quer_gente(string $q): bool { return (bool)preg_match('/ (robo|bot|com (uma )?maquina|inteligencia artificial|ia que|chatgpt|atendente|ser humano|humano|pessoa de verdade|falar com (alguem|uma pessoa|a equipe|o sindico|a sindica)|resposta automatica|mensagem automatica)( |$)/', ' ' . w_norm($q)); }
+
+/* a mesma resposta para o site e para o WhatsApp: emergência, pessoa irritada, documentos do prédio, regra geral, resposta pronta, equipe */
 function w_responder(?array $c, string $q, string $nome): array {
   $eq = fn(string $r) => ['situacao' => 'equipe', 'resposta' => $r, 'fonte' => ''];
   if (preg_match('/ (incendio|fogo|fumaca|gas|socorro|desabamento|desmaiou|infarto)( |$)|pres[oa] no elevador/', ' ' . w_norm($q)))
     return $eq('Se houver risco para alguém, ligue agora para os Bombeiros (193) ou para o SAMU (192) e avise a portaria. Já estou passando a sua mensagem para a nossa equipe.');
+  $oi = $nome !== '' ? "$nome, " : '';
+  if (w_irritado($q)) return $eq(($nome !== '' ? "$nome, entendo" : 'Entendo') . ' a sua insatisfação e sinto muito pelo transtorno. Vou passar a conversa agora para a nossa equipe cuidar disso com você.');
+  if (w_quer_gente($q)) return $eq(($oi !== '' ? $oi . 'vou' : 'Vou') . ' chamar alguém da nossa equipe para continuar com você por aqui.');
   if ($c && ($d = w_documento($c['id'], $q))) return ['situacao' => 'respondido', 'resposta' => $d['texto'], 'fonte' => $d['titulo'] . ', ' . $c['nome']];
   if ($x = w_pronta($q, $nome, $c['nome'] ?? '')) return $eq($x);
   $g = array_map(fn($b) => ['titulo' => $b['t'], 'texto' => $b['x']], json_decode((string)file_get_contents(__DIR__ . '/base-geral.json'), true));
   if ($d = w_trecho([$g[0]], $q, 2)) return ['situacao' => 'respondido', 'resposta' => 'Pela regra geral da lei: ' . $d['texto'] . ' O regulamento do seu prédio pode trazer detalhes.', 'fonte' => $d['titulo']];
-  return $eq(($nome !== '' ? "$nome, não" : 'Não') . ' encontrei essa informação por aqui. Vou passar para a nossa equipe.');
+  return $eq(($nome !== '' ? "$nome, não" : 'Não') . ' tenho essa informação em mãos agora. Vou passar para a nossa equipe, que continua com você por aqui.');
 }
 /* chamada pelo "Resolva agora" do site */
 function f_atendimento_responder(object $a): array {

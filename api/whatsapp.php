@@ -18,7 +18,9 @@ try {
   $nome = limpo(tx($p, 'nome'), 80); $dito = limpo(tx($p, 'condominio'), 160); $un = limpo(tx($p, 'unidade'), 80);
   $c = w_condominio($dito); $cond = $c['nome'] ?? $dito;
   if ($acao === 'condominio') w_sai(['achou' => $c ? 'sim' : 'nao', 'condominio' => $cond]);
-  $a = w_responder($c, $q, explode(' ', $nome)[0]); $sit = $a['situacao']; $r = $a['resposta'] . ($a['fonte'] !== '' ? "\n\nFonte: " . $a['fonte'] . '.' : '');
+  $pn = explode(' ', $nome)[0]; $a = w_responder($c, $q, $pn); $sit = $a['situacao'];
+  // tom de conversa, assinado como equipe
+  $r = $a['fonte'] === '' ? $a['resposta'] : ($pn !== '' ? "$pn, consultei" : 'Consultei') . ' aqui para você (' . $a['fonte'] . "):\n\n" . $a['resposta'] . "\n\nSe ficou alguma dúvida, é só me escrever.\nEquipe MM";
   $h = (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('d/m, H:i');
   w_guardar($fone, $nome, $cond, $un, $sit, [['f' => 'me', 'x' => $q, 't' => $h, 'canal' => 'WhatsApp'], ['f' => 'bot', 'x' => $r, 't' => $h, 'canal' => 'WhatsApp']], w_setor(tx($p, 'setor') ?? ''));
   w_sai(['situacao' => $sit, 'resposta' => $r, 'condominio' => $cond]);
