@@ -74,13 +74,15 @@ function f_atendimento_responder(object $a): array {
   $c = null; foreach (w_condominios() as $x) if ($x['nome'] === tx($a, 'p_cond') && w_ativo($x)) $c = $x;
   return w_responder($c, limpo(tx($a, 'p_pergunta'), 2000), explode(' ', limpo(tx($a, 'p_nome'), 80))[0]);
 }
-function w_guardar(string $fone, string $nome, string $cond, string $un, string $sit, array $novas): void {
+/* Número do menu do WhatsApp (1 a 8, a mesma ordem do DEPS do site) para o setor do painel */
+function w_setor(string $n): string { return ['', 'Financeiro', 'Financeiro', 'Administrativo', 'Administrativo', 'Administrativo', 'Manutenção', 'Jurídico', 'Administrativo'][preg_match('/[1-8]/', $n, $x) ? (int)$x[0] : 0]; }
+function w_guardar(string $fone, string $nome, string $cond, string $un, string $sit, array $novas, string $setor = ''): void {
   $id = 'w' . $fone . '-' . hojeSP('Ym');      // uma conversa por telefone e mês; este formato não aceita mensagens pelo site
   junto(function () use ($id, $nome, $cond, $un, $sit, $novas) {
     $v = uma('SELECT * FROM conversas WHERE id = ? FOR UPDATE', [$id]);
-    if (!$v) { nova('conversas', ['id' => $id, 'nome' => $nome, 'condominio' => $cond, 'unidade' => $un, 'status' => $sit === 'equipe' ? 'Equipe' : 'IA', 'mensagens' => js($novas), 'atualizado_em' => agora()]); return; }
+    if (!$v) { nova('conversas', ['id' => $id, 'nome' => $nome, 'condominio' => $cond, 'unidade' => $un, 'status' => $sit === 'equipe' ? 'Equipe' : 'IA', 'mensagens' => js($novas), 'atualizado_em' => agora()] + ($setor !== '' ? ['setor' => $setor] : [])); return; }
     $m = ['mensagens' => js([...(json_decode($v['mensagens'] ?? '[]') ?: []), ...$novas]), 'atualizado_em' => agora()];
-    foreach (['nome' => $nome, 'condominio' => $cond, 'unidade' => $un] as $c => $x) if ($x !== '') $m[$c] = $x;
+    foreach (['nome' => $nome, 'condominio' => $cond, 'unidade' => $un, 'setor' => $setor] as $c => $x) if ($x !== '') $m[$c] = $x;
     if ($sit === 'equipe') $m['status'] = 'Equipe';
     altera('conversas', $v, $m);
   });
