@@ -549,6 +549,33 @@ section.s{padding-inline:20px}
 @media(prefers-reduced-motion:reduce){.urgb,.beacon::before,.beacon::after,.osur::after{animation:none}}
 #login .lph .wm small{color:#d2d5d9!important}#login .lph .wm b{color:#fff!important}
 
+/* ===== menu do celular: blocos por assunto ===== */
+.mini,.mbar{display:none}
+@media(max-width:900px){
+.app{display:block}.app>.side{display:none}.ini .mini{display:block;min-height:100vh;background:var(--bg)}.ini .mainp{display:none}
+.mainp .mbar{position:sticky;top:0;z-index:15;margin:0 -16px}#ptitle,#av{display:none}.ptopbar input{width:100%}
+.mhero .brand{display:flex;color:#fff;margin:0 0 12px;gap:10px}.mhero .brand .mk{height:34px!important}.mhero .brand b{font:600 13px Montserrat,Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}.mhero .avatar{margin-left:auto}
+.murg{display:flex;align-items:center;gap:10px;width:calc(100% - 28px);min-height:48px;margin:0 14px 12px;padding:8px 14px;border:0;border-radius:12px;background:#fdecee;color:#a00d18;font-weight:700;font-size:15px;text-align:left;box-shadow:0 6px 18px -10px rgba(2,37,65,.5)}.murg span:last-child{margin-left:auto;text-decoration:underline}
+#painel.ini:not([hidden])~#fab{display:none}
+.mpe{display:flex;justify-content:center;flex-wrap:wrap;gap:0 10px;padding:14px 14px 24px}.mpe a,.mpe button{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border:0;background:none;color:var(--muted);font-weight:500;font-size:15px}
+.mhero{background:linear-gradient(180deg,rgba(2,37,65,.8),rgba(2,37,65,.94)),#022541 url(img/skyline.jpg?v=3) 50% 60%/cover;color:#fff;padding:16px 16px 46px}
+.mhero h1{font-size:22px;font-weight:800;letter-spacing:-.01em;color:#fff;margin:0}.mhero p{color:#d2d9e0;font-size:15px;margin:3px 0 0}
+.mup{margin-top:-30px;position:relative}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 14px}
+.mini a,.mbar a{text-decoration:none}
+.mini svg,.mbar svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mblk{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:172px;padding:16px;border-radius:20px;color:#fff;background:#022541;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mblk svg{width:38px;height:38px}.mblk b{font:800 19px/1.15 Manrope,Inter,sans-serif;margin-top:auto;padding-top:14px;max-width:100%;overflow-wrap:anywhere}.mblk small{font-size:13.5px;line-height:1.35;margin-top:5px;color:inherit;opacity:.9}
+.mblk:nth-child(4n+2){background:#1f5c85}.mblk:nth-child(4n+3){background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.mblk:nth-child(4n){background:#c9d0d7;color:#022541}
+.mblk:last-child:nth-child(odd){grid-column:1/-1;min-height:128px}
+.mtile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:138px;padding:12px 6px;border-radius:18px;background:var(--card);color:var(--ink);font-weight:600;font-size:16px;line-height:1.2;text-align:center;box-shadow:0 0 0 1px var(--line),0 8px 18px -12px rgba(2,37,65,.35)}
+.mtile i{width:56px;height:56px;border-radius:15px;background:#013a5e;color:#fff;display:grid;place-items:center}.mtile svg{width:30px;height:30px}
+.mnum{position:absolute;top:10px;right:10px;min-width:24px;height:24px;border-radius:12px;padding:0 7px;background:#b8251a;color:#fff;font-weight:700;font-size:13px;line-height:24px;text-align:center}
+.mbar{display:flex;align-items:center;gap:10px;background:#022541;color:#fff;padding:8px 12px;min-height:60px}
+.mbar a{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 8px;border-radius:10px;background:rgba(255,255,255,.13);color:#fff;font-weight:600;font-size:15px;white-space:nowrap}.mbar svg{width:20px;height:20px}
+.mbar h1,.mbar b{font:800 19px/1.15 Manrope,Inter,sans-serif;color:#fff;margin:0}.mbar+.mgrid{padding-top:16px;padding-bottom:28px}
+}
+
 /* celular: número ao lado do título nos diferenciais; rodapé com Serviços e Institucional lado a lado */
 @media(max-width:560px){
 #diferenciais .difs>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:baseline;padding:22px 0 18px!important}
@@ -820,7 +847,9 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
       <button type="button" id="pwbtn">Meus dados</button><button type="button" id="logout">Sair</button>
     </div>
   </aside>
+  <nav class="mini" id="mini" aria-label="Menu do painel"></nav>
   <div class="mainp">
+   <div class="mbar"><a id="mback" href="#painel"></a><h1 id="mtit"></h1></div>
     <div class="ptopbar"><h1 id="ptitle">Painel</h1><button type="button" id="urgb" class="urgb" hidden><span class="beacon" aria-hidden="true"></span><span id="urgt"></span></button><input id="q" type="search" placeholder="Buscar morador, OS, condomínio" aria-label="Buscar"><span class="avatar" id="av">A</span></div>
     <div id="pv"></div>
   </div>
@@ -1149,7 +1178,7 @@ $("mic").onclick=()=>{if(!dict)return;if($("mic").classList.contains("on")){dict
 const ICON={reclamacoes:'<path d="M4 5h16v11H10l-5 4v-4H4zM12 8v3M12 13.5v.5"/>',aplicativos:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',limpeza:'<path d="M14 3l-5 9M6 12h8l2 9H4zM8 21v-4M12 21v-4"/><path d="M19 4v4M17 6h4"/>',financeiro:'<path d="M3 7h18v12H3zM3 11h18M7 15h4"/>',seguranca:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',geral:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',conversas:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',os:'<path d="M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"/>',moradores:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/>',condominios:'<path d="M4 21V5l8-3v19M12 21h8V9l-8-2M8 8v1M8 12v1M8 16v1M16 12v1M16 16v1"/>',servicos:'<path d="M14 7l3-3 3 3-3 3zM4 20l9-9M7 4a3 3 0 0 0 4 4L4 15l2 2 7-7a3 3 0 0 0 4 4"/>',equipe:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',assistente:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h0M15 13h0"/>'};
 const PRS=["Baixa","Média","Alta","Urgente"];
 let q="",fs="",fr="",fp="",drawerOS=null;
-document.addEventListener("click",e=>{if(e.target.closest("#urgb")){fp="Urgente";if(location.hash==="#painel-os")renderPainel();else location.hash="painel-os"}});
+document.addEventListener("click",e=>{if(e.target.closest("#urgb,[data-urg]")){fp="Urgente";if(location.hash==="#painel-os")renderPainel();else location.hash="painel-os"}});
 const now=()=>new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const has=(...xs)=>!q||xs.some(x=>norm(x||"").includes(norm(q)));
 const late=o=>o.d&&o.st!=="Concluída"&&o.d<hoje();
@@ -1168,11 +1197,25 @@ $("role").onchange=()=>{role=$("role").value;const t=PAPEIS[role].tabs;if(!t.inc
 $("q").oninput=()=>{q=$("q").value;renderPainel()};
 function canSee(o){const s=PAPEIS[role].setor;return !s||o.s===s||o.setor===s}
 
+/* menu do celular: #painel mostra os blocos, #painel-menu-<assunto> mostra os itens do bloco */
+const GRUPOS=[["atendimento","Atendimento","conversas",["conversas","os","reclamacoes","moradores"]],["condominios","Condomínios","condominios",["condominios","limpeza","servicos"]],["gestao","Gestão","financeiro",["geral","financeiro","equipe"]],["sistema","Sistema","seguranca",["aplicativos","assistente","seguranca"]]];
+function renderMenu(cn,nu,me){
+  const T=PAPEIS[role].tabs,h=location.hash.slice(1),G=GRUPOS.map(([k,n,ic,ts])=>({k,n,ic,ts:ts.filter(t=>T.includes(t))})).filter(g=>g.ts.length);
+  const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,num=n=>n?`<span class="mnum">${n}</span>`:"",seta=svg('<path d="M15 5l-7 7 7 7"/>'),grade=svg('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>');
+  const item=t=>`<a class="mtile" href="#painel-${t}"><i>${svg(ICON[t])}</i>${TABS[t]}${num(cn[t])}</a>`;
+  const direto=T.length<=4; // quem tem poucos itens vê os quadradinhos sem passar pelos blocos
+  const g=G.find(g=>h==="painel-menu-"+g.k&&g.ts.length>1&&!direto),pai=!direto&&G.find(g=>g.ts.includes(tab)&&g.ts.length>1);
+  $("painel").classList.toggle("ini",h==="painel"||!!g||h.startsWith("painel-menu"));
+  $("mback").href=pai?"#painel-menu-"+pai.k:"#painel";$("mback").innerHTML=pai?seta+pai.n:grade+"Menu";$("mtit").textContent=TABS[tab];
+  $("mini").innerHTML=g?`<div class="mbar"><a href="#painel">${grade}Menu</a><h1>${g.n}</h1></div><div class="mgrid">${g.ts.map(item).join("")}</div>`
+   :`<div class="mhero"><div class="brand"><img class="mk" src="img/logo-mm-claro.png?v=3" alt="" width="228" height="150"><b>MM Administração</b></div><h1>Olá${me?", "+esc(me.n.split(" ")[0]):""}!</h1><p>O que você quer abrir?</p></div><div class="mup">${nu?`<button type="button" class="murg" data-urg><span class="beacon" aria-hidden="true"></span><span>${nu} OS urgente${nu>1?"s":""}</span><span>Abrir</span></button>`:""}<div class="mgrid">${direto?T.map(item).join(""):G.map(g=>g.ts.length>1?`<a class="mblk" href="#painel-menu-${g.k}">${svg(ICON[g.ic])}${num(g.ts.reduce((n,t)=>n+(cn[t]||0),0))}<b>${g.n}</b><small>${g.ts.map(t=>TABS[t]).join(", ")}</small></a>`:`<a class="mblk" href="#painel-${g.ts[0]}">${svg(ICON[g.ts[0]])}${num(cn[g.ts[0]])}<b>${TABS[g.ts[0]]}</b></a>`).join("")}</div></div><div class="mpe"><button type="button" data-mpe="pwbtn">Meus dados</button><a href="#site">Ver o site</a><button type="button" data-mpe="logout">Sair</button></div>`;
+}
+$("mini").addEventListener("click",e=>{const b=e.target.closest("[data-mpe]");if(b)$(b.dataset.mpe).click()});
 function renderPainel(){
   const P=PAPEIS[role],cn=counts();
   $("pnav").innerHTML=P.tabs.map(t=>`<a href="#painel-${t}" ${t===tab?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[t]}</svg>${TABS[t]}${cn[t]?`<span class="cnt">${cn[t]}</span>`:""}</a>`).join("");
   $("ptitle").textContent=TABS[tab];
-  {const nu=st.os.filter(o=>o.pr==="Urgente"&&o.st!=="Concluída"&&(!P.setor||o.s===P.setor)).length;$("urgb").hidden=!nu;$("urgt").textContent=nu?`Atenção: ${nu} OS urgente${nu>1?"s":""}`:"";}
+  {const nu=st.os.filter(o=>o.pr==="Urgente"&&o.st!=="Concluída"&&(!P.setor||o.s===P.setor)).length;$("urgb").hidden=!nu;$("urgt").textContent=nu?`Atenção: ${nu} OS urgente${nu>1?"s":""}`:"";renderMenu(cn,nu,ME())}
   const me=ME();$("av").textContent=me&&me.f?"":(me?me.n:P.n)[0];$("av").style.backgroundImage=me&&me.f?`url(${me.f})`:"";$("av").title=(me?me.n+" · ":"")+P.n;
   const f={geral:vGeral,conversas:vConv,os:vOS,moradores:vMor,condominios:vCond,servicos:vServ,equipe:vEquipe,assistente:vAssist,seguranca:vSeg,financeiro:()=>window.FIN?FIN.view():"",limpeza:()=>window.LIMP?LIMP.view():"",aplicativos:()=>window.APPS?APPS.view():"",reclamacoes:()=>window.RECL?RECL.view():""}[tab];
   $("pv").innerHTML=f();
@@ -1482,7 +1525,7 @@ $("pwf").onsubmit=e=>{e.preventDefault();const me=__pw.ME();if(!me)return;
 <script src="limpeza/painel.js?v=3"></script>
 <script src="reclamacoes/painel.js?v=1"></script>
 <script src="aplicativos/lista.js?v=2"></script>
-<script src="aplicativos/painel.js?v=3"></script>
+<script src="aplicativos/painel.js?v=4"></script>
 <script src="aplicativos/instalar.js?v=1" data-app="administrador"></script>
 <script src="financeiro/comum.js"></script>
 <script src="financeiro/painel.js"></script>
