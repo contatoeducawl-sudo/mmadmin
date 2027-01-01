@@ -1,0 +1,87 @@
+<?php
+declare(strict_types=1);
+/* Motor do atendimento: o mesmo para o "Resolva agora" do site e para o WhatsApp (BotConversa). */
+const W_COMUNS = ['condominio','edificio','residencial','predio','one','my','nex','next','alto','vila','de','do','da','dos','das','e','by','you','sp','sao','paulo'];
+const W_VAZIAS = ['para','como','qual','quais','quando','onde','quem','que','porque','pode','posso','podem','tem','temos','ter','fazer','faco','quero','queria','gostaria','preciso','saber','sobre','meu','minha','meus','minhas','seu','sua','uma','uns','umas','com','sem','por','favor','bom','boa','dia','tarde','noite','ola','oi','obrigado','obrigada','voces','voce','aqui','isso','esse','essa','este','esta','dos','das','nos','nas','ate','mais','muito','algum','alguma','ser','sao','foi','esta','estou','condominio','predio','apartamento','apto','unidade','informacao','duvida','funciona','permitido'];
+const W_SINONIMOS = ['cachorro'=>'animais','cachorra'=>'animais','gato'=>'animais','pet'=>'animais','pets'=>'animais','animal'=>'animais','barulho'=>'silencio','som'=>'silencio','reforma'=>'obras','reformar'=>'obras','obra'=>'obras','festa'=>'salao','vaga'=>'garagem','carro'=>'garagem','academia'=>'academia','horarios'=>'horario'];
+
+function w_norm(string $s): string {
+  $s = mb_strtolower($s); $s = strtr($s, ['á'=>'a','à'=>'a','â'=>'a','ã'=>'a','ä'=>'a','é'=>'e','ê'=>'e','è'=>'e','í'=>'i','ì'=>'i','ó'=>'o','ô'=>'o','õ'=>'o','ö'=>'o','ú'=>'u','ü'=>'u','ç'=>'c','ñ'=>'n']);
+  return trim((string)preg_replace('/[^a-z0-9]+/', ' ', $s));
+}
+function w_igual(string $a, string $b): bool {   // aceita erro pequeno de digitação
+  if ($a === $b) return true; $n = min(strlen($a), strlen($b));
+  return $n >= 5 && levenshtein($a, $b) <= ($n >= 8 ? 2 : 1);
+}
+/* condomínios que estão no atendimento: a chave "No atendimento" do painel grava dados.fluxo = false para tirar */
+function w_ativo(array $c): bool { return (json_decode($c['dados'] ?? '{}')->fluxo ?? true) !== false; }
+function w_condominios(): array { return linhas('SELECT id, nome, bairro, dados FROM condominios ORDER BY nome'); }
+/* só devolve um condomínio quando não há dúvida de qual é. Procura em todos, para um prédio desativado nunca virar outro parecido */
+function w_condominio(string $dito): ?array { $c = w_achar($dito); return $c && w_ativo($c) ? $c : null; }
+function w_achar(string $dito): ?array {
+  $p = array_values(array_unique(array_filter(explode(' ', w_norm($dito))))); if (!$p) return null;
+  $cs = w_condominios(); $nota = [];
+  foreach ($cs as $i => $c) {
+    if (w_norm($c['nome']) === implode(' ', $p)) return $c;
+    $n = 0.0; $forte = false;
+    foreach ($p as $w) foreach (array_unique(explode(' ', w_norm($c['nome'] . ' ' . $c['bairro']))) as $t) if (w_igual($w, $t)) { $comum = in_array($t, W_COMUNS, true); $n += $comum ? .3 : 1; $forte = $forte || !$comum; break; }
+    if ($forte) $nota[$i] = $n;
+  }
+  if (!$nota) return null;
+  arsort($nota); $k = array_keys($nota); if (count($k) > 1 && $nota[$k[0]] - $nota[$k[1]] < .25) return null;
+  return $cs[$k[0]];
+}
+function w_termos(string $q): array {
+  $t = []; foreach (explode(' ', w_norm($q)) as $w) { $w = W_SINONIMOS[$w] ?? $w; if (strlen($w) > 3 && !in_array($w, W_VAZIAS, true)) $t[substr($w, 0, 6)] = true; }
+  return array_map('strval', array_keys($t));
+}
+/* trecho do documento do próprio condomínio: precisa bater em duas palavras da pergunta, contando o título */
+function w_documento(string $cond, string $q): ?array {
+  return w_trecho(linhas('SELECT titulo, texto FROM documentos WHERE condominio_id = ? ORDER BY ordem, id', [$cond]), $q);
+}
+function w_trecho(array $docs, string $q, int $min = 1): ?array {
+  $ts = w_termos($q); if (!$ts) return null; $melhor = null; $nota = 0.0;
+  foreach ($docs as $d)
+    foreach (preg_split('/\R+/', $d['texto']) as $par) {
+      $par = trim($par); if (mb_strlen($par) < 25) continue;
+      $n = ' ' . w_norm($par); $cab = preg_match('/^([^:.]{3,60}):/u', $par, $x) ? ' ' . w_norm($x[1]) : ''; $s = 0; $dif = 0;
+      foreach ($ts as $t) { if (str_contains($n, ' ' . $t)) { $s++; $dif++; } if ($cab !== '' && str_contains($cab, ' ' . $t)) $s++; }   // o assunto no começo do parágrafo vale em dobro
+      if ($s >= 2 && $dif >= $min && $dif / count($ts) >= .3 && $s > $nota) { $nota = $s; $melhor = ['titulo' => $d['titulo'], 'texto' => mb_strlen($par) > 900 ? mb_substr($par, 0, 900) . '...' : $par]; }
+    }
+  return $melhor;
+}
+function w_pronta(string $q, string $nome, string $cond): ?string {
+  $l = json_decode((string)valor("SELECT valor FROM config WHERE chave = 'respostas'")); if (!is_array($l)) return null;
+  $n = ' ' . w_norm($q) . ' '; $m = null; $nota = 0;
+  foreach ($l as $r) { if (!is_object($r)) continue; $s = 0; foreach (explode(',', tx($r, 'p') ?? '') as $t) { $t = w_norm($t); if ($t !== '' && (str_contains($n, " $t ") || str_contains($n, " {$t}s "))) $s++; } if ($s > $nota) { $nota = $s; $m = tx($r, 'x'); } }
+  if ($m === null) return null;
+  $m = $nome !== '' ? str_ireplace('{nome}', $nome, $m) : (string)preg_replace(['/^\s*\{nome\}\s*,\s*/iu', '/,?\s*\{nome\}/iu'], '', $m);
+  return trim(str_ireplace(['{condominio}', '{condomínio}', '{atendente}'], [$cond !== '' ? $cond : 'seu condomínio', $cond !== '' ? $cond : 'seu condomínio', 'a equipe'], $m));
+}
+/* a mesma resposta para o site e para o WhatsApp: emergência, documentos do prédio, regra geral, resposta pronta, equipe */
+function w_responder(?array $c, string $q, string $nome): array {
+  $eq = fn(string $r) => ['situacao' => 'equipe', 'resposta' => $r, 'fonte' => ''];
+  if (preg_match('/ (incendio|fogo|fumaca|gas|socorro|desabamento|desmaiou|infarto)( |$)|pres[oa] no elevador/', ' ' . w_norm($q)))
+    return $eq('Se houver risco para alguém, ligue agora para os Bombeiros (193) ou para o SAMU (192) e avise a portaria. Já estou passando a sua mensagem para a nossa equipe.');
+  if ($c && ($d = w_documento($c['id'], $q))) return ['situacao' => 'respondido', 'resposta' => $d['texto'], 'fonte' => $d['titulo'] . ', ' . $c['nome']];
+  if ($x = w_pronta($q, $nome, $c['nome'] ?? '')) return $eq($x);
+  $g = array_map(fn($b) => ['titulo' => $b['t'], 'texto' => $b['x']], json_decode((string)file_get_contents(__DIR__ . '/base-geral.json'), true));
+  if ($d = w_trecho([$g[0]], $q, 2)) return ['situacao' => 'respondido', 'resposta' => 'Pela regra geral da lei: ' . $d['texto'] . ' O regulamento do seu prédio pode trazer detalhes.', 'fonte' => $d['titulo']];
+  return $eq(($nome !== '' ? "$nome, não" : 'Não') . ' encontrei essa informação por aqui. Vou passar para a nossa equipe.');
+}
+/* chamada pelo "Resolva agora" do site */
+function f_atendimento_responder(object $a): array {
+  $c = null; foreach (w_condominios() as $x) if ($x['nome'] === tx($a, 'p_cond') && w_ativo($x)) $c = $x;
+  return w_responder($c, limpo(tx($a, 'p_pergunta'), 2000), explode(' ', limpo(tx($a, 'p_nome'), 80))[0]);
+}
+function w_guardar(string $fone, string $nome, string $cond, string $un, string $sit, array $novas): void {
+  $id = 'w' . $fone . '-' . hojeSP('Ym');      // uma conversa por telefone e mês; este formato não aceita mensagens pelo site
+  junto(function () use ($id, $nome, $cond, $un, $sit, $novas) {
+    $v = uma('SELECT * FROM conversas WHERE id = ? FOR UPDATE', [$id]);
+    if (!$v) { nova('conversas', ['id' => $id, 'nome' => $nome, 'condominio' => $cond, 'unidade' => $un, 'status' => $sit === 'equipe' ? 'Equipe' : 'IA', 'mensagens' => js($novas), 'atualizado_em' => agora()]); return; }
+    $m = ['mensagens' => js([...(json_decode($v['mensagens'] ?? '[]') ?: []), ...$novas]), 'atualizado_em' => agora()];
+    foreach (['nome' => $nome, 'condominio' => $cond, 'unidade' => $un] as $c => $x) if ($x !== '') $m[$c] = $x;
+    if ($sit === 'equipe') $m['status'] = 'Equipe';
+    altera('conversas', $v, $m);
+  });
+}
