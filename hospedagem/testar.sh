@@ -1,10 +1,10 @@
 #!/bin/bash
 # Só ANTES de o portal entrar no ar. Roda uma vez no servidor, pela tarefa agendada: esvazia o banco novo, testa a API com dados
 # inventados, esvazia de novo e traz outra vez a cópia dos dados do banco anterior (migrar.php).
-# Uso: testar.sh <endereço da api/>     Para repetir: apagar a pasta mm-privado/teste-feito
+# Uso: testar.sh <endereço da api/> <número da rodada>     Cada número roda uma vez só.
 aqui="$(cd "$(dirname "$0")" && pwd)"; cd "$aqui/../../mm-privado" || exit 1
 [ -e no-ar ] && { echo "portal no ar: teste recusado"; exit 1; }
-mkdir teste-feito 2>/dev/null || { cat teste-saida.txt; exit 0; }
+mkdir "teste-feito-${2:-1}" 2>/dev/null || { cat teste-saida.txt; exit 0; }
 zera() { /usr/bin/php -r 'require "../public_html/api/nucleo.php"; bd()->exec("SET FOREIGN_KEY_CHECKS=0"); foreach(linhas("SHOW TABLES") as $t) bd()->exec("DROP TABLE `".reset($t)."`");'
   rm -rf arquivos/financeiro arquivos/limpeza; /usr/bin/php "$aqui/instalar.php" | tail -1; }
 { zera
