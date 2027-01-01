@@ -1,0 +1,5 @@
+# Só estes dois arquivos respondem; o resto é código interno
+RewriteEngine On
+# (rotina.php só roda pela tarefa agendada)
+RewriteRule ^(index\.php|arquivo\.php)?$ - [L]
+RewriteRule ^ - [R=404,L]
