@@ -8,6 +8,7 @@
 
 /* Números do topo: giram até parar */
 .giro{display:inline-flex;height:1em;line-height:1;overflow:hidden;vertical-align:top}
+#site .hfacts .giro{font-size:inherit;color:inherit}
 .giro i{display:block;font-style:normal;transform:translateY(calc(var(--n)*-1em));transition:transform 1.5s cubic-bezier(.2,.9,.25,1)}
 .giro i u{display:block;height:1em;line-height:1;text-decoration:none}
 .giro.zero i{transform:none}
@@ -47,6 +48,7 @@
 .rx.corre .predio{animation:rxp 1.9s cubic-bezier(.45,0,.3,1) both}
 .rx.espera .predio,.rx.espera .marca,.rx.espera .pino{opacity:0}
 .rx .pino{transition:opacity .4s}.rx .marca{transition-property:x,y,width,height,opacity}
+.rx.corre .marca,.rx.corre .pino{transition-delay:1.4s}
 @keyframes rxf{0%{transform:translateY(-60px);opacity:1}90%{opacity:1}100%{transform:translateY(610px);opacity:0}}
 @keyframes rxp{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 .rxt{display:flex;flex-wrap:wrap;gap:8px}
