@@ -2,7 +2,7 @@
    Os arquivos são SVG com CSS, guardados aqui: não dependem do SVGator nem de outro site. */
 (function(){
   var calmo=matchMedia("(prefers-reduced-motion:reduce)"),base=(document.currentScript.src||"animacoes/").replace(/[^/]*$/,""),guarda={};
-  function texto(nome){return guarda[nome]||(guarda[nome]=fetch(base+nome+".svg?v=1").then(function(r){if(!r.ok)throw 0;return r.text()}))}
+  function texto(nome){return guarda[nome]||(guarda[nome]=fetch(base+nome+".svg?v=2").then(function(r){if(!r.ok)throw 0;return r.text()}))}
   function monta(el){
     return texto(el.dataset.ani).then(function(t){
       var svg=new DOMParser().parseFromString(t,"image/svg+xml").documentElement;
@@ -35,6 +35,17 @@
     if(!calmo.matches){S.forEach(function(s,i){t.push(setTimeout(function(){acende(i)},T[i]))});t.push(setTimeout(function(){acende(-1)},T[4]+600))}
     S.forEach(function(s,i){["mouseenter","click"].forEach(function(ev){s.addEventListener(ev,function(){if(s.classList.contains("on")&&ev==="click")return;limpa();acende(i);p.toca(T[i],T[i+1])})});
       s.addEventListener("mouseleave",function(){limpa();acende(-1);p.vai(p.fim)})});
+  }
+  /* Entrada suave das seções */
+  if(!calmo.matches&&window.IntersectionObserver){
+    var ver=new IntersectionObserver(function(e){e.forEach(function(x){if(!x.isIntersecting&&x.boundingClientRect.top>0)return;ver.unobserve(x.target);x.target.classList.add("visto");
+      setTimeout(function(){x.target.classList.remove("surge","visto","foto");x.target.style.removeProperty("--d")},1700)})},{rootMargin:"0px 0px -8% 0px"});
+    [].forEach.call(document.querySelectorAll("#site section.s h2,#site .band h2,.difs>div,.tl>li,#atendimento .steps>div,#morador .quick,#site .split>img,#site .split>div"),function(el){
+      if(el.closest("[hidden]:not(#site)")||el.getBoundingClientRect().top<innerHeight)return;
+      el.classList.add("surge");if(el.tagName==="IMG")el.classList.add("foto");
+      if(!/^(H2|IMG)$/.test(el.tagName)&&innerWidth>860)el.style.setProperty("--d",Math.min([].indexOf.call(el.parentNode.children,el),4)*110+"ms");
+      ver.observe(el);
+    });
   }
   /* Formulário de proposta: visto animado junto do aviso */
   window.aniEnviado=function(aviso){var s=document.createElement("span");s.className="ani";s.dataset.ani="enviado";aviso.prepend(s);monta(s).then(function(p){p.toca()}).catch(function(){s.remove()})};

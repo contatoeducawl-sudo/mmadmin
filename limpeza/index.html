@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://owkrmspsecirmoovuzeo.supabase.co; connect-src 'self' data: https://owkrmspsecirmoovuzeo.supabase.co wss://owkrmspsecirmoovuzeo.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -15,12 +15,12 @@
 <meta name="apple-mobile-web-app-title" content="Limpeza MM" id="nomeap">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="limpeza.css?v=3">
+<link rel="stylesheet" href="limpeza.css?v=4">
 </head>
 <body>
 <header class="top">
  <a class="logo" href="#inicio" aria-label="MM Administração, limpeza"><img class="cla" src="../img/logo-mm.png?v=3" alt=""><img class="esc" src="../img/logo-mm-claro.png?v=3" alt=""><span class="lw"><b>MM Administração</b><small>Controle da limpeza</small></span></a>
- <nav class="modes" id="modes" aria-label="Área" hidden><a href="#adm/painel" data-m="adm">Painel</a><a href="#eq/hoje" data-m="eq">Equipe</a><a href="#zl/conf" data-m="zl">Conferir</a></nav>
+ <nav class="modes" id="modes" aria-label="Área" hidden><a href="#adm" data-m="adm">Painel</a><a href="#eq/hoje" data-m="eq">Equipe</a><a href="#zl/conf" data-m="zl">Conferir</a></nav>
  <span id="who"></span>
 </header>
 <nav class="volta" id="volta" aria-label="Voltar ao portal" hidden><a href="../#painel">← Painel geral</a><a href="../#painel-limpeza">Todos os condomínios</a><b id="vcond"></b></nav>
@@ -30,10 +30,10 @@
 <div id="toast" role="status" hidden></div>
 <noscript>Ligue o JavaScript do navegador para usar esta página.</noscript>
 <script src="../vendor/protecao.js"></script>
-<script src="../vendor/supabase.js"></script>
+<script src="../vendor/banco.js"></script>
 <script src="../vendor/qrcode.min.js"></script>
 <script src="../vendor/jspdf.umd.min.js"></script>
-<script src="nuvem.js?v=6"></script>
-<script src="app.js?v=7"></script>
+<script src="nuvem.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

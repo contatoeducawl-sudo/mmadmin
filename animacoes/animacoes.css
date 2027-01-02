@@ -1,14 +1,14 @@
 /* Animações do site (feitas no SVGator, arquivos em animacoes/*.svg) */
 .ani{display:block;line-height:0}
-#site .ani>svg{display:block!important;width:100%;height:auto;padding:0;margin:0;background:none;border-radius:0;overflow:visible}
+#site .ani>svg{display:block!important;width:100%;height:auto;padding:0;margin:0;background:none;border-radius:0;overflow:visible;fill:#000;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
 /* Como funciona: um desenho por etapa */
 .tl .ani{width:min(100%,210px);aspect-ratio:20/13;margin:0 0 14px -12px}
-.tl::before{top:226px}
-@media(min-width:861px) and (max-width:1000px){.tl .ani{width:176px}.tl::before{top:204px}}
+.tl::before{top:222px}
+@media(min-width:861px) and (max-width:1000px){.tl .ani{width:176px}.tl::before{top:200px}}
 @media(max-width:860px){.tl::before{top:0}.tl .ani{width:190px;margin:0 0 6px -10px}}
 /* Por que a MM: ícone no canto de cada coluna */
 #diferenciais .ani{position:absolute;top:22px;right:28px;width:60px;height:60px}
-@media(max-width:560px){#diferenciais .ani{top:16px;right:0;width:46px;height:46px}#diferenciais .difs b{padding-right:58px}}
+@media(max-width:560px){#diferenciais .ani{top:10px;right:0;width:38px;height:38px}#diferenciais .difs b{padding-right:50px}}
 /* Para os moradores: conversa no celular */
 .atd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px 48px;align-items:center}
 .atd .ani{width:100%;max-width:440px;aspect-ratio:22/15;justify-self:center}
@@ -25,3 +25,21 @@
 /* Modo escuro: o azul-petróleo vira claro para não sumir no fundo */
 :root[data-theme=dark] #diferenciais .ani [stroke="#013a5e"]{stroke:#cfe0ef}
 :root[data-theme=dark] #diferenciais .ani [fill="#013a5e"]{fill:#cfe0ef}
+/* no escuro, o contorno do telefone some no fundo azul */
+:root[data-theme=dark] .atd .ani [width="148"][fill="#022541"]{stroke:#8fa9bf;stroke-width:2}
+:root[data-theme=dark] .atd .ani [fill="#e7ebef"]:is(ellipse,circle){fill:#0a3d60}
+/* Entrada suave: só no que ainda está abaixo da tela, uma vez, e só quando o script está ativo */
+.surge{opacity:0;transform:translateY(22px)}
+.surge.visto{opacity:1;transform:none;transition:opacity .6s ease-out,transform .7s cubic-bezier(.23,1,.32,1);transition-delay:var(--d,0ms)}
+.surge.foto{opacity:1;transform:none;clip-path:inset(0 0 100% 0)}
+.surge.foto.visto{clip-path:inset(0);transition:clip-path 1s cubic-bezier(.23,1,.32,1)}
+#atendimento h2{text-wrap:balance}
+@media(prefers-reduced-motion:no-preference){
+ .hero .eyebrow,.hero h1,.hero h1~p,.hero h1~.row,.hfacts>div{animation:entra .8s cubic-bezier(.23,1,.32,1) both}
+ .hero h1{animation-delay:.1s}.hero h1~p{animation-delay:.2s}.hero h1~.row{animation-delay:.3s}
+ .hfacts>div{animation-delay:.45s}.hfacts>div:nth-child(2){animation-delay:.6s}.hfacts>div:nth-child(3){animation-delay:.75s}
+}
+@keyframes entra{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){#morador .quick{transition:transform .25s,box-shadow .25s}#morador .quick:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(2,37,65,.14)}}
+@media(prefers-reduced-motion:reduce){.surge,.surge.foto{opacity:1;transform:none;clip-path:none}}
+@media print{.surge,.surge.foto{opacity:1;transform:none;clip-path:none}}

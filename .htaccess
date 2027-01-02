@@ -1,0 +1,32 @@
+# Regras do site na Hostinger (o GitHub Pages ignora este arquivo)
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset utf-8
+AddType application/manifest+json .webmanifest
+AddType application/vnd.android.package-archive .apk
+
+RewriteEngine On
+# Arquivos do projeto que nunca devem abrir no site
+RewriteRule ^(supabase|hospedagem|android)(/|$) - [R=404,L]
+RewriteRule ^(README\.md|CLAUDE\.md|CNAME|_config\.yml)$ - [R=404,L]
+# Arquivos e pastas ocultos (.git, .github...), menos a validação do certificado https
+RewriteRule (^|/)\.(?!well-known(/|$)) - [R=404,L]
+# Endereço sem www vai para o www (o https é forçado no painel da Hostinger)
+RewriteCond %{HTTP_HOST} ^mmadministracao\.com\.br$ [NC]
+RewriteRule ^(.*)$ https://www.mmadministracao.com.br/$1 [R=301,L]
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Páginas e códigos: sempre conferir se há versão nova. Imagens: 1 dia.
+  <FilesMatch "\.(html|js|css|txt|json|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(png|jpe?g|svg|webp|ico)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  # Endereço provisório de teste da Hostinger não deve aparecer no Google
+  SetEnvIfNoCase Host "\.hostingersite\.com$" PROVISORIO
+  Header always set X-Robots-Tag "noindex, nofollow" env=PROVISORIO
+</IfModule>

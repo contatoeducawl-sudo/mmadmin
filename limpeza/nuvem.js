@@ -1,11 +1,10 @@
 'use strict';
-/* Liga o monitoramento da limpeza ao banco do portal (Supabase). Todas as leituras e gravações passam pelas
-   funções limpeza_* do banco (supabase/v13-limpeza.sql), que conferem o que cada pessoa pode fazer.
+/* Liga o monitoramento da limpeza ao banco do portal (pasta api/). Todas as leituras e gravações passam pelas
+   funções limpeza_* do banco (api/limpeza.php), que conferem o que cada pessoa pode fazer.
    Entram aqui: a equipe da MM, com o mesmo login do portal; o zelador e a equipe de limpeza, por link; e o morador, pelo QR Code. */
 const NV=(()=>{
- const URL_='https://owkrmspsecirmoovuzeo.supabase.co',KEY_='sb_publishable_sJZC2ygD0_LiVXUp1n_nRA_Dmd7LiED';
- const biblio=window.supabase,sbMM=biblio&&biblio.createClient(URL_,KEY_),                                   // sessão do portal
-  sbLink=biblio&&biblio.createClient(URL_,KEY_,{auth:{storageKey:'mm-limpeza-acesso'}});                     // sessão de quem entrou por link
+ const biblio=window.supabase,sbMM=biblio&&biblio.createClient(),                                   // sessão do portal
+  sbLink=biblio&&biblio.createClient('','',{auth:{storageKey:'mm-limpeza-acesso'}});                     // sessão de quem entrou por link
  let sb=sbMM,eu=null,ver='',kind='',cod='',versao=0,desde='',mm={},app=null,pub=null,pubK='',pubErro='',carregando=true,abrindo=false,erroIni='';
  const base=new Map(),fila=new Map();let enviando=false,avisou=false,espera=null,cheio=false;
  try{ver=sessionStorage.getItem('mm-limpeza.ver')||''}catch(e){}
@@ -115,7 +114,7 @@ const NV=(()=>{
  async function recomecar(){app=null;abrindo=false;try{await situar()}catch(e){erroIni=e.message}render()}
  async function sair(){if(fila.size)await enviar();if(fila.size){toast('Há registros esperando conexão para enviar. Tente sair de novo quando a internet voltar.');return}
   if(sb===sbLink)tkPor('');await sb.auth.signOut({scope:'local'}).catch(()=>{});eu=null;escolher('');if(location.hash==='#entrar')render();else location.hash='#entrar'}
- const casa=()=>!eu?'#entrar':eu.mm&&!ver?'#mm':{admin:'#adm/painel',zelador:'#zl/conf',equipe:'#eq/hoje'}[eu.papel];
+ const casa=()=>!eu?'#entrar':eu.mm&&!ver?'#mm':{admin:'#adm',zelador:'#zl/conf',equipe:'#eq/hoje'}[eu.papel];
  let usado='';
  const NAOVALE='Este link não vale mais. Peça um novo à administração.',FORM=/^([0-9a-f]{20})\.([A-Za-z0-9]{24})$/,mailDe=t=>`limpeza-${t.slice(0,20)}@mmadministracao.com.br`;
  const sessao=async()=>{const {data}=await sbLink.auth.getSession();return data&&data.session};
@@ -134,7 +133,7 @@ const NV=(()=>{
  async function link(id){const p=S.pessoas.find(x=>x.id===id);if(!p)return;
   try{if(fila.size)await enviar();if(fila.size)throw new Error('Espere a conexão voltar para gerar o link.');toast('Gerando o link...');
    const u=sorteia(20,'0123456789abcdef'),s=sorteia(24,'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789');
-   const novo=biblio.createClient(URL_,KEY_,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'mm-limpeza-novo'}});
+   const novo=biblio.createClient('','',{auth:{persistSession:false,autoRefreshToken:false,storageKey:'mm-limpeza-novo'}});
    const r=await novo.auth.signUp({email:`limpeza-${u}@mmadministracao.com.br`,password:s});if(r.error||!r.data.user)throw new Error('Não deu para gerar o link agora. Tente de novo em alguns minutos.');
    await rpc('limpeza_acesso',{p_cond:ver,p_pessoa:id,p_user:r.data.user.id});$('toast').hidden=true;mostrarLink(p,`${BASE()}?app=${p.papel==='zelador'?'zelador':'limpeza'}#entrar/${u}.${s}`)}catch(e){toast(e.message)}}
  function mostrarLink(p,l){const t=`Olá, ${first(p.nome)}! Este é o seu link de autorização do aplicativo ${p.papel==='zelador'?'do zelador':'da limpeza'} (${S.cond.nome}).\n\nToque no link no seu celular e siga os passos para colocar o aplicativo na tela. Se você já baixou o aplicativo, copie o link, abra o aplicativo e toque em Ativar.\n\n${l}\n\nO link é só seu: não passe para ninguém.`;

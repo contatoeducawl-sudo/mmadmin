@@ -1,7 +1,7 @@
 /* Área do condomínio (reembolsos e relatórios) e área da contabilidade (só consulta) */
 (()=>{
 const {esc,real,br,quando,hoje,mesNome,soma,pill}=FC,$=id=>document.getElementById(id),TIPO=document.body.dataset.tipo,COND=TIPO==="condominio";
-const sb=window.supabase.createClient("https://owkrmspsecirmoovuzeo.supabase.co","sb_publishable_sJZC2ygD0_LiVXUp1n_nRA_Dmd7LiED",{auth:{storageKey:"mm-"+TIPO}});
+const sb=window.supabase.createClient("","",{auth:{storageKey:"mm-"+TIPO}});
 let eu=null,D=null,cid="",aba="pagar",sel=new Set(),X={mes:hoje().slice(0,7),cond:""};
 const aviso=t=>{const e=$("aviso");e.textContent=t;e.hidden=false;clearTimeout(aviso.h);aviso.h=setTimeout(()=>e.hidden=true,4000)};
 const dlg=document.createElement("dialog");dlg.className="fd";document.body.appendChild(dlg);dlg.addEventListener("close",()=>dlg.innerHTML="");
