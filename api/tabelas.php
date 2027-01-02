@@ -14,12 +14,12 @@ const COLS = [
   'historico' => ['id'=>'i','tabela'=>'s','operacao'=>'s','antes'=>'j','quem'=>'s','quem_email'=>'s','quando'=>'t'],
   'relatorios' => ['id'=>'i','gerado_em'=>'t','origem'=>'s','dados'=>'j','manter'=>'b'],
   'fin_config' => ['id'=>'i','dados'=>'j'],
-  'fin_condominios' => ['condominio_id'=>'s','valor_mensal'=>'n','dia_vencimento'=>'i','descricao'=>'s','forma'=>'s','emails_reembolso'=>'j','emails_cobranca'=>'j','ativo'=>'b','asaas_cliente'=>'s','entrada'=>'d','indice'=>'s','indice_pct'=>'n','reajuste_em'=>'d','dias_envio'=>'i','atualizado_em'=>'t'],
+  'fin_condominios' => ['condominio_id'=>'s','valor_mensal'=>'n','dia_vencimento'=>'i','descricao'=>'s','forma'=>'s','emails_reembolso'=>'j','emails_cobranca'=>'j','ativo'=>'b','asaas_cliente'=>'s','entrada'=>'d','indice'=>'s','indice_pct'=>'n','reajuste_em'=>'d','dias_envio'=>'i','divisao'=>'j','atualizado_em'=>'t'],
   'fin_reajustes' => ['id'=>'i','condominio_id'=>'s','de'=>'n','para'=>'n','pct'=>'n','indice'=>'s','vale_de'=>'d','quem'=>'s','quando'=>'t'],
   'fin_acessos' => ['id'=>'i','user_id'=>'s','tipo'=>'s','condominio_id'=>'s','nome'=>'s','email'=>'s','ativo'=>'b','criado_em'=>'t'],
   'compras' => ['id'=>'i','condominio_id'=>'s','descricao'=>'s','categoria'=>'s','fornecedor'=>'s','nota_numero'=>'s','valor'=>'n','data_compra'=>'d','forma_pagamento'=>'s','observacao'=>'s','status'=>'s','solicitado_em'=>'t','visto_em'=>'t','email_em'=>'t','email_para'=>'s','email_erro'=>'s','contestacao'=>'s','devolvido_motivo'=>'s','reembolso_forma'=>'s','reembolso_data'=>'d','reembolso_obs'=>'s','informado_em'=>'t','baixa_em'=>'t','baixa_por'=>'s','criado_por'=>'s','criado_por_id'=>'s','criado_em'=>'t'],
   'fin_anexos' => ['id'=>'i','compra_id'=>'i','tipo'=>'s','caminho'=>'s','nome'=>'s','mime'=>'s','tamanho'=>'i','criado_em'=>'t'],
-  'cobrancas' => ['id'=>'i','condominio_id'=>'s','competencia'=>'d','mensal'=>'b','descricao'=>'s','valor'=>'n','vencimento'=>'d','forma'=>'s','status'=>'s','email_em'=>'t','email_para'=>'s','email_erro'=>'s','asaas_id'=>'s','link'=>'s','boleto_url'=>'s','asaas_erro'=>'s','pago_em'=>'d','valor_pago'=>'n','pago_forma'=>'s','recibo_numero'=>'i','recibo_email_em'=>'t','nf_id'=>'s','nf_status'=>'s','nf_numero'=>'s','nf_pdf'=>'s','nf_xml'=>'s','nf_erro'=>'s','nf_email_em'=>'t','lembretes'=>'b','ambiente'=>'s','criado_por'=>'s','criado_em'=>'t'],
+  'cobrancas' => ['id'=>'i','condominio_id'=>'s','competencia'=>'d','mensal'=>'b','descricao'=>'s','valor'=>'n','vencimento'=>'d','forma'=>'s','status'=>'s','email_em'=>'t','email_para'=>'s','email_erro'=>'s','asaas_id'=>'s','link'=>'s','boleto_url'=>'s','asaas_erro'=>'s','pago_em'=>'d','valor_pago'=>'n','pago_forma'=>'s','recibo_numero'=>'i','recibo_email_em'=>'t','nf_id'=>'s','nf_status'=>'s','nf_numero'=>'s','nf_pdf'=>'s','nf_xml'=>'s','nf_erro'=>'s','nf_email_em'=>'t','lembretes'=>'b','ambiente'=>'s','parte'=>'i','criado_por'=>'s','criado_em'=>'t'],
   'fin_relatorios' => ['id'=>'i','condominio_id'=>'s','titulo'=>'s','competencia'=>'d','caminho'=>'s','nome'=>'s','mime'=>'s','tamanho'=>'i','criado_por'=>'s','criado_em'=>'t'],
   'fin_eventos' => ['id'=>'i','compra_id'=>'i','cobranca_id'=>'i','texto'=>'s','quem'=>'s','quando'=>'t'],
   'limpeza_condominios' => ['condominio_id'=>'s','cod'=>'s','versao'=>'i','criado_em'=>'t'],
@@ -175,7 +175,7 @@ function depois(string $t, ?array $v, array $n): void {
   }
   if ($t === 'cobrancas') {
     $id = (int)$n['id'];
-    if (!$v) { evento(null, $id, 'Fatura gerada'); return; }
+    if (!$v) { evento(null, $id, 'Cobrança gerada'); return; }
     if ($n['status'] !== $v['status']) evento(null, $id, match ($n['status']) { 'paga' => 'Pagamento confirmado, recibo nº ' . $n['recibo_numero'], 'cancelada' => 'Cobrança cancelada', 'estornada' => 'Pagamento estornado', default => 'Cobrança reaberta' });
     if ($n['asaas_id'] !== $v['asaas_id'] && $n['asaas_id'] !== null) evento(null, $id, 'Boleto/Pix emitido no Asaas');
     if ($n['nf_status'] !== $v['nf_status'] && $n['nf_status'] !== null) evento(null, $id, match ($n['nf_status']) { 'agendada' => 'Nota fiscal pedida', 'emitida' => 'Nota fiscal emitida' . ($n['nf_numero'] ? ' nº ' . $n['nf_numero'] : ''), 'cancelada' => 'Nota fiscal cancelada', default => 'Nota fiscal com erro: ' . $n['nf_erro'] });
