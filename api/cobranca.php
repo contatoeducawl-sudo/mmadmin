@@ -98,6 +98,7 @@ function cob_muda(string $t, int $id, array $m): array { return junto(function (
 /* cadastro do condomínio, com o que a cobrança e a nota fiscal usam */
 function cob_cond(string $id): array {
   $c = uma('SELECT id, nome, cnpj, endereco, bairro, dados FROM condominios WHERE id = ?', [$id]) ?? throw new Recusa('Condomínio não encontrado.'); $d = json_decode($c['dados'] ?? '{}') ?: new stdClass; unset($c['dados']);
+  if (($r = trim(tx($d, 'ruanf') ?? '')) !== '') { $c['endereco'] = $r; $c['bairro'] = trim(tx($d, 'bairronf') ?? '') ?: $c['bairro']; }   // na Receita o endereço pode ser outro; o do site não muda
   return $c + ['razao' => trim(tx($d, 'razao') ?? '') ?: $c['nome'], 'cep' => preg_replace('/\D/', '', tx($d, 'cep') ?? ''), 'numero' => trim(tx($d, 'numero') ?? ''), 'd' => $d];
 }
 /* a rua sem o número, que vai em campo próprio: "Rua X, 88, Centro" com número 88 vira "Rua X" */
