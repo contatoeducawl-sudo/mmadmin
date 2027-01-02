@@ -14,7 +14,7 @@ try {
   if (strlen($chave) < 32 || !hash_equals($chave, (string)($_SERVER['HTTP_X_MM_CHAVE'] ?? ''))) w_sai(['erro' => 'Chave recusada.'], 403);
   $cru = (string)file_get_contents('php://input', false, null, 0, 20000); $p = json_decode($cru, false, 16);
   // aspas ou quebra de linha na mensagem do morador podem chegar sem tratamento e estragar o JSON: lê os dois campos assim mesmo
-  if (!is_object($p) && preg_match('/"telefone"\s*:\s*"([^"]*)"\s*,\s*"mensagem"\s*:\s*"(.*)"\s*\}\s*$/su', $cru, $x)) $p = (object)['telefone' => $x[1], 'mensagem' => $x[2]];
+  if (!is_object($p) && preg_match('/"telefone"\s*:\s*"([^"]*)"/u', $cru, $x) && preg_match('/"mensagem"\s*:\s*"(.*)"\s*(?:,\s*"telefone"\s*:\s*"[^"]*"\s*)?\}\s*$/su', $cru, $y)) $p = (object)['telefone' => $x[1], 'mensagem' => $y[1]];
   if (!is_object($p)) w_sai(['erro' => 'Dados em formato inválido.'], 400);
   $fone = (string)preg_replace('/\D/', '', tx($p, 'telefone') ?? ''); $q = limpo(tx($p, 'mensagem'), 2000);
   if (!preg_match('/^\d{10,15}$/D', $fone)) w_sai(['erro' => 'Faltou o telefone.'], 400);
