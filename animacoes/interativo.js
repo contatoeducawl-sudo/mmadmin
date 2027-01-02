@@ -1,4 +1,4 @@
-/* Interações do site público: topo que acende, menu que acompanha, Raio-X do condomínio e Monte o seu condomínio.
+/* Interações do site público: topo que acende, menu que acompanha, Raio-X do condomínio (o Monte o seu condomínio fica em monte.js).
    Sem biblioteca e sem nada de fora. Se este arquivo não carregar, o resto do site continua igual. */
 (function(){
   var calmo=matchMedia("(prefers-reduced-motion:reduce)").matches,mouse=matchMedia("(hover:hover) and (pointer:fine)").matches,
@@ -85,35 +85,5 @@
     var svg=$(".corte",rx),J=$$(".j",rx);
     svg.addEventListener("pointermove",vez(function(e){var m=svg.getScreenCTM();if(!m)return;var px=(e.clientX-m.e)/m.a,py=(e.clientY-m.f)/m.d;J.forEach(function(j){var dx=+j.getAttribute("x")+9-px,dy=+j.getAttribute("y")+8-py;if(dx*dx+dy*dy<1500&&!j.__t){j.classList.add("ac");j.__t=setTimeout(function(){j.classList.remove("ac");j.__t=0},900)}})}));
     if(!calmo&&rx.getBoundingClientRect().top>innerHeight){rx.classList.add("espera");aoVer(svg,function(){rx.classList.add("corre");rx.classList.remove("espera");setTimeout(function(){rx.classList.remove("corre")},2000)},.3)}
-  })();
-
-  /* ---- Monte o seu condomínio ---- */
-  var mc=$("#mc");
-  if(mc)(function(){
-    var f=$("form",mc),cena=$(".cena",mc),B=340,A=8.6,t="";
-    for(var i=0;i<6;i++)t+='<g class="t" data-t="'+i+'"><rect y="0" height="300" fill="'+(i%2?"#0d3a5d":"#114669")+'" stroke="#9fb3c6" stroke-width="1.2"/><rect class="w" x="4" y="4" height="290" fill="url(#mcj'+(i%2)+')"/></g>';
-    function jan(id,l){var s="";for(var r=0;r<5;r++)for(var c=0;c<4;c++)s+='<rect x="'+(c*8+1.5)+'" y="'+(r*A+1.5)+'" width="5" height="5.2" fill="'+(l.indexOf(r*4+c)<0?"#2b5f86":"#e0bd78")+'"/>';return'<pattern id="'+id+'" width="32" height="'+5*A+'" patternUnits="userSpaceOnUse">'+s+"</pattern>"}
-    cena.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs>'+jan("mcj0",[1,6,11,12,19])+jan("mcj1",[2,5,8,15,17])+'<clipPath id="mcc"><path d="M-400 0h1400v'+B+'h-1400z"/></clipPath></defs><g class="zoom"><g clip-path="url(#mcc)">'+t+'</g></g><path d="M-400 '+B+'h1400v80h-1400z" fill="#022541"/><path d="M-400 '+B+'h1400" stroke="#9fb3c6" stroke-width="1.5"/></svg>');
-    var T=$$(".t",cena),zoom=$(".zoom",cena),total=$(".tot b",mc),nome=$(".tot span",mc),visto=0,anim=0;
-    function dados(){return{tipo:f.elements.tipo.value,t:+f.elements.torres.value,a:+f.elements.andares.value,u:+f.elements.porandar.value}}
-    function pl(n,s,p){return n+" "+(n===1?s:p)}
-    function conta(n){cancelAnimationFrame(anim);if(calmo){total.textContent=visto=n;return}var de=visto,t0=performance.now();(function q(t){var k=Math.max(0,Math.min(1,(t-t0)/450));visto=Math.round(de+(n-de)*(1-Math.pow(1-k,3)));total.textContent=visto.toLocaleString("pt-BR");if(k<1)anim=requestAnimationFrame(q)})(t0)}
-    function desenha(){
-      var d=dados(),w=d.u*8+8,g=14,larg=d.t*w+(d.t-1)*g,alto=d.a*A+5,z=Math.min(520/larg,(90+d.a*4.5)/alto,2.2);
-      zoom.style.transform="translate("+280*(1-z)+"px,"+B*(1-z)+"px) scale("+z+")";
-      T.forEach(function(el,i){var k=Math.min(i,d.t-1);el.style.transform="translate("+(280-larg/2+k*(w+g))+"px,"+(i<d.t?B-alto:B+4)+"px)";el.children[0].style.width=w+"px";el.children[1].style.width=w-8+"px"});
-      ["torres","andares","porandar"].forEach(function(n){var c=f.elements[n];c.style.setProperty("--v",(c.value-c.min)/(c.max-c.min)*100+"%");$('output[for="'+c.id+'"]',f).textContent=c.value});
-      var n=d.t*d.a*d.u;nome.textContent=n===1?"unidade":"unidades";conta(n);
-    }
-    f.addEventListener("input",desenha);
-    f.addEventListener("submit",function(e){
-      e.preventDefault();var d=dados(),lc=document.getElementById("lc"),txt=d.tipo+", "+pl(d.t,"torre","torres")+", "+pl(d.a,"andar","andares")+", "+pl(d.t*d.a*d.u,"unidade","unidades");
-      if(!lc)return;var antes=lc.value.replace(/\s*\((Residencial|Comercial|Misto), [^)]*\)\s*$/,"").trim();
-      lc.value=antes+(antes?" ":"")+"("+txt+")";lc.classList.remove("recebeu");void lc.offsetWidth;lc.classList.add("recebeu");
-      var ln=document.getElementById("ln"),alvo=!antes?lc:ln&&!ln.value?ln:document.getElementById("lt");
-      document.getElementById("lead").scrollIntoView({behavior:calmo?"auto":"smooth",block:"center"});alvo.focus({preventScroll:true});if(alvo===lc)lc.setSelectionRange(0,0);
-      $(".mcok",mc).textContent="Pronto: os dados foram para o campo Condomínio do pedido. Falta só o nome do prédio e o seu contato.";
-    });
-    if(calmo)desenha();else{var v=f.elements.andares.value;f.elements.andares.value=1;desenha();f.elements.andares.value=v;aoVer(cena,desenha,.35)}
   })();
 })();

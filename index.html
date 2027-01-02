@@ -676,7 +676,7 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
 </style>
 <link rel="stylesheet" href="financeiro/fin.css">
 <link rel="stylesheet" href="animacoes/animacoes.css?v=2">
-<link rel="stylesheet" href="animacoes/interativo.css?v=1">
+<link rel="stylesheet" href="animacoes/interativo.css?v=2">
 </head>
 <body>
 
@@ -820,17 +820,18 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
   <section class="s wrap" id="monte" style="padding-top:0">
     <span class="eyebrow" style="color:var(--hotink)">Seu prédio</span>
     <h2>Monte o seu condomínio</h2>
-    <p class="note" style="font-size:17px;max-width:760px;margin:8px 0 0">Ajuste os controles até ficar parecido com o seu prédio. Os dados vão prontos para o pedido de proposta.</p>
+    <p class="note" style="font-size:17px;max-width:760px;margin:8px 0 0">Gire a maquete, puxe cada torre até a altura certa e escolha as áreas comuns. Os dados vão prontos para o pedido de proposta.</p>
     <div class="mc" id="mc">
+      <div class="cena"><canvas aria-hidden="true"></canvas><div class="tot"><b>96</b><span>unidades</span></div><button type="button" class="luz">Ver de dia</button><button type="button" class="puxa" role="slider" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="30" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5"/></svg><span></span></button><p class="dica">Arraste para girar. Toque em uma torre e puxe para mudar a altura.</p></div>
       <form aria-label="Monte o seu condomínio">
-        <fieldset aria-label="Tipo de condomínio"><label><input type="radio" name="tipo" value="Residencial" checked>Residencial</label><label><input type="radio" name="tipo" value="Comercial">Comercial</label><label><input type="radio" name="tipo" value="Misto">Misto</label></fieldset>
+        <fieldset class="seg" aria-label="Tipo de condomínio"><label><input type="radio" name="tipo" value="Residencial" checked>Residencial</label><label><input type="radio" name="tipo" value="Comercial">Comercial</label><label><input type="radio" name="tipo" value="Misto">Misto</label></fieldset>
         <div class="cx"><label for="mct">Torres</label><output for="mct">2</output><input type="range" id="mct" name="torres" min="1" max="6" value="2"></div>
-        <div class="cx"><label for="mca">Andares em cada torre</label><output for="mca">12</output><input type="range" id="mca" name="andares" min="1" max="30" value="12"></div>
+        <div class="cx"><label for="mca">Andares em todas as torres</label><output for="mca">12</output><input type="range" id="mca" name="andares" min="1" max="30" value="12"></div>
         <div class="cx"><label for="mcu">Unidades por andar</label><output for="mcu">4</output><input type="range" id="mcu" name="porandar" min="1" max="12" value="4"></div>
+        <fieldset class="lazer"><legend>Áreas comuns</legend><label><input type="checkbox" name="area" value="piscina" checked>Piscina</label><label><input type="checkbox" name="area" value="quadra">Quadra</label><label><input type="checkbox" name="area" value="salão de festas" checked>Salão de festas</label><label><input type="checkbox" name="area" value="playground">Playground</label><label><input type="checkbox" name="area" value="vagas">Vagas</label></fieldset>
         <button type="submit">Usar no pedido de proposta</button>
         <span class="mcok so" role="status"></span>
       </form>
-      <div class="cena"><div class="tot"><b>96</b><span>unidades</span></div></div>
     </div>
   </section>
 
@@ -1590,7 +1591,8 @@ $("pwf").onsubmit=e=>{e.preventDefault();const me=__pw.ME();if(!me)return;
  me.h=SHA(a);me.tr=false;__pw.save();$("pwbox").hidden=true;__pw.toast("Senha alterada");__pw.render()};
 }</script>
 <script src="animacoes/animacoes.js?v=2" defer></script>
-<script src="animacoes/interativo.js?v=1" defer></script>
+<script src="animacoes/interativo.js?v=2" defer></script>
+<script src="animacoes/monte.js?v=1" defer></script>
 <script src="vendor/qrcode.min.js"></script>
 <script src="vendor/banco.js"></script>
 <script src="limpeza/painel.js?v=3"></script>
