@@ -101,8 +101,8 @@ function cob_cliente(array $c, array $para): string {
   $doc = preg_replace('/[^0-9A-Za-z]/', '', (string)$c['cnpj']); if ($doc === '') throw new AsaasErro('Falta o CNPJ no cadastro do condomínio', 0);
   $id = valor('SELECT cliente FROM asaas_clientes WHERE condominio_id = ? AND ambiente = ?', [$c['id'], cob_amb()]);
   if (!$id) foreach (asaas('GET', '/customers?cpfCnpj=' . rawurlencode($doc))->data ?? [] as $x) if (empty($x->deleted)) { $id = $x->id; break; }
-  // os avisos saem só pelo portal: os do próprio Asaas (que são cobrados) ficam desligados
-  $l = ['name' => $c['razao'], 'cpfCnpj' => $doc, 'email' => cob_amb() === 'real' ? ($para[0] ?? null) : (emails_ok(cob_cfg()['email_teste'])[0] ?? null), 'externalReference' => $c['id'], 'notificationDisabled' => true]
+  // os avisos saem só pelo portal: os do próprio Asaas (que são cobrados) ficam desligados. E o Asaas manda a nota sozinho ao e-mail do cliente: por isso vai o da MM, e o condomínio recebe só pelo portal
+  $l = ['name' => $c['razao'], 'cpfCnpj' => $doc, 'email' => emails_ok(cob_cfg()[cob_amb() === 'real' ? 'remetente' : 'email_teste'])[0] ?? null, 'externalReference' => $c['id'], 'notificationDisabled' => true]
     + (strlen($c['cep']) === 8 ? ['postalCode' => $c['cep'], 'address' => mb_substr(cob_rua($c), 0, 200), 'addressNumber' => $c['numero'] ?: 'S/N', 'province' => (string)$c['bairro']] : []);
   $id = asaas($id ? 'PUT' : 'POST', '/customers' . ($id ? '/' . rawurlencode($id) : ''), $l)->id;
   q('INSERT INTO asaas_clientes (condominio_id, ambiente, cliente) VALUES (?,?,?) ON DUPLICATE KEY UPDATE cliente = VALUES(cliente)', [$c['id'], cob_amb(), $id]); return $id;
@@ -149,7 +149,7 @@ function cob_manda(int $id, bool $lembrete, bool $denovo = false): array {
       . ($lembrete ? '<p style="color:#45505c;font-size:14px">Se o pagamento já foi feito, desconsidere este aviso. A confirmação do banco pode levar até 1 dia útil.</p>' : '');
     // depois do vencimento o PDF antigo pode não valer mais; a página do Asaas mostra o boleto atualizado e o Pix
     $bot = $pagar ? [['Pagar: ver boleto ou Pix', $pagar]] : []; if ($pagar && $d >= 0 && $b['boleto_url']) $bot[] = ['Baixar o boleto', $b['boleto_url']]; if ($nota) $bot[] = ['Ver a nota fiscal', $b['nf_pdf']];
-    $an = $junto || (!$lembrete && $nota) ? cob_pdf_nota($b) : []; $ass = ($lembrete ? ($d >= 0 ? "Lembrete: pagamento $quando" : "Pagamento em aberto: $quando") : ($nota ? 'Nota fiscal e pedido de pagamento' : 'Pedido de pagamento') . " – {$b['descricao']}") . " – {$c['nome']}";
+    $an = $junto || (!$lembrete && $nota) ? cob_pdf_nota($b) : []; $ass = ($lembrete ? ($d >= 0 ? "Lembrete: pagamento $quando" : "Pagamento em aberto: $quando") . ($b['parte'] > 0 ? " – {$b['descricao']}" : '') : ($nota ? 'Nota fiscal e pedido de pagamento' : 'Pedido de pagamento') . " – {$b['descricao']}") . " – {$c['nome']}";
     try { $erro = email($para, $ass, pagina($tit, $corpo, $bot), $an); } catch (Throwable $e) { if ($lembrete) q('DELETE FROM cob_avisos WHERE cobranca_id = ? AND dia = ?', [$id, hojeSP()]); throw $e; }
     cob_muda('cobrancas', $id, $erro ? ['email_erro' => $erro] : ['email_em' => agora(), 'email_para' => implode(', ', $para), 'email_erro' => null] + ($junto ? ['nf_email_em' => agora()] : []));
     if ($erro) { if ($lembrete) q('DELETE FROM cob_avisos WHERE cobranca_id = ? AND dia = ?', [$id, hojeSP()]); }
@@ -198,7 +198,7 @@ function cob_cancelar(int $id): ?string {
 /* ---- nota fiscal: sai antes do pagamento, junto com o pedido (desligada até o contador passar os dados) ---- */
 /* o que vai escrito na nota; a prévia da tela usa esta mesma conta */
 function cob_previa_nota(array $b): array {
-  $c = cob_cond($b['condominio_id']); $n = cob_fin()->nf ?? new stdClass; [$a, $m] = explode('-', $b['competencia']);
+  $c = cob_cond($b['condominio_id']); $n = cob_fin()->nf ?? new stdClass; [$a, $m] = explode('-', $b['competencia']); if (preg_match('~–\s+(\d\d)/(\d{4})$~u', trim((string)$b['descricao']), $x)) [, $m, $a] = $x;   // a mensal traz no fim o mês do serviço
   $d = preg_replace('~\s+–\s+\d\d/\d{4}$~u', '', rtrim(trim((string)$b['descricao']), '. '));
   $mes = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][(int)$m - 1] . " de $a";
   $falta = []; if (preg_replace('/[^0-9A-Za-z]/', '', (string)$c['cnpj']) === '') $falta[] = 'o CNPJ'; if (strlen($c['cep']) !== 8) $falta[] = 'o CEP'; if ($c['numero'] === '') $falta[] = 'o número do endereço'; if (!cob_emails($b['condominio_id'], 'cobranca')) $falta[] = 'quem recebe a cobrança';
@@ -216,7 +216,7 @@ function cob_pedir_nota(int $id): ?string {
     try {
       $c = cob_cond($b['condominio_id']); $pv = cob_previa_nota($b); if ($pv['falta']) throw new AsaasErro('falta ' . implode(', ', $pv['falta']) . ' no cadastro do condomínio', 0);
       $cli = cob_cliente($c, cob_emails($b['condominio_id'], 'cobranca'));
-      $r = asaas('POST', '/invoices', ($b['asaas_id'] ? ['payment' => $b['asaas_id']] : ['customer' => $cli]) + ['serviceDescription' => $pv['texto'], 'observations' => 'Competência: ' . $pv['mes'], 'externalReference' => "cob-$id", 'value' => (float)$b['valor'], 'deductions' => 0, 'effectiveDate' => hojeSP()]
+      $r = asaas('POST', '/invoices', ($b['asaas_id'] ? ['payment' => $b['asaas_id']] : ['customer' => $cli]) + ['serviceDescription' => $pv['texto'], 'observations' => 'Mês do serviço: ' . $pv['mes'], 'externalReference' => "cob-$id", 'value' => (float)$b['valor'], 'deductions' => 0, 'effectiveDate' => hojeSP()]
         + (tx($n, 'servico_id') ? ['municipalServiceId' => tx($n, 'servico_id')] : ['municipalServiceCode' => tx($n, 'servico_codigo')]) + ['municipalServiceName' => tx($n, 'servico_nome'), 'taxes' => ['retainIss' => !empty($n->reter_iss), 'iss' => $pc('iss'), 'pis' => $pc('pis'), 'cofins' => $pc('cofins'), 'csll' => $pc('csll'), 'inss' => $pc('inss'), 'ir' => $pc('ir')]]);
       cob_muda('cobrancas', $id, ['nf_id' => $r->id, 'nf_status' => 'agendada', 'nf_erro' => null, 'ambiente' => cob_amb()]);
       try { asaas('POST', '/invoices/' . rawurlencode($r->id) . '/authorize', []); } catch (AsaasErro) {}    // pede para sair já; se não der, sai no horário do Asaas
@@ -412,7 +412,7 @@ function cob_rotina(): string {
     foreach (linhas('SELECT * FROM fin_condominios WHERE ativo = 1 AND valor_mensal > 0') as $f) $vez(0, function () use ($f, $hoje, $amb, &$n) {
       $v = substr($hoje, 0, 8) . sprintf('%02d', $f['dia_vencimento']); if ($v < $hoje) $v = (new DateTime(substr($hoje, 0, 8) . '01'))->modify('+1 month')->format('Y-m-') . sprintf('%02d', $f['dia_vencimento']);
       // se alguém cancelou a fatura do mês, ela não volta sozinha (as de teste não contam)
-      if (cob_dias($hoje, $v) > $f['dias_envio'] || ($f['entrada'] && $v < $f['entrada'])) return;
+      if (cob_dias($hoje, $v) > $f['dias_envio'] || cob_antes_de_entrar($f, substr($v, 0, 7))) return;
       $n['geradas'] += count(junto(fn() => cob_do_mes($f, substr($v, 0, 7), $v, "NOT (status = 'cancelada' AND ambiente <=> 'teste' AND ? = 'real')", [$amb])));
     });
     // notas pedidas: confere se saíram (o aviso do Asaas pode ter se perdido) e entrega
@@ -421,7 +421,7 @@ function cob_rotina(): string {
     foreach (linhas("SELECT b.* FROM cobrancas b JOIN fin_condominios f ON f.condominio_id = b.condominio_id WHERE b.status = 'aberta' AND b.mensal = 1 AND b.email_em IS NULL AND b.lembretes = 1 AND b.nf_status IS NULL AND b.vencimento BETWEEN ? AND ? + INTERVAL f.dias_envio DAY ORDER BY b.id", [$hoje, $hoje]) as $b) $vez((int)$b['id'], function () use ($b, &$n) { $r = cob_despacha($b); if ($r['erro']) $n['problemas']++; elseif (empty($r['espera']) && empty($r['pulou'])) $n['enviadas']++; });
     foreach (linhas("SELECT b.*, (SELECT MAX(dia) FROM cob_avisos a WHERE a.cobranca_id = b.id) AS ultimo FROM cobrancas b WHERE b.status = 'aberta' AND b.ambiente = ? AND b.asaas_id IS NOT NULL AND b.vencimento <= ? ORDER BY b.vencimento, b.id", [$amb, diaSP($c['antes'])]) as $b) $vez((int)$b['id'], function () use ($b, $hoje, $c, &$n) {
       if (!cob_lembrar($b['vencimento'], $hoje, $b['ultimo'], $c['antes'], $c['cada'])) return;
-      $b = cob_sincroniza($b); if ($b['status'] === 'paga') { $n['pagas']++; return; } if ($b['status'] !== 'aberta' || !$b['lembretes']) return;   // nunca cobra quem acabou de pagar
+      $b = cob_sincroniza($b); if ($b['status'] === 'paga') { $n['pagas']++; return; } if ($b['status'] !== 'aberta' || !$b['lembretes'] || !$b['email_em']) return;   // sem o primeiro pedido (esperando a nota, por exemplo) não há o que lembrar; e nunca cobra quem acabou de pagar
       cob_manda((int)$b['id'], true)['erro'] ? $n['problemas']++ : $n['lembretes']++;
     });
     q('DELETE FROM asaas_avisos WHERE quando < UTC_TIMESTAMP(3) - INTERVAL 60 DAY');

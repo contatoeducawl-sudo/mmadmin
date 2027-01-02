@@ -139,11 +139,14 @@ function cob_partes(array $f): array {
   $p = []; foreach ((array)json_decode((string)($f['divisao'] ?? '[]')) as $x) { $t = trim(tx($x, 'texto') ?? ''); $v = round((float)($x->valor ?? 0), 2); if ($t !== '' && $v > 0) $p[count($p) + 1] = [$t, $v]; }
   return $p ?: [0 => [$f['descricao'], (float)$f['valor_mensal']]];
 }
+/* a cobrança de um mês é sempre do serviço do mês anterior: a que vence em janeiro é de dezembro (aaaa-mm) */
+function cob_servico(string $m): string { return (new DateTime("$m-01"))->modify('-1 month')->format('Y-m'); }
+function cob_antes_de_entrar(array $f, string $m): bool { return $f['entrada'] && (new DateTime(cob_servico($m) . '-01'))->format('Y-m-t') < $f['entrada']; }
 /* cria o que ainda não existe; $conta diz quais cobranças do mês já valem. Trocar entre inteira e dividida no meio do mês não cobra de novo. */
 function cob_do_mes(array $f, string $m, string $venc, string $conta, array $arg = []): array {
-  $tem = array_map('intval', array_column(linhas("SELECT parte FROM cobrancas WHERE condominio_id = ? AND competencia = ? AND mensal = 1 AND $conta", [$f['condominio_id'], "$m-01", ...$arg]), 'parte')); $r = [];
+  $tem = array_map('intval', array_column(linhas("SELECT parte FROM cobrancas WHERE condominio_id = ? AND competencia = ? AND mensal = 1 AND $conta", [$f['condominio_id'], "$m-01", ...$arg]), 'parte')); $r = []; $s = cob_servico($m);
   foreach (cob_partes($f) as $n => [$t, $v]) { if (in_array($n, $tem, true) || in_array(0, $tem, true) || ($n === 0 && $tem)) continue;
-    $r[] = (int)nova('cobrancas', ['condominio_id' => $f['condominio_id'], 'competencia' => "$m-01", 'mensal' => 1, 'parte' => $n, 'descricao' => $t . ' – ' . substr($m, 5) . '/' . substr($m, 0, 4), 'valor' => number_format($v, 2, '.', ''), 'vencimento' => $venc, 'forma' => $f['forma']])['id']; }
+    $r[] = (int)nova('cobrancas', ['condominio_id' => $f['condominio_id'], 'competencia' => "$m-01", 'mensal' => 1, 'parte' => $n, 'descricao' => $t . ' – ' . substr($s, 5) . '/' . substr($s, 0, 4), 'valor' => number_format($v, 2, '.', ''), 'vencimento' => $venc, 'forma' => $f['forma']])['id']; }
   return $r;
 }
 function f_fin_gerar_mes(object $a): array {
@@ -151,7 +154,7 @@ function f_fin_gerar_mes(object $a): array {
   $m = substr($a->p_mes, 0, 7); $r = [];
   return junto(function () use ($m, $r) {
     foreach (linhas('SELECT * FROM fin_condominios WHERE ativo = 1 AND valor_mensal > 0 ORDER BY condominio_id FOR UPDATE') as $f) {
-      $v = $m . '-' . str_pad((string)$f['dia_vencimento'], 2, '0', STR_PAD_LEFT); if ($f['entrada'] && $v < $f['entrada']) continue; if ($v < hojeSP()) $v = diaSP(5);   // boleto não aceita vencimento no passado
+      $v = $m . '-' . str_pad((string)$f['dia_vencimento'], 2, '0', STR_PAD_LEFT); if (cob_antes_de_entrar($f, $m)) continue; if ($v < hojeSP()) $v = diaSP(5);   // boleto não aceita vencimento no passado
       array_push($r, ...cob_do_mes($f, $m, $v, "status <> 'cancelada'"));
     }
     return $r;
