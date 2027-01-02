@@ -68,6 +68,12 @@ function c_setor(string $q): string {
   if (preg_match('/ (advogad|processo|judicial|juridic|notificac)/', $n)) return 'Jurídico';
   return 'Administrativo';
 }
+/* resposta curta que não traz pedido nenhum: depois de perguntar o condomínio, é um nome de prédio que não achamos ("flores") */
+function c_tem_pedido(string $q): bool {
+  $n = w_norm($q); $ws = c_palavras($q); $i = array_search('urgente', C_NAO_NOME, true);
+  return str_contains($q, '?') || c_setor($q) !== 'Administrativo' || array_intersect($ws, array_diff(array_slice(C_NAO_NOME, $i), ['edificio', 'residencial']))
+    || (bool)preg_match('/\b(quero|queria|quer|preciso|precisa|precisando|gostaria|como|qual|quais|quando|onde|quanto|posso|pode|podem|estou|esta|nao|falar|saber|reclam\w*|solicit\w*|receb\w*|inform\w*|avis\w*|pedir|pedido|ver|tirar|trocar|fazer)\b/', $n);
+}
 /* $e: nome, condominio, unidade, pergunta (guardada enquanto falta algo), falta (o que foi perguntado), vezes (perguntas seguidas) */
 function c_conversa(array $e, string $msg): array {
   $e += ['nome' => '', 'condominio' => '', 'unidade' => '', 'pergunta' => '', 'falta' => [], 'vezes' => 0];
@@ -92,7 +98,8 @@ function c_conversa(array $e, string $msg): array {
   $q = trim((string)preg_replace(['/\s*§[\s,;.§]*/u', '/^[\s,;.!-]+/u'], [' ', ''], $resto)); $extra = ['moro','morador','moradora','nome','chamo','falando','tudo','torre','bloco','ajuda','ajudar','pergunta','duvidas','informacoes','numero','obrigado'];
   $util = array_filter(c_palavras($q), fn($w) => strlen($w) > 2 && !in_array($w, W_VAZIAS, true) && !in_array($w, C_RUIDO, true) && !in_array($w, $extra, true));
   $gente = w_irritado($msg) || w_quer_gente($msg); $tchau = (bool)preg_match('/\b(obrigad[oa]|valeu|agradeço)\b/iu', $msg) && !$util;
-  if ($util || $gente || $tchau) $e['pergunta'] = trim($e['pergunta'] . ($e['pergunta'] !== '' ? "\n" : '') . ($q !== '' ? $q : $msg));
+  $errado = !$gente && !$tchau && $e['condominio'] === '' && ($p || in_array('condominio', $f, true)) && count($util) <= 4 && !c_tem_pedido($q);
+  if (($util && !$errado) || $gente || $tchau) $e['pergunta'] = trim($e['pergunta'] . ($e['pergunta'] !== '' ? "\n" : '') . ($q !== '' ? $q : $msg));
   $c = null; foreach (w_condominios() as $x) if ($x['nome'] === $e['condominio']) $c = $x;
   if ($gente || preg_match('/ (incendio|fogo|fumaca|cheiro de gas|vazamento de gas|socorro|desabamento|desmaiou|infarto)( |$)|pres[oa] no elevador/', ' ' . w_norm($msg))) { $a = w_responder($c, $msg, $pn()); return $sai('equipe', $a['resposta']); }
   if ($tchau && $e['pergunta'] === trim($q !== '' ? $q : $msg)) return $sai('respondido', ($e['nome'] !== '' ? 'Por nada, ' . $pn() . '!' : 'Por nada!') . ' Quando precisar, é só chamar.');
@@ -105,12 +112,14 @@ function c_conversa(array $e, string $msg): array {
   if ($falta && $e['vezes'] < 3 && !($sem && in_array('predio', $f, true))) { $e['vezes']++; $e['falta'] = array_values(array_unique([...$f, ...$falta]));
     if ($nada) return $sai('perguntar', C_ABERTURA);
     $oi = $e['nome'] !== '' ? $pn() . ', ' : ''; $rot = fn($l) => c_lista(array_map(fn($x) => ['nome' => 'o seu nome', 'condominio' => 'o condomínio', 'unidade' => 'o número do apartamento', 'pedido' => 'o que você precisa'][$x], array_values($l)));
-    if ($sem && ($p || in_array('condominio', $f, true) && $e['nome'] . $e['unidade'] === $sabia && count(c_palavras($q)) <= 4)) { $e['falta'][] = 'predio'; $outros = array_diff($falta, ['condominio']);
+    if ($sem && ($p || in_array('condominio', $f, true) && $e['nome'] . $e['unidade'] === $sabia && count(c_palavras($q)) <= 4)) { $e['falta'][] = 'predio'; $outros = [...array_diff($falta, ['condominio']), ...($e['pergunta'] === '' ? ['pedido'] : [])];
       return $sai('perguntar', ($parecidos && count($parecidos) <= 4 ? ($oi !== '' ? $oi . 'temos ' : 'Temos ') . c_lista($parecidos) . '. Qual deles é o seu?' : ($oi !== '' ? $oi . 'não' : 'Não') . ' consegui localizar o condomínio. Pode me escrever o nome completo dele?') . ($outros ? ' E me diz também ' . $rot($outros) . ', por favor.' : '')); }
     return $sai('perguntar', $e['pergunta'] !== '' ? ($oi !== '' ? $oi . 'já' : 'Certo! Já') . ' vejo isso para você. Só me diz ' . $rot($falta) . ', por favor.' : ($oi !== '' ? $oi . 'me' : 'Me') . ' diz ' . $rot([...$falta, 'pedido']) . ', por favor.');
   }
+  if (!$c && $e['pergunta'] === '' && !in_array('pedido', $f, true)) { $e['vezes']++; $e['falta'] = [...$f, 'pedido'];
+    return $sai('perguntar', ($e['nome'] !== '' ? 'Tudo bem, ' . $pn() . '.' : 'Tudo bem.') . ' A nossa equipe localiza o condomínio para você. Me conta o que você precisa?'); }
   if (!$c) return $sai('equipe', ($e['nome'] !== '' ? $pn() . ', não' : 'Não') . ' consegui localizar o seu condomínio por aqui. Vou passar para a nossa equipe, que continua com você.');
-  if ($e['pergunta'] === '') { if (++$e['vezes'] > 4) return $sai('equipe', 'Vou chamar a nossa equipe para continuar com você por aqui.'); $e['falta'] = [];
+  if ($e['pergunta'] === '') { if (++$e['vezes'] > 4 && in_array('pedido', $f, true)) return $sai('equipe', 'Vou chamar a nossa equipe para continuar com você por aqui.'); $e['falta'] = ['pedido'];
     return $sai('perguntar', ($e['vezes'] > 1 ? 'Certo' : 'Oi') . ($e['nome'] !== '' ? ', ' . $pn() : '') . '! Como posso te ajudar?'); }
   $a = w_responder($c, $e['pergunta'], $pn()); $r = $a['resposta'];
   if ($a['fonte'] !== '') $r = ($e['nome'] !== '' ? $pn() . ', consultei' : 'Consultei') . ' aqui para você (' . $a['fonte'] . "):\n\n$r\n\nSe ficou alguma dúvida, é só me escrever.";
@@ -125,6 +134,6 @@ function f_whatsapp_chave(): string {
 function f_atendimento_conversa(object $a): array {
   $s = is_object($a->p_estado ?? null) ? $a->p_estado : (object)[]; $e = [];
   foreach (['nome' => 80, 'condominio' => 160, 'unidade' => 80, 'pergunta' => 2000] as $k => $n) $e[$k] = limpo(tx($s, $k), $n);
-  $e['falta'] = array_values(array_intersect(['nome', 'condominio', 'unidade', 'predio'], is_array($s->falta ?? null) ? $s->falta : [])); $e['vezes'] = max(0, min(9, (int)($s->vezes ?? 0)));
+  $e['falta'] = array_values(array_intersect(['nome', 'condominio', 'unidade', 'predio', 'pedido'], is_array($s->falta ?? null) ? $s->falta : [])); $e['vezes'] = max(0, min(9, (int)($s->vezes ?? 0)));
   return c_conversa($e, limpo(tx($a, 'p_mensagem'), 2000));
 }

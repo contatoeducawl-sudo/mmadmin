@@ -6,6 +6,8 @@ declare(strict_types=1);
 require __DIR__ . '/nucleo.php'; require __DIR__ . '/tabelas.php'; require __DIR__ . '/atendimento.php'; require __DIR__ . '/conversa.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
 
+/* depois desta mensagem o automático para: a pessoa precisa saber que agora é só esperar */
+const W_ESPERA = "\n\nA partir daqui, quem responde é uma pessoa da nossa equipe. Se for fora do horário de atendimento, a resposta chega assim que a equipe voltar.";
 function w_sai(array $d, int $http = 200): never { http_response_code($http); echo js($d); exit; }
 
 try {
@@ -27,10 +29,10 @@ try {
     $m = json_decode($v['mensagens'] ?? '[]', true) ?: []; $u = end($m);
     if ($q !== '' && is_array($u['estado'] ?? null) && strtotime($v['atualizado_em'] . ' UTC') > time() - 43200) $e = $u['estado'];   // continua de onde parou, se foi há menos de 12 horas
   }
-  $a = c_conversa($e, $q); $n = $a['estado'];
+  $a = c_conversa($e, $q); $n = $a['estado']; if ($a['situacao'] === 'equipe') $a['resposta'] .= W_ESPERA;
   if ($q !== '') {
     $h = (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('d/m, H:i');
     w_guardar($fone, $n['nome'], $n['condominio'], $n['unidade'], $a['situacao'], [['f' => 'me', 'x' => $q, 't' => $h, 'canal' => 'WhatsApp'], ['f' => 'bot', 'x' => $a['resposta'], 't' => $h, 'canal' => 'WhatsApp', 'estado' => $n]], $a['setor']);
   }
   w_sai(['situacao' => $a['situacao'], 'resposta' => $a['resposta']]);
-} catch (Throwable $e) { error_log('[mm-whatsapp] ' . $e->getMessage()); w_sai(['situacao' => 'equipe', 'resposta' => 'Vou passar a sua mensagem para a nossa equipe.'], 200); }
+} catch (Throwable $e) { error_log('[mm-whatsapp] ' . $e->getMessage()); w_sai(['situacao' => 'equipe', 'resposta' => 'Vou passar a sua mensagem para a nossa equipe.' . W_ESPERA], 200); }
