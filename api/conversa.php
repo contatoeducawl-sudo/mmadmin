@@ -33,6 +33,7 @@ const C_ASSUNTO = [
   ['mudanca|mudar|caminhao', 'Claro, te ajudo com a mudança.', 'Me diz o dia e o horário que você pretende.'],
   ['portao|interfone|camera|tag|controle|biometria|chave|acesso', 'Poxa, entendo o transtorno. Vamos cuidar disso.', 'Se puder, diz qual entrada ou aparelho está com problema.'],
   ['cachorro|gato|pet|animal|animais', 'Claro, te ajudo com isso.', ''],
+  ['barata|inseto|formiga|cupi[mn]|mosquito|pernilongo|escorpi|ratos?\\b|ratazana|pragas?\\b|dedetiz', 'Poxa, que desagradável. Obrigado por avisar.', 'Se puder, manda uma foto e diz o local.'],
   ['limpeza|suj[oa]|lixo', 'Obrigado por avisar, ajuda muito.', 'Se puder, manda uma foto e diz o local.'],
   ['quebr|consert|manutenc|estragad|defeito', 'Obrigado por avisar, ajuda muito.', 'Se puder, manda uma foto e diz o local.'],
   ['encomenda|entrega|correspondencia', 'Claro, vamos ver a sua encomenda.', ''],
@@ -99,7 +100,7 @@ function c_lista(array $l): string { $u = array_pop($l); return $l ? implode(', 
 function c_setor(string $q): string {
   $n = ' ' . w_norm($q);
   if (preg_match('/ (boleto|segunda via|2a via|taxa|multa|juros|divida|debito|acordo|negociar|pagamento|pagar|paguei|cobranca|reembolso|nota fiscal)/', $n)) return 'Financeiro';
-  if (preg_match('/ (vazament|vazando|infiltrac|goteira|elevador|portao|interfone|lampada|quebr|consert|entupi|sem agua|sem luz|energia|gas |incendio|fogo|manutenc|camera)/', $n)) return 'Manutenção';
+  if (preg_match('/ (vazament|vazando|infiltrac|goteira|elevador|portao|interfone|lampada|quebr|consert|entupi|sem agua|sem luz|energia|gas |incendio|fogo|manutenc|camera|barata|inseto|formiga|cupi[mn]|mosquito|pernilongo|escorpi|ratos? |ratazana|pragas? |dedetiz)/', $n . ' ')) return 'Manutenção';
   if (preg_match('/ (advogad|processo|judicial|juridic|notificac)/', $n)) return 'Jurídico';
   return 'Administrativo';
 }
