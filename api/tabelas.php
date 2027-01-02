@@ -175,7 +175,7 @@ function depois(string $t, ?array $v, array $n): void {
   }
   if ($t === 'cobrancas') {
     $id = (int)$n['id'];
-    if (!$v) { evento(null, $id, 'Fatura gerada'); return; }
+    if (!$v) { evento(null, $id, 'Cobrança gerada'); return; }
     if ($n['status'] !== $v['status']) evento(null, $id, match ($n['status']) { 'paga' => 'Pagamento confirmado, recibo nº ' . $n['recibo_numero'], 'cancelada' => 'Cobrança cancelada', 'estornada' => 'Pagamento estornado', default => 'Cobrança reaberta' });
     if ($n['asaas_id'] !== $v['asaas_id'] && $n['asaas_id'] !== null) evento(null, $id, 'Boleto/Pix emitido no Asaas');
     if ($n['nf_status'] !== $v['nf_status'] && $n['nf_status'] !== null) evento(null, $id, match ($n['nf_status']) { 'agendada' => 'Nota fiscal pedida', 'emitida' => 'Nota fiscal emitida' . ($n['nf_numero'] ? ' nº ' . $n['nf_numero'] : ''), 'cancelada' => 'Nota fiscal cancelada', default => 'Nota fiscal com erro: ' . $n['nf_erro'] });
