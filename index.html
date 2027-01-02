@@ -1403,6 +1403,7 @@ function vAssist(){return`<div class="grid">
   <div class="card"><label id="lm">Modo</label><div class="seg" role="group" aria-labelledby="lm"><button type="button" data-modo="obs" aria-pressed="${st.modo==="obs"}">Fase 1: só sugere</button><button type="button" data-modo="auto" aria-pressed="${st.modo==="auto"}">Fase 2: responde</button></div>
    <p class="note">${st.modo==="obs"?"A IA escreve a resposta e a equipe aprova em Conversas.":"A IA responde sozinha o que está nos documentos e abre OS para o resto."}</p></div>
   <div class="card"><label for="vz">Responder também em áudio</label><select id="vz">${[["","Não, só texto"],["buttery","Sim, voz 1"],["airy","Sim, voz 2"],["glassy","Sim, voz 3"],["rounded","Sim, voz 4"]].map(([v,n])=>`<option value="${v}" ${st.voz===v?"selected":""}>${n}</option>`).join("")}</select><p class="note">No site, a voz usa as vozes em português do aparelho do morador (celular ou computador). O microfone aparece no Chrome, Edge e no celular Android; no iPhone depende da versão.</p></div>
+  ${window.__db&&window.__db.on()?`<div class="card"><label>Ligação com o BotConversa</label><button type="button" data-zchave>Copiar a chave</button><p class="note">No BotConversa, abra o bloco Integração do fluxo novo e cole no campo ao lado de X-MM-Chave. Não mande a chave por mensagem.</p></div>`:""}
   <div class="card"><label for="bn">Nome da empresa</label><input id="bn" value="${esc(st.nome)}"><p class="note">Aparece no site, no chat e nas respostas.</p></div>
   </div>
   <div class="card" style="margin-top:16px"><h3>Jeito de responder da equipe</h3><p class="note">A IA imita estas regras. Correções feitas na fase 1 entram aqui.</p>
@@ -1430,6 +1431,7 @@ $("pv").addEventListener("click",e=>{
   if(d.delsv){st.servicos.splice(+d.delsv,1);renderSite()}
   if(d.delp){if(st.equipe[+d.delp]&&st.equipe[+d.delp].n===user)return;if(window.__db&&window.__db.on()){window.__db.delPessoa(st.equipe[+d.delp]);return}st.equipe.splice(+d.delp,1)}
   if(d.delst)st.estilo.splice(+d.delst,1);
+  if(d.zchave!==undefined){window.__db.sb.rpc("whatsapp_chave").then(async r=>{if(r.error||!r.data){toast("Não consegui pegar a chave agora");return}try{await navigator.clipboard.writeText(r.data);toast("Chave copiada. Agora cole no BotConversa.")}catch(e){toast("O navegador não deixou copiar. Tente de novo.")}});return}
   if(d.modo)st.modo=d.modo;
   const c=st.convs.find(c=>c.id===selConv);
   if(d.act==="assume"&&c){c.st="Equipe";toast("Você assumiu a conversa")}

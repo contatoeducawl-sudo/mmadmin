@@ -116,6 +116,11 @@ function c_conversa(array $e, string $msg): array {
   if ($a['fonte'] !== '') $r = ($e['nome'] !== '' ? $pn() . ', consultei' : 'Consultei') . ' aqui para você (' . $a['fonte'] . "):\n\n$r\n\nSe ficou alguma dúvida, é só me escrever.";
   return $sai($a['situacao'], $r, $a['fonte']);
 }
+/* chave que liga o BotConversa ao painel: só a Administração geral vê, para colar no bloco Integração */
+function f_whatsapp_chave(): string {
+  if (!Eu::admin()) throw new Recusa('sem permissão');
+  return trim((string)@file_get_contents(privado() . '/whatsapp-chave')) ?: throw new Recusa('A chave ainda não foi criada.');
+}
 /* "Resolva agora" do site: o estado vai e volta com o navegador */
 function f_atendimento_conversa(object $a): array {
   $s = is_object($a->p_estado ?? null) ? $a->p_estado : (object)[]; $e = [];
