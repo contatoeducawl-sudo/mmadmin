@@ -28,7 +28,7 @@ Quem usa não é programador: responda em português do Brasil, simples e sem ja
 
 ## Como mudar
 
-1. Crie um ramo a partir do `main` atualizado. O `main` é a versão oficial, e pode haver outra pessoa trabalhando: nunca publique de um ramo que não contenha o `main` mais novo, porque isso desfaz o trabalho dela.
+1. Crie um ramo a partir do `main` atualizado. O `main` é a versão oficial, mas confira também o ramo de publicação (abaixo), que pode estar à frente. Pode haver outra pessoa trabalhando: nunca publique sem incluir o que já está no ar, porque isso desfaz o trabalho dela.
 2. Ao mudar um .js ou .css carregado com `?v=N`, aumente o N em quem o carrega.
 3. Confira com `php -l` e `node --check`. Os testes da API (`hospedagem/teste-api.py`) só rodam contra um banco local e vazio, **nunca** contra o site: eles criam e apagam dados. A variável `MM_PRIVADO` aponta para uma pasta privada local.
 4. Abra um PR, explique em português simples e espere o sim da pessoa.
@@ -37,7 +37,7 @@ Quem usa não é programador: responda em português do Brasil, simples e sem ja
 
 Publicar muda o site na hora. Só com o sim da pessoa.
 
-1. Pelo conector da Hostinger, faça o deploy por Git deste repositório, ramo `main`, no domínio `mmadministracao.com.br`. Descubra o usuário da conta pelo próprio conector.
+1. A Hostinger publica do ramo `claude/project-thread-app78i`, não direto do `main`. Não apague esse ramo. Antes de publicar, junte nele o `main` mais novo e a sua mudança (sem forçar o push) e envie. Depois, pelo conector da Hostinger, faça o deploy por Git desse ramo no domínio `mmadministracao.com.br`. Descubra o usuário da conta pelo próprio conector. Pedir outro ramo dá erro 422: a Hostinger só troca de ramo com a pasta do site vazia, o que tira o site do ar por um tempo.
 2. O registro do deploy diz "up to date" mesmo quando atualiza. Confira pelo conteúdo da página no www e pelo tamanho dos arquivos de `api/`.
 3. Se o banco mudou: publique primeiro no endereço provisório `*.hostingersite.com` da mesma conta, rode de lá `hospedagem/instalar.php` e só depois publique o www. O provisório usa **o mesmo banco e os mesmos arquivos**: o que se grava lá é real.
 4. O SSH fica desligado. Comando no servidor: tarefa agendada no formato `sh -c "..."`, esperar um minuto, ler a saída e apagar a tarefa. Não apague a tarefa do `api/rotina.php`.
