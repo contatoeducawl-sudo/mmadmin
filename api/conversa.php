@@ -59,7 +59,10 @@ function c_predio(string $msg, bool $perguntei, bool $conhecido): ?array {
     $ps = preg_split('/[,;.\n|\/]+|\s-\s/u', $msg) ?: []; foreach ($ps as $i => $p) { $n = c_palavras($p); if (count($n) <= 5 && ($i > 0 || ($perguntei && count($ps) === 1))) $tent[] = implode(' ', $n); }
     foreach ($ws as $w) if (strlen($w) >= 5 && !in_array($w, W_COMUNS, true) && ($perguntei || !in_array($w, C_GENERICO, true))) foreach ($cs as $c) if (in_array($w, c_palavras($c['nome']), true)) $tent[] = $w;
   }
-  foreach ($tent as $t) if ($c = w_achar($t)) return [$c, $t, []];
+  foreach ($tent as $t) if ($c = w_achar($t)) {   // só as palavras do prédio: "apartamento 12 do aimbere" não pode levar o 12 junto
+    $w = explode(' ', $t); $n = array_diff(c_palavras($c['nome']), ['de', 'do', 'da']); $e = fn($x) => (bool)array_filter($n, fn($y) => w_igual($x, $y)); $i = 0; $j = count($w);
+    while ($i < $j && !$e($w[$i])) $i++; while ($j > $i && !$e($w[$j - 1])) $j--;
+    return [$c, $j > $i ? implode(' ', array_slice($w, $i, $j - $i)) : $t, []]; }
   if ($melhor) {   // serve para mais de um: mostra os parecidos
     $par = array_values(array_filter($cs, fn($c) => w_ativo($c) && !array_filter(explode(' ', $tent[0]), fn($w) => !array_filter(c_palavras($c['nome']), fn($t) => w_igual($w, $t) || (strlen($w) >= 3 && str_starts_with($t, $w)) || (strlen($t) >= 3 && str_starts_with($w, $t))))));
     if (count($par) === 1) return [$par[0], $tent[0], []];
