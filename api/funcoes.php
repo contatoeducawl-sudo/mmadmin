@@ -35,7 +35,7 @@ function f_atendimento_os(object $a): int {
   $p = $a->p ?? null; $o = in_array(tx($p, 'o'), ['Site', 'WhatsApp'], true) ? $p->o : 'Site';
   return junto(function () use ($p, $o) {
     if ((int)valor("SELECT COUNT(*) FROM ordens_servico WHERE origem IN ('Site','WhatsApp') AND criado_em > UTC_TIMESTAMP(3) - INTERVAL 10 MINUTE") >= 20) throw new Recusa('muitas OS agora, tente em instantes');
-    $r = nova('ordens_servico', ['titulo' => corta(tx($p, 't'), 300) ?? throw new Recusa('Escreva o pedido.'), 'setor' => corta(tx($p, 's'), 40) ?? 'Administrativo', 'status' => 'Aberta', 'prioridade' => 'Média',
+    $r = nova('ordens_servico', ['titulo' => corta(tx($p, 't'), 300) ?? throw new Recusa('Escreva o pedido.'), 'setor' => corta(tx($p, 's'), 40) ?? 'Administrativo', 'status' => 'Aberta', 'prioridade' => tx($p, 'pr') === 'Urgente' ? 'Urgente' : 'Média',
       'condominio_id' => valor('SELECT id FROM condominios WHERE nome = ? LIMIT 1', [tx($p, 'c') ?? '']), 'unidade' => corta(tx($p, 'un'), 80), 'origem' => $o, 'comentarios' => '[]',
       'historico' => js([['t' => hojeSP('d/m H:i'), 'x' => 'OS aberta via ' . $o]]), 'extra' => js(['c' => corta(tx($p, 'c'), 160), 'r' => corta(tx($p, 'r'), 80)])]);
     return (int)$r['numero'];
