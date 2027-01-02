@@ -7,7 +7,39 @@ const C_NAO_NOME = ['morador','moradora','inquilino','inquilina','proprietario',
 const C_NOMES = ' adriana adriano alessandra alex alexandre alice aline amanda ana anderson andre andrea andreia angela antonia antonio ariane arthur artur beatriz benedito bernardo bianca breno bruna bruno caio camila carla carlos carolina caroline cassia catarina cecilia celia celso cesar cintia claudia claudio clara cleber cristiane cristina daiane daniel daniela danilo david davi debora denise diana diego douglas edson eduarda eduardo elaine eliana eliane elias elisa elisangela elizabeth emerson enzo erica eric erika fabiana fabiano fabio fabricio felipe fernanda fernando flavia flavio francisca francisco gabriel gabriela geraldo giovana giovanna gisele giulia gloria guilherme gustavo heitor helena helio henrique hugo igor ines ingrid irene isabel isabela isabella isadora ivan jair jaqueline jean jefferson jessica joana joao joaquim jonas jorge jose josefa juliana juliano julia julio karen karina katia kelly lais larissa laura leandro leila leonardo leticia lia lilian livia lorena lucas lucia luciana luciano luis luiz luiza luisa manuela marcela marcelo marcia marcio marcos marcus maria mariana marina mario marta mateus matheus mauricio mauro melissa michele miguel milena mirella monica murilo natalia nathalia nelson neusa nicolas nicole olivia orlando osvaldo otavio pamela patricia paula paulo pedro priscila rafael rafaela raimundo raquel regina renan renata renato ricardo rita roberta roberto rodolfo rodrigo rogerio ronaldo rosa rosana rosangela rose ruth samuel sandra sebastiao sergio silvana silvia simone solange sofia sonia sophia stella sueli suzana tatiana tania telma tereza teresa thais thiago tiago ursula valeria vanessa vera veronica victor vitor vinicius vitoria viviane wagner wellington wesley william wilson yara yasmin yuri zeca ze ';
 const C_GENERICO = ['home','office','walk','spot','hello','grand','vista','bela','belas','artes','mariana','merit','paulista','studios','reference','consolacao','moura','gentil','marques','madalena','klabin','attitude'];   // soltos no meio da frase não bastam para dizer o prédio
 
-const C_ABERTURA = 'Oi! Aqui é a Equipe MM. Me conta numa mensagem só, do seu jeito: seu nome, o condomínio, o apartamento e o que você precisa.';
+const C_ABERTURA = 'Oi! Que bom falar com você. Aqui é a Equipe MM. Me conta, como posso te ajudar?';
+/* urgências: vêm antes de tudo, com a orientação de segurança. [o que a pessoa escreve (sem acento), resposta, setor] */
+const C_URGENTE = [
+  ['(pres[oa]s?|trancad[oa]s?) (aqui )?(n[oa]s?|dentro d[oe])( \w+)? ?elevador(es)?|(fiquei|estou|to|ficou|ficamos|estamos) pres[oa]s? .{0,25}elevador|elevador .{0,25}(pres[oa]s?|trancad[oa]s?)( |$)|elevador .{0,40}(gente|alguem|pessoa|crianca) (dentro|presa)', 'Calma, vamos te ajudar. Não tente abrir a porta nem sair por conta própria. Aperte o botão de alarme ou o interfone da cabine e avise a portaria. Se alguém passar mal, ligue 193 (Bombeiros).'],
+  ['(cheiro|cheirando|vazamento|vazando|escapando)( muito| forte| a| de| o)* gas|gas (vazando|escapando)', 'Isso é urgente. Não acenda a luz nem fogo, abra as janelas, feche o registro do gás se der e saia do local. Depois ligue 193 (Bombeiros) e avise a portaria.'],
+  ['incendio|pegando fogo|fogo|fumaca|explosao|explodiu|curto circuito|fio (pegando|soltando)', 'Isso é urgente. Saia do local pela escada, sem usar o elevador, e ligue agora para o 193 (Bombeiros). Avise também a portaria.'],
+  ['desmaiou|desmaiad[oa]|infarto|passando mal|convulsao|sem respirar|socorro|caiu da (escada|janela|sacada)', 'Isso é urgente. Ligue agora para o 192 (SAMU) ou 193 (Bombeiros) e peça ajuda na portaria.'],
+  ['assalto|assaltando|assaltaram|invadiram|invadindo|invasao|agredindo|agressao|arma|armad[oa]', 'Sua segurança vem primeiro. Fique em um lugar seguro e ligue agora para o 190 (Polícia). Se puder, avise a portaria.'],
+  ['desabamento|desabou|desabando|(teto|laje|muro|parede) (caiu|caindo|cedeu|cedendo)', 'Isso é urgente. Saia de perto do local, não deixe ninguém passar por ali e ligue 193 (Bombeiros). Avise também a portaria.'],
+  ['(cano|tubo|tubulacao|registro) .{0,15}(estourou|estourad[oa]|rompeu|rompid[oa])|alagou|alagando|alagad[oa]|inundou|inundando|inundacao|jorrando|agua .{0,20}(por todo|descendo pel[oa]|caindo pel[oa]|na escada|no elevador)|vazamento (muito )?(forte|grande|enorme)|vazando (muito|muita|demais)', 'Vamos tratar isso na frente. Feche o registro de água se conseguir, fique longe de tomadas e fios molhados e avise a portaria.'],
+];
+function c_urgente(string $q): ?string {
+  $n = (string)preg_replace(['/\b(extintor(es)?|brigada|seguro|vistoria|laudo|curso|treinamento|porta|projeto) (de |contra |corta )(incendio|fogo)\b/', '/\bfumaca (de|do) (cigarro|maconha|churrasco|narguile)\b/', '/\bfogos? de artificio\b/'], ' ', w_norm($q));
+  foreach (C_URGENTE as [$re, $r]) if (preg_match("/\\b(?:$re)\\b/", $n)) return $r; return null; }
+/* o assunto do pedido: [o que a pessoa escreve, como reagir, o que ajuda a equipe a resolver mais rápido] */
+const C_ASSUNTO = [
+  ['elevador', 'Poxa, sinto muito. Elevador com problema atrapalha mesmo o dia a dia.', 'Se souber, me diz qual elevador e em que andar ele está.'],
+  ['vazament|vazando|infiltra|goteira|entupi|sem agua|torneira|cano', 'Poxa, que transtorno. Vamos cuidar disso com prioridade.', 'Se puder, manda uma foto ou vídeo e diz de onde vem a água.'],
+  ['sem luz|energia|lampada|tomada', 'Poxa, que incômodo. Vamos cuidar disso.', 'Se puder, diz o andar e o local exato.'],
+  ['barulho|som alto|musica alta|gritaria|festa do vizinho|obra do vizinho|latindo|latido', 'Sinto muito, sei como isso cansa.', 'Se puder, diz de onde vem o barulho e em que horário acontece.'],
+  ['boleto|segunda via|2a via|taxa|pagamento|pagar|paguei|acordo|debito|divida|multa|juros', 'Claro, vamos ver isso para você.', 'Se for boleto, me diz de qual mês.'],
+  ['reserv|salao|churrasqueira|festa', 'Que bom, vamos ver a sua reserva!', 'Me diz o espaço e a data que você quer.'],
+  ['obra|reforma|pedreiro', 'Claro, te ajudo com a obra.', 'Se puder, diz o que vai ser feito e quando pretende começar.'],
+  ['mudanca|mudar|caminhao', 'Claro, te ajudo com a mudança.', 'Me diz o dia e o horário que você pretende.'],
+  ['portao|interfone|camera|tag|controle|biometria|chave|acesso', 'Poxa, entendo o transtorno. Vamos cuidar disso.', 'Se puder, diz qual entrada ou aparelho está com problema.'],
+  ['cachorro|gato|pet|animal|animais', 'Claro, te ajudo com isso.', ''],
+  ['limpeza|suj[oa]|lixo', 'Obrigado por avisar, ajuda muito.', 'Se puder, manda uma foto e diz o local.'],
+  ['quebr|consert|manutenc|estragad|defeito', 'Obrigado por avisar, ajuda muito.', 'Se puder, manda uma foto e diz o local.'],
+  ['encomenda|entrega|correspondencia', 'Claro, vamos ver a sua encomenda.', ''],
+];
+function c_assunto(string $q): array { $n = w_norm($q); foreach (C_ASSUNTO as [$re, $a, $d]) if (preg_match("/\\b(?:$re)/", $n)) return [$a, $d]; return ['', '']; }
+/* mesma ideia com palavras diferentes, para a conversa não parecer repetida */
+function c_varia(string $base, array $l): string { return $l[crc32($base) % count($l)]; }
 
 function c_palavras(string $s): array { $n = w_norm($s); return $n === '' ? [] : explode(' ', $n); }
 /* prédio citado: devolve [quem é (ou null), texto citado, condomínios parecidos] */
@@ -55,7 +87,7 @@ function c_nome(string $msg, bool $perguntei, string $resto): array {   // [nome
   foreach (preg_split('/[,;.\n!?§]+/u', $resto) ?: [] as $p) { $p = trim($p); if ($p === '') continue; $n = $ok($p);
     if ($n !== '' && mb_strlen($n) === mb_strlen($p) && str_contains(C_NOMES, ' ' . c_palavras($n)[0] . ' ')) return [$n, $p]; }
   // começo da mensagem: "Ana Souza, Spot, 52". Precisa vir sozinho antes da vírgula, do prédio ou do apartamento
-  $r = trim((string)preg_replace('/^(?:\s*\b(?:' . implode('|', ['olá','ola','oi+e?','opa','bom dia','boa tarde','boa noite','tudo bem','tudo bom','pessoal','equipe','por favor']) . ')\b[\s,.!?]*)+/iu', '', $resto));
+  $r = trim((string)preg_replace('/^(?:\s*\b(?:' . implode('|', ['olá','ola','oi+e?','opa','bom dia','boa tarde','boa noite','tudo bem','tudo bom','pessoal','equipe','por favor']) . ')\b[\s,.!?]*)+/iu', '', $resto)); if ($perguntei) $r = ltrim($r, '§ ,.;');
   if (preg_match('/^([^,;.\n\d!?§]{2,50})(?=[,;.\n\d§]|$)/u', $r, $x)) { $n = $ok($x[1]); $q = count(array_filter(c_palavras($x[1]), fn($w) => !in_array($w, ['do','da','de','no','na','e','sou'], true)));
     if ($n !== '' && count(array_filter(explode(' ', $n), fn($w) => !in_array($w, ['de','da','do','dos','das'], true))) === $q && $q <= 4 && ($perguntei || $r !== $x[1])) return [$n, $x[1]]; }
   return ['', ''];
@@ -77,13 +109,13 @@ function c_tem_pedido(string $q): bool {
 /* $e: nome, condominio, unidade, pergunta (guardada enquanto falta algo), falta (o que foi perguntado), vezes (perguntas seguidas) */
 function c_conversa(array $e, string $msg): array {
   $e += ['nome' => '', 'condominio' => '', 'unidade' => '', 'pergunta' => '', 'falta' => [], 'vezes' => 0];
-  $pn = function () use (&$e) { return explode(' ', $e['nome'])[0]; }; $sai = function (string $sit, string $r, string $f = '') use (&$e) {
+  $pn = function () use (&$e) { return explode(' ', $e['nome'])[0]; }; $sai = function (string $sit, string $r, string $f = '', bool $urg = false) use (&$e) {
     if ($sit !== 'perguntar') { $q = $e['pergunta']; $e['pergunta'] = ''; $e['falta'] = []; $e['vezes'] = 0; }
-    return ['situacao' => $sit, 'resposta' => $r, 'fonte' => $f, 'estado' => $e, 'setor' => $sit === 'equipe' ? c_setor($q) : '', 'pedido' => $q ?? '']; };
+    return ['situacao' => $sit, 'resposta' => $r, 'fonte' => $f, 'estado' => $e, 'setor' => $sit === 'equipe' ? ($urg ? 'Manutenção' : c_setor($q)) : '', 'pedido' => $q ?? '', 'urgente' => $urg]; };
   $msg = trim((string)preg_replace('/[ \t]+/u', ' ', $msg));
-  if ($msg === '') return $sai('perguntar', $e['nome'] !== '' && $e['condominio'] !== ''
-    ? 'Oi, ' . $pn() . '! Aqui é a Equipe MM, que bom falar com você de novo. Como posso te ajudar?'
-    : C_ABERTURA);
+  if ($msg === '') { $e['falta'] = ['pedido']; $e['vezes'] = 0; $e['pergunta'] = ''; return $sai('perguntar', $e['nome'] !== '' && $e['condominio'] !== ''
+    ? 'Oi, ' . $pn() . '! Que bom falar com você de novo. Como posso te ajudar?'
+    : C_ABERTURA); }
   $f = $e['falta']; $sabia = $e['nome'] . $e['unidade']; $antes = $e['condominio']; $resto = $msg;
   $p = c_predio($msg, in_array('condominio', $f, true), $antes !== ''); $parecidos = [];
   if ($p) { [$c, $dito, $parecidos] = $p;
@@ -92,7 +124,7 @@ function c_conversa(array $e, string $msg): array {
     // tira o nome do prédio do texto, para não confundir com a pergunta
     $re = '/(?:\b(?:(?:eu )?(?:moro|falo)|sou(?: morador[a]?)?|condom[ií]nio|pr[eé]dio|edif[ií]cio|residencial|aqui|é|no|na|do|da|o|a)\s+)*\b' . implode('[^\p{L}\d]+', array_map(fn($w) => implode('', array_map(fn($l) => strtr($l, ['a'=>'[aáàâã]','e'=>'[eéê]','i'=>'[ií]','o'=>'[oóôõ]','u'=>'[uú]','c'=>'[cç]']), str_split($w))), explode(' ', $dito))) . '\b/iu';
     if ($c || $parecidos) $resto = (string)preg_replace($re, '§', $resto, 1); }
-  [$un, $uso] = c_unidade($resto, in_array('unidade', $f, true)); if ($un !== '') { $e['unidade'] = $un; foreach ($uso as $u) $resto = preg_replace('/' . preg_quote($u, '/') . '/u', '§', $resto, 1); }
+  [$un, $uso] = c_unidade((string)preg_replace('/\b\d{1,2}\s*(?:º|°|ª|o)?\s*andar\b/iu', '§', $resto), in_array('unidade', $f, true)); if ($un !== '') { $e['unidade'] = $un; foreach ($uso as $u) $resto = preg_replace('/' . preg_quote($u, '/') . '/u', '§', $resto, 1); }
   if ($e['nome'] === '' || preg_match('/meu nome|me chamo/iu', $msg)) { [$n, $u] = c_nome($resto, in_array('nome', $f, true), $resto); if ($n !== '') { $e['nome'] = $n; $resto = preg_replace('/' . preg_quote($u, '/') . '/u', '§', $resto, 1); } }
   // sobrou pedido? senão vale o que já tinha sido guardado
   $q = trim((string)preg_replace(['/\s*§[\s,;.§]*/u', '/^[\s,;.!-]+/u'], [' ', ''], $resto)); $extra = ['sou','moro','morador','moradora','nome','chamo','falando','tudo','torre','bloco','ajuda','ajudar','pergunta','duvidas','informacoes','numero','obrigado'];
@@ -101,28 +133,45 @@ function c_conversa(array $e, string $msg): array {
   $errado = !$gente && !$tchau && $e['condominio'] === '' && ($p || in_array('condominio', $f, true) || preg_match('/\b(condominio|edificio|predio|residencial|moro (no|na|em)|sou (do|da))\b/', w_norm($msg))) && count($util) <= 4 && !c_tem_pedido($q);
   if (($util && !$errado) || $gente || $tchau) $e['pergunta'] = trim($e['pergunta'] . ($e['pergunta'] !== '' ? "\n" : '') . ($q !== '' ? $q : $msg));
   $c = null; foreach (w_condominios() as $x) if ($x['nome'] === $e['condominio']) $c = $x;
-  if ($gente || preg_match('/ (incendio|fogo|fumaca|cheiro de gas|vazamento de gas|socorro|desabamento|desmaiou|infarto)( |$)|pres[oa] no elevador/', ' ' . w_norm($msg))) { $a = w_responder($c, $msg, $pn()); return $sai('equipe', $a['resposta']); }
-  if ($tchau && $e['pergunta'] === trim($q !== '' ? $q : $msg)) return $sai('respondido', ($e['nome'] !== '' ? 'Por nada, ' . $pn() . '!' : 'Por nada!') . ' Quando precisar, é só chamar.');
-  if ($c && !w_ativo($c)) return $sai('equipe', ($e['nome'] !== '' ? $pn() . ', vou' : 'Vou') . ' chamar a nossa equipe, que continua com você por aqui.');
+  $oi = $e['nome'] !== '' ? $pn() . ', ' : ''; $mai = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1); $com = fn(string $t) => $mai($oi . $t);
+  $ola = preg_match('/\b(bom dia|boa tarde|boa noite)\b/iu', $msg, $mm) ? $mai(mb_strtolower($mm[1])) . mb_substr(C_ABERTURA, 2) : C_ABERTURA;   // devolve o mesmo cumprimento
+  // 1. urgência: orienta, passa para a equipe na hora e pede só o que falta para achar o lugar
+  if ($u = c_urgente($msg)) { if ($e['pergunta'] === '') $e['pergunta'] = $msg; $onde = array_keys(array_filter(['o condomínio' => !$c, 'o apartamento ou andar' => $e['unidade'] === '' && !preg_match('/\bandar\b/iu', $msg)]));
+    return $sai('equipe', $u . "\n\n" . 'Já estou passando para a nossa equipe com urgência.' . ($onde ? ' Escreve aqui ' . c_lista($onde) . ', por favor.' : ''), '', true); }
+  if ($gente) { $a = w_responder($c, $msg, $pn()); return $sai('equipe', $a['resposta']); }
+  if ($tchau && $e['pergunta'] === trim($q !== '' ? $q : $msg)) return $sai('respondido', c_varia($msg, [$e['nome'] !== '' ? 'Por nada, ' . $pn() . '!' : 'Por nada!', $e['nome'] !== '' ? 'Imagina, ' . $pn() . '!' : 'Imagina!']) . ' Quando precisar, é só chamar.');
+  if ($c && !w_ativo($c)) return $sai('equipe', $com('vou chamar a nossa equipe, que continua com você por aqui.'));
   // pergunta sobre a MM (contratar, mandato, contas): responde já, sem pedir dados do morador
   if (!$c && $util && !$p && w_frequente($q)) { $a = w_responder(null, $q, $pn()); return $sai($a['situacao'], $a['resposta']); }
-  // o que falta, tudo numa frase. Uma pergunta curta para achar o prédio; se não resolver, equipe
-  $nada = $e['nome'] . $e['condominio'] . $e['unidade'] . $e['pergunta'] === ''; $sem = $e['condominio'] === '';
-  $falta = array_keys(array_filter(['nome' => $e['nome'] === '' && ($sem || !in_array('nome', $f, true)), 'condominio' => $sem, 'unidade' => $e['unidade'] === '' && ($sem || !in_array('unidade', $f, true))]));
-  if ($falta && $e['vezes'] < 3 && !($sem && in_array('predio', $f, true))) { $e['vezes']++; $e['falta'] = array_values(array_unique([...$f, ...$falta]));
-    if ($nada && !($errado && $util)) return $sai('perguntar', C_ABERTURA);
-    $oi = $e['nome'] !== '' ? $pn() . ', ' : ''; $rot = fn($l) => c_lista(array_map(fn($x) => ['nome' => 'o seu nome', 'condominio' => 'o condomínio', 'unidade' => 'o número do apartamento', 'pedido' => 'o que você precisa'][$x], array_values($l)));
-    if ($sem && ($p || $errado && $util || in_array('condominio', $f, true) && $e['nome'] . $e['unidade'] === $sabia && count(c_palavras($q)) <= 4)) { $e['falta'][] = 'predio'; $outros = [...array_diff($falta, ['condominio']), ...($e['pergunta'] === '' ? ['pedido'] : [])];
-      return $sai('perguntar', ($parecidos && count($parecidos) <= 4 ? ($oi !== '' ? $oi . 'temos ' : 'Temos ') . c_lista($parecidos) . '. Qual deles é o seu?' : ($oi !== '' ? $oi . 'não' : 'Não') . ' consegui localizar o condomínio. Pode me escrever o nome completo dele?') . ($outros ? ' E me diz também ' . $rot($outros) . ', por favor.' : '')); }
-    return $sai('perguntar', $e['pergunta'] !== '' ? ($oi !== '' ? $oi . 'já' : 'Certo! Já') . ' vejo isso para você. Só me diz ' . $rot($falta) . ', por favor.' : ($oi !== '' ? $oi . 'me' : 'Me') . ' diz ' . $rot([...$falta, 'pedido']) . ', por favor.');
-  }
-  if (!$c && $e['pergunta'] === '' && !in_array('pedido', $f, true)) { $e['vezes']++; $e['falta'] = [...$f, 'pedido'];
-    return $sai('perguntar', ($e['nome'] !== '' ? 'Tudo bem, ' . $pn() . '.' : 'Tudo bem.') . ' A nossa equipe localiza o condomínio para você. Me conta o que você precisa?'); }
-  if (!$c) return $sai('equipe', ($e['nome'] !== '' ? $pn() . ', não' : 'Não') . ' consegui localizar o seu condomínio por aqui. Vou passar para a nossa equipe, que continua com você.');
-  if ($e['pergunta'] === '') { if (++$e['vezes'] > 4 && in_array('pedido', $f, true)) return $sai('equipe', 'Vou chamar a nossa equipe para continuar com você por aqui.'); $e['falta'] = ['pedido'];
-    return $sai('perguntar', ($e['vezes'] > 1 ? 'Certo' : 'Oi') . ($e['nome'] !== '' ? ', ' . $pn() : '') . '! Como posso te ajudar?'); }
+  $perg = function (string $o, string $r) use (&$e, $f, $sai) { $e['vezes']++; $e['falta'] = array_values(array_unique([...$f, ...explode(',', $o)])); return $sai('perguntar', $r); };
+  // 2. o pedido vem primeiro. Uma palavra solta que não diz nada ganha uma segunda chance
+  $vago = $util && !$errado && in_array('pedido', $f, true) && !in_array('pedido2', $f, true) && !in_array('condominio', $f, true) && $e['pergunta'] === $q && count($util) === 1 && !c_tem_pedido($q) && c_assunto($q)[0] === '';
+  if ($vago) { $e['pergunta'] = ''; return $perg('pedido,pedido2', $com('me conta um pouquinho mais, por favor? Quero entender direitinho para te ajudar.')); }
+  if ($e['pergunta'] === '') {
+    if ($errado && $util) { if (!in_array('predio', $f, true)) return $perg('condominio,predio', $com('desculpa, não encontrei esse condomínio. Pode me escrever o nome completo dele, por favor?')); }
+    elseif ($parecidos) return $perg('condominio', $com('temos ' . c_lista($parecidos) . '. Qual deles é o seu?'));
+    if (in_array('pedido2', $f, true)) return $sai('equipe', $com('vou chamar a nossa equipe para continuar com você por aqui.'));
+    $novo = $e['nome'] . $e['condominio'] . $e['unidade'] !== $sabia . $antes;
+    return $perg(in_array('pedido', $f, true) && !$novo ? 'pedido,pedido2' : 'pedido', !$novo ? (in_array('pedido', $f, true) ? $com('fica à vontade para me contar o que você precisa.') : ($e['nome'] !== '' ? 'Oi, ' . $pn() . '! Como posso te ajudar?' : $ola))
+      : ($sabia . $antes === '' && !$c && $e['unidade'] === '' ? 'Oi, ' . $pn() . ', é um prazer falar com você! Como posso te ajudar?' : ($e['nome'] !== '' ? 'Obrigado, ' . $pn() . '!' : 'Obrigado!') . ' E como posso te ajudar?')); }
+  // 3. com o pedido na mão, reage a ele uma vez e pergunta só o que falta, um passo de cada vez
+  $reage = $util && !$errado && $e['pergunta'] === $q ? (c_assunto($q)[0] ?: c_varia($q, ['Entendi, vamos ver isso juntos.', 'Entendi, pode deixar.', 'Obrigado por me contar.'])) : '';
+  $junta = fn(string $t) => $reage !== '' ? $reage . ' ' . $mai($t) : c_varia($msg, ['Obrigado', 'Perfeito', 'Anotado']) . ($oi !== '' ? ', ' . $pn() : '') . '! ' . $mai($t);
+  if (!$c && in_array('condominio', $f, true) && preg_match('/\b(nao (sei|lembro|tenho certeza)|esqueci)\b/', w_norm($msg))) return $sai('equipe', $com('sem problema! A nossa equipe localiza o condomínio para você e já vai com o seu pedido anotado.'));
+  if (!$c && !in_array('predio', $f, true)) {
+    if ($parecidos && count($parecidos) <= 4) return $perg('condominio,predio', $com('temos ' . c_lista($parecidos) . '. Qual deles é o seu?'));
+    if ($p || $errado || in_array('condominio', $f, true) && $e['nome'] . $e['unidade'] === $sabia) return $perg('condominio,predio', $com('desculpa, não encontrei esse condomínio. Pode me escrever o nome completo dele, por favor?'));
+    if ($e['vezes'] < 6) return $perg('condominio', $junta(c_varia($msg, ['me diz, por favor, qual é o seu condomínio?', 'em qual condomínio você mora?']))); }
+  $fu = $e['unidade'] === '' && !in_array('unidade', $f, true); $fn = $e['nome'] === '' && !in_array('nome', $f, true);
+  // perguntou as duas coisas e veio só uma: pede a outra uma vez
+  if (!array_diff(['unidade', 'nome'], $f) && !in_array('resto', $f, true) && ($e['unidade'] === '') !== ($e['nome'] === '')) { $f[] = 'resto'; $fu = $e['unidade'] === ''; $fn = !$fu; }
+  if ($c && ($fu || $fn) && $e['vezes'] < 6) return $perg(implode(',', array_keys(array_filter(['unidade' => $fu, 'nome' => $fn]))), $junta($fu && $fn ? 'me diz, por favor, o seu nome e o número do apartamento?' : ($fu ? 'e o número do seu apartamento?' : 'e qual é o seu nome?')));
+  // 4. responde, ou passa para a equipe dizendo o que anotou
+  if (!$c) return $sai('equipe', $com('não encontrei o seu condomínio por aqui, mas não se preocupe: já anotei o seu pedido e a nossa equipe vai te ajudar.'));
   $a = w_responder($c, $e['pergunta'], $pn()); $r = $a['resposta'];
-  if ($a['fonte'] !== '') $r = ($e['nome'] !== '' ? $pn() . ', consultei' : 'Consultei') . ' aqui para você (' . $a['fonte'] . "):\n\n$r\n\nSe ficou alguma dúvida, é só me escrever.";
+  if ($a['fonte'] !== '') $r = $com(c_varia($msg, ['encontrei aqui', 'consultei para você', 'olha o que diz o documento'])) . ' (' . $a['fonte'] . "):\n\n$r\n\n" . c_varia($r, ['Ajudou? Se ficou dúvida, é só escrever.', 'Se quiser saber mais alguma coisa, é só me escrever.', 'Ficou alguma dúvida? Estou por aqui.']);
+  elseif ($a['situacao'] === 'equipe' && str_ends_with(mb_strtolower($r), 'vou verificar isso com a nossa equipe, que continua com você por aqui.')) { [, $dica] = c_assunto($e['pergunta']);
+    $r = ($reage !== '' && c_assunto($q)[0] !== '' ? $reage . ' Já' : $com('já')) . ' anotei o seu pedido (' . $c['nome'] . ($e['unidade'] !== '' ? ', ' . (ctype_digit($e['unidade'][0]) ? 'apartamento ' : '') . $e['unidade'] : '') . ') e vou passar para a nossa equipe.' . ($dica !== '' ? " $dica" : ''); }
   return $sai($a['situacao'], $r, $a['fonte']);
 }
 /* chave que liga o BotConversa ao painel: só a Administração geral vê, para colar no bloco Integração */
@@ -134,6 +183,6 @@ function f_whatsapp_chave(): string {
 function f_atendimento_conversa(object $a): array {
   $s = is_object($a->p_estado ?? null) ? $a->p_estado : (object)[]; $e = [];
   foreach (['nome' => 80, 'condominio' => 160, 'unidade' => 80, 'pergunta' => 2000] as $k => $n) $e[$k] = limpo(tx($s, $k), $n);
-  $e['falta'] = array_values(array_intersect(['nome', 'condominio', 'unidade', 'predio', 'pedido'], is_array($s->falta ?? null) ? $s->falta : [])); $e['vezes'] = max(0, min(9, (int)($s->vezes ?? 0)));
+  $e['falta'] = array_values(array_intersect(['nome', 'condominio', 'unidade', 'predio', 'pedido', 'pedido2', 'resto'], is_array($s->falta ?? null) ? $s->falta : [])); $e['vezes'] = max(0, min(9, (int)($s->vezes ?? 0)));
   return c_conversa($e, limpo(tx($a, 'p_mensagem'), 2000));
 }

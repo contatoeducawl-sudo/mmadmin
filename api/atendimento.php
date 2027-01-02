@@ -91,8 +91,7 @@ function w_quer_gente(string $q): bool { return (bool)preg_match('/ (robo|bot|co
 /* a mesma resposta para o site e para o WhatsApp: emergência, pessoa irritada, documentos do prédio, regra geral, resposta pronta, equipe */
 function w_responder(?array $c, string $q, string $nome): array {
   $eq = fn(string $r) => ['situacao' => 'equipe', 'resposta' => $r, 'fonte' => ''];
-  if (preg_match('/ (incendio|fogo|fumaca|gas|socorro|desabamento|desmaiou|infarto)( |$)|pres[oa] no elevador/', ' ' . w_norm($q)))
-    return $eq('Se houver risco para alguém, ligue agora para os Bombeiros (193) ou para o SAMU (192) e avise a portaria. Já estou passando a sua mensagem para a nossa equipe.');
+  if ($u = c_urgente($q)) return $eq($u . ' Já estou passando a sua mensagem para a nossa equipe.');   // lista em conversa.php
   $oi = $nome !== '' ? "$nome, " : '';
   if (w_irritado($q)) return $eq(($nome !== '' ? "$nome, entendo" : 'Entendo') . ' a sua insatisfação e sinto muito pelo transtorno. Vou passar a conversa agora para a nossa equipe cuidar disso com você.');
   if (w_quer_gente($q)) return $eq(($oi !== '' ? $oi . 'vou' : 'Vou') . ' chamar alguém da nossa equipe para continuar com você por aqui.');

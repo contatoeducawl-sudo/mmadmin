@@ -1060,7 +1060,7 @@ function newOS(o){if(window.__db&&window.__db.publico()){const tmp={n:"",r:respD
 /* ---------- CHAT ---------- */
 let C=null;
 const BASE_GERAL=[
-{t:"Regra geral: Código Civil e normas técnicas",x:`Taxa em atraso: se a convenção não definir outro valor, a multa é de até 2% e os juros são de 1% ao mês (Código Civil, art. 1.336, parágrafo 1º).
+{t:"Regra geral: Código Civil e normas técnicas",x:`Taxa em atraso: a multa é de até 2% e os juros são os que a convenção define; se ela não definir, vale a taxa legal do Código Civil (arts. 1.336, parágrafo 1º, e 406).
 Fachada: o morador não pode mudar a forma nem a cor da fachada, das partes e esquadrias externas (Código Civil, art. 1.336, inciso III).
 Sossego: o morador deve usar a unidade sem prejudicar o sossego, a saúde e a segurança dos vizinhos (Código Civil, art. 1.336, inciso IV). Reclamações de barulho vão para o síndico, que pode notificar e aplicar multa conforme o regulamento.
 Multas por descumprimento: a multa por descumprir a convenção pode chegar a 5 vezes a taxa mensal; para o morador com comportamento antissocial reiterado, até 10 vezes (Código Civil, arts. 1.336, parágrafo 2º, e 1.337).
@@ -1080,7 +1080,7 @@ function conv(){return st.convs.find(c=>c.id===C.id)}
 function startChat(){
   C={id:"c"+Date.now()+Math.random().toString(36).slice(2,8),step:"nome",erros:0};
   st.convs.unshift({id:C.id,nome:"",cond:"",un:"",st:"IA",msgs:[]});save();
-  if(window.__conversa){C.step="conversa";bot("Oi! Aqui é a Equipe MM. Me conta numa mensagem só, do seu jeito: seu nome, o condomínio, o apartamento e o que você precisa.");return}
+  if(window.__conversa){C.step="conversa";bot("Oi! Que bom falar com você. Aqui é a Equipe MM. Me conta, como posso te ajudar?");return}
   bot("Oi! Aqui é o atendimento da "+st.nome+". Para começar, qual é o seu nome?");
 }
 /* conversa livre: quem lê a mensagem é o servidor, o mesmo motor do WhatsApp */
@@ -1089,8 +1089,8 @@ async function conversa(text){
   C.typing=true;renderLog();const r=await window.__conversa(c.est||{},text);if(C!==c)return;C.typing=false;
   if(!r){bot("Não consegui responder agora. Tente de novo em instantes ou chame a equipe no WhatsApp: (11) 94551-4931.");return}
   c.est=r.estado;cv.nome=r.estado.nome;cv.cond=r.estado.condominio;cv.un=r.estado.unidade;cv.res=r.situacao==="respondido"||cv.res;
-  const eq=r.situacao==="equipe";bot(eq?r.resposta.replace(/,? (que continua com você( por aqui)?|para continuar com você por aqui)/,""):r.resposta);if(!eq){save();return}
-  cv.st="Equipe";cv.setor=r.setor;const os=newOS({t:`${(r.pedido||text).slice(0,160)} (${[cv.nome,cv.un].filter(Boolean).join(", ")||"sem identificação"})`,s:r.setor,c:cv.cond,o:"Site"});
+  const eq=r.situacao==="equipe";bot(eq?r.resposta.replace(/ Escreve aqui (.+?), por favor\./," Manda $1 junto na mensagem do WhatsApp.").replace(/,? (que continua com você( por aqui)?|para continuar com você por aqui)/,""):r.resposta);if(!eq){save();return}
+  cv.st="Equipe";cv.setor=r.setor;const os=newOS({t:`${(r.pedido||text).slice(0,160)} (${[cv.nome,cv.un].filter(Boolean).join(", ")||"sem identificação"})`,s:r.setor,c:cv.cond,o:"Site",...(r.urgente?{pr:"Urgente"}:{})});
   const quem=[cv.nome&&"sou "+cv.nome,cv.cond&&"do "+cv.cond,cv.un&&"apartamento "+cv.un].filter(Boolean).join(", ");
   const fim=()=>{cv.os=os.n;save();bot((os.n?`O número do seu atendimento é ${os.n}. `:"")+"Para a resposta chegar até você, toque abaixo e continue com a equipe no WhatsApp. A sua mensagem já vai escrita.",{zap:`Olá${quem?", "+quem:""}. ${r.pedido||text}${os.n?` (atendimento ${os.n})`:""}`})};if(os.p)os.p.then(fim,fim);else fim();
 }
@@ -1685,7 +1685,7 @@ async function enviarPublico(){
 let timer_pend=false;window.__dbsave=()=>{saveSeq++;clearTimeout(timer);timer_pend=true;timer=setTimeout(async()=>{timer_pend=false;if(eu){enviando=true;try{await enviar()}finally{enviando=false}}else enviarPublico()},700)};
 /* a resposta vem do servidor: o mesmo motor que atende o WhatsApp */
 window.__conversa=async(e,q)=>{try{const r=await sb.rpc("atendimento_conversa",{p_estado:e,p_mensagem:q});return r.error?null:r.data}catch(x){return null}};
-db.osPublica=async o=>{const r=await sb.rpc("atendimento_os",{p:{t:o.t,s:o.s,c:o.c||"",un:o.un||"",o:o.o||"Site",r:S.respDe(o.s)}});if(r.error){console.warn("[banco] os",r.error);return""}return r.data};
+db.osPublica=async o=>{const r=await sb.rpc("atendimento_os",{p:{t:o.t,s:o.s,c:o.c||"",un:o.un||"",o:o.o||"Site",pr:o.pr||"",r:S.respDe(o.s)}});if(r.error){console.warn("[banco] os",r.error);return""}return r.data};
 /* entrar e sair */
 /* verificação em duas etapas (código do aplicativo) */
 let mfaRes=null;

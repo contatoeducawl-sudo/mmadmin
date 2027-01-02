@@ -7,7 +7,7 @@ require __DIR__ . '/nucleo.php'; require __DIR__ . '/tabelas.php'; require __DIR
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
 
 /* depois desta mensagem o automático para: a pessoa precisa saber que agora é só esperar */
-const W_ESPERA = "\n\nA partir daqui, quem responde é uma pessoa da nossa equipe. Se for fora do horário de atendimento, a resposta chega assim que a equipe voltar.";
+const W_ESPERA = "\n\nAgora uma pessoa da nossa equipe continua com você por aqui. Se for fora do horário de atendimento, ela te responde assim que voltar. Obrigado pela paciência!";
 function w_sai(array $d, int $http = 200): never { http_response_code($http); echo js($d); exit; }
 
 try {
@@ -29,7 +29,7 @@ try {
     $m = json_decode($v['mensagens'] ?? '[]', true) ?: []; $u = end($m);
     if ($q !== '' && is_array($u['estado'] ?? null) && strtotime($v['atualizado_em'] . ' UTC') > time() - 43200) $e = $u['estado'];   // continua de onde parou, se foi há menos de 12 horas
   }
-  $a = c_conversa($e, $q); $n = $a['estado']; if ($a['situacao'] === 'equipe') $a['resposta'] .= W_ESPERA;
+  $a = c_conversa($e, $q); $n = $a['estado']; if ($a['situacao'] === 'equipe') $a['resposta'] .= $a['urgente'] ? "\n\nSe houver perigo, não espere a nossa resposta: ligue para a emergência." : W_ESPERA;
   if ($q !== '') {
     $h = (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('d/m, H:i');
     w_guardar($fone, $n['nome'], $n['condominio'], $n['unidade'], $a['situacao'], [['f' => 'me', 'x' => $q, 't' => $h, 'canal' => 'WhatsApp'], ['f' => 'bot', 'x' => $a['resposta'], 't' => $h, 'canal' => 'WhatsApp', 'estado' => $n]], $a['setor']);
