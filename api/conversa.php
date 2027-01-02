@@ -95,10 +95,10 @@ function c_conversa(array $e, string $msg): array {
   [$un, $uso] = c_unidade($resto, in_array('unidade', $f, true)); if ($un !== '') { $e['unidade'] = $un; foreach ($uso as $u) $resto = preg_replace('/' . preg_quote($u, '/') . '/u', '§', $resto, 1); }
   if ($e['nome'] === '' || preg_match('/meu nome|me chamo/iu', $msg)) { [$n, $u] = c_nome($resto, in_array('nome', $f, true), $resto); if ($n !== '') { $e['nome'] = $n; $resto = preg_replace('/' . preg_quote($u, '/') . '/u', '§', $resto, 1); } }
   // sobrou pedido? senão vale o que já tinha sido guardado
-  $q = trim((string)preg_replace(['/\s*§[\s,;.§]*/u', '/^[\s,;.!-]+/u'], [' ', ''], $resto)); $extra = ['moro','morador','moradora','nome','chamo','falando','tudo','torre','bloco','ajuda','ajudar','pergunta','duvidas','informacoes','numero','obrigado'];
+  $q = trim((string)preg_replace(['/\s*§[\s,;.§]*/u', '/^[\s,;.!-]+/u'], [' ', ''], $resto)); $extra = ['sou','moro','morador','moradora','nome','chamo','falando','tudo','torre','bloco','ajuda','ajudar','pergunta','duvidas','informacoes','numero','obrigado'];
   $util = array_filter(c_palavras($q), fn($w) => strlen($w) > 2 && !in_array($w, W_VAZIAS, true) && !in_array($w, C_RUIDO, true) && !in_array($w, $extra, true));
   $gente = w_irritado($msg) || w_quer_gente($msg); $tchau = (bool)preg_match('/\b(obrigad[oa]|valeu|agradeço)\b/iu', $msg) && !$util;
-  $errado = !$gente && !$tchau && $e['condominio'] === '' && ($p || in_array('condominio', $f, true)) && count($util) <= 4 && !c_tem_pedido($q);
+  $errado = !$gente && !$tchau && $e['condominio'] === '' && ($p || in_array('condominio', $f, true) || preg_match('/\b(condominio|edificio|predio|residencial|moro (no|na|em)|sou (do|da))\b/', w_norm($msg))) && count($util) <= 4 && !c_tem_pedido($q);
   if (($util && !$errado) || $gente || $tchau) $e['pergunta'] = trim($e['pergunta'] . ($e['pergunta'] !== '' ? "\n" : '') . ($q !== '' ? $q : $msg));
   $c = null; foreach (w_condominios() as $x) if ($x['nome'] === $e['condominio']) $c = $x;
   if ($gente || preg_match('/ (incendio|fogo|fumaca|cheiro de gas|vazamento de gas|socorro|desabamento|desmaiou|infarto)( |$)|pres[oa] no elevador/', ' ' . w_norm($msg))) { $a = w_responder($c, $msg, $pn()); return $sai('equipe', $a['resposta']); }
@@ -110,9 +110,9 @@ function c_conversa(array $e, string $msg): array {
   $nada = $e['nome'] . $e['condominio'] . $e['unidade'] . $e['pergunta'] === ''; $sem = $e['condominio'] === '';
   $falta = array_keys(array_filter(['nome' => $e['nome'] === '' && ($sem || !in_array('nome', $f, true)), 'condominio' => $sem, 'unidade' => $e['unidade'] === '' && ($sem || !in_array('unidade', $f, true))]));
   if ($falta && $e['vezes'] < 3 && !($sem && in_array('predio', $f, true))) { $e['vezes']++; $e['falta'] = array_values(array_unique([...$f, ...$falta]));
-    if ($nada) return $sai('perguntar', C_ABERTURA);
+    if ($nada && !($errado && $util)) return $sai('perguntar', C_ABERTURA);
     $oi = $e['nome'] !== '' ? $pn() . ', ' : ''; $rot = fn($l) => c_lista(array_map(fn($x) => ['nome' => 'o seu nome', 'condominio' => 'o condomínio', 'unidade' => 'o número do apartamento', 'pedido' => 'o que você precisa'][$x], array_values($l)));
-    if ($sem && ($p || in_array('condominio', $f, true) && $e['nome'] . $e['unidade'] === $sabia && count(c_palavras($q)) <= 4)) { $e['falta'][] = 'predio'; $outros = [...array_diff($falta, ['condominio']), ...($e['pergunta'] === '' ? ['pedido'] : [])];
+    if ($sem && ($p || $errado && $util || in_array('condominio', $f, true) && $e['nome'] . $e['unidade'] === $sabia && count(c_palavras($q)) <= 4)) { $e['falta'][] = 'predio'; $outros = [...array_diff($falta, ['condominio']), ...($e['pergunta'] === '' ? ['pedido'] : [])];
       return $sai('perguntar', ($parecidos && count($parecidos) <= 4 ? ($oi !== '' ? $oi . 'temos ' : 'Temos ') . c_lista($parecidos) . '. Qual deles é o seu?' : ($oi !== '' ? $oi . 'não' : 'Não') . ' consegui localizar o condomínio. Pode me escrever o nome completo dele?') . ($outros ? ' E me diz também ' . $rot($outros) . ', por favor.' : '')); }
     return $sai('perguntar', $e['pergunta'] !== '' ? ($oi !== '' ? $oi . 'já' : 'Certo! Já') . ' vejo isso para você. Só me diz ' . $rot($falta) . ', por favor.' : ($oi !== '' ? $oi . 'me' : 'Me') . ' diz ' . $rot([...$falta, 'pedido']) . ', por favor.');
   }
