@@ -676,6 +676,7 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
 </style>
 <link rel="stylesheet" href="financeiro/fin.css">
 <link rel="stylesheet" href="animacoes/animacoes.css?v=2">
+<link rel="stylesheet" href="animacoes/interativo.css?v=1">
 </head>
 <body>
 
@@ -744,7 +745,13 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
     </div>
   </section>
 
-  <section class="s wrap" id="condominios" style="padding-top:0">
+  <div class="band" id="raiox"><div class="wrap">
+    <span class="eyebrow">Raio-X do condomínio</span>
+    <h2>Toque no prédio e veja o que acompanhamos</h2>
+    <div class="rx" id="rx"></div>
+  </div></div>
+
+  <section class="s wrap" id="condominios">
     <h2>Alguns condomínios atendidos</h2>
     <div class="grid" id="cl" style="margin-top:20px"></div>
   </section>
@@ -807,6 +814,23 @@ window.addEventListener("load",function(){varre();setTimeout(varre,2500)})})();<
         <div class="faqempty" id="faqe" hidden><b>Nenhuma pergunta encontrada.</b><span>Pergunte para a Equipe MM, que responde por aqui.</span><button type="button" class="pri" id="faqask2">Perguntar agora</button></div>
         <button type="button" data-ask="" id="faqhid" hidden></button>
       </div>
+    </div>
+  </section>
+
+  <section class="s wrap" id="monte" style="padding-top:0">
+    <span class="eyebrow" style="color:var(--hotink)">Seu prédio</span>
+    <h2>Monte o seu condomínio</h2>
+    <p class="note" style="font-size:17px;max-width:760px;margin:8px 0 0">Ajuste os controles até ficar parecido com o seu prédio. Os dados vão prontos para o pedido de proposta.</p>
+    <div class="mc" id="mc">
+      <form aria-label="Monte o seu condomínio">
+        <fieldset aria-label="Tipo de condomínio"><label><input type="radio" name="tipo" value="Residencial" checked>Residencial</label><label><input type="radio" name="tipo" value="Comercial">Comercial</label><label><input type="radio" name="tipo" value="Misto">Misto</label></fieldset>
+        <div class="cx"><label for="mct">Torres</label><output for="mct">2</output><input type="range" id="mct" name="torres" min="1" max="6" value="2"></div>
+        <div class="cx"><label for="mca">Andares em cada torre</label><output for="mca">12</output><input type="range" id="mca" name="andares" min="1" max="30" value="12"></div>
+        <div class="cx"><label for="mcu">Unidades por andar</label><output for="mcu">4</output><input type="range" id="mcu" name="porandar" min="1" max="12" value="4"></div>
+        <button type="submit">Usar no pedido de proposta</button>
+        <span class="mcok so" role="status"></span>
+      </form>
+      <div class="cena"><div class="tot"><b>96</b><span>unidades</span></div></div>
     </div>
   </section>
 
@@ -1566,6 +1590,7 @@ $("pwf").onsubmit=e=>{e.preventDefault();const me=__pw.ME();if(!me)return;
  me.h=SHA(a);me.tr=false;__pw.save();$("pwbox").hidden=true;__pw.toast("Senha alterada");__pw.render()};
 }</script>
 <script src="animacoes/animacoes.js?v=2" defer></script>
+<script src="animacoes/interativo.js?v=1" defer></script>
 <script src="vendor/qrcode.min.js"></script>
 <script src="vendor/banco.js"></script>
 <script src="limpeza/painel.js?v=3"></script>
