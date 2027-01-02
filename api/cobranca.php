@@ -86,11 +86,13 @@ function cob_cond(string $id): array {
 }
 /* a rua sem o número, que vai em campo próprio: "Rua X, 88, Centro" com número 88 vira "Rua X" */
 function cob_rua(array $c): string { $r = trim((string)$c['endereco']); return $c['numero'] === '' ? $r : (trim((string)preg_replace('~(?:\s*,\s*(?:n\.?\s*[º°o]?\.?\s*)?|\s+n\.?\s*[º°o]\.?\s*)' . preg_quote($c['numero'], '~') . '(?![\w]).*$~iu', '', $r), " ,") ?: $r); }
-/* quem recebe: todos os responsáveis do cadastro; sem eles, os e-mails já conhecidos do condomínio */
+/* quem recebe. Cobrança e nota: só os responsáveis cadastrados para isso; sem ninguém, ficam seguradas (os outros e-mails do cadastro podem ser de gente de fora).
+   Reembolso: sem responsável, vale o e-mail já conhecido do condomínio */
 function cob_emails(string $cond, string $tipo): array {
   $d = cob_cond($cond)['d']; $l = is_array($d->receb ?? null) ? $d->receb : []; $le = fn(array $x) => emails_ok(array_map(fn($r) => tx($r, 'email') ?? '', $x)); $resp = $le($l); $fin = $le(array_filter($l, fn($r) => !empty($r->fin)));   // fin: responsável financeiro
   $f = uma('SELECT emails_reembolso, emails_cobranca FROM fin_condominios WHERE condominio_id = ?', [$cond]); $de = fn(string $c) => $f ? emails_ok(json_decode($f[$c])) : [];
-  return ($tipo === 'cobranca' ? ($resp ?: $de('emails_cobranca') ?: $de('emails_reembolso')) : ($fin ?: $de('emails_reembolso') ?: $resp)) ?: emails_ok(tx($d, 'emailc') ?? '') ?: emails_ok($d->emCond ?? []) ?: emails_ok($d->email ?? '');
+  if ($tipo === 'cobranca') return $resp ?: $de('emails_cobranca');
+  return $fin ?: $de('emails_reembolso') ?: $resp ?: emails_ok(tx($d, 'emailc') ?? '') ?: emails_ok($d->emCond ?? []) ?: emails_ok($d->email ?? '');
 }
 function cob_recebedor(object $c): array { return [['Chave Pix', tx($c, 'pix')], ['Favorecido', tx($c, 'favorecido') ?: tx($c, 'razao')], ['CNPJ', tx($c, 'cnpj')], ['Banco', tx($c, 'banco')]]; }
 
@@ -156,7 +158,9 @@ function cob_manda(int $id, bool $lembrete, bool $denovo = false): array {
   });
 }
 /* emite boleto/Pix, pede a nota e manda. Com a nota ligada, o e-mail espera a prefeitura liberar (ou $ja, sem esperar). */
+const COB_SEM_QUEM = 'Cobrança segurada: falta cadastrar quem recebe neste condomínio';
 function cob_despacha(array $b, bool $ja = false, bool $denovo = false): array {
+  if (!cob_emails($b['condominio_id'], 'cobranca')) { if ($b['email_erro'] !== COB_SEM_QUEM) cob_muda('cobrancas', (int)$b['id'], ['email_erro' => COB_SEM_QUEM]); return ['condominio' => cob_cond($b['condominio_id'])['nome'], 'erro' => COB_SEM_QUEM]; }
   $b = cob_emitir($b); $id = (int)$b['id']; $nota = !empty(cob_fin()->nf->ativa) && cob_chave() !== '';
   if ($nota && !$ja) { if ($b['nf_status'] !== 'emitida' && $b['nf_status'] !== 'agendada' && ($e = cob_pedir_nota($id))) return ['condominio' => cob_cond($b['condominio_id'])['nome'], 'erro' => "A nota fiscal não foi pedida: $e"]; $b = cob_linha($id); if ($b['nf_status'] !== 'emitida') return ['erro' => null, 'espera' => true]; }
   return cob_manda($id, false, $denovo);
@@ -197,7 +201,7 @@ function cob_previa_nota(array $b): array {
   $c = cob_cond($b['condominio_id']); $n = cob_fin()->nf ?? new stdClass; [$a, $m] = explode('-', $b['competencia']);
   $d = preg_replace('~\s+–\s+\d\d/\d{4}$~u', '', rtrim(trim((string)$b['descricao']), '. '));
   $mes = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][(int)$m - 1] . " de $a";
-  $falta = []; if (preg_replace('/[^0-9A-Za-z]/', '', (string)$c['cnpj']) === '') $falta[] = 'o CNPJ'; if (strlen($c['cep']) !== 8) $falta[] = 'o CEP'; if ($c['numero'] === '') $falta[] = 'o número do endereço';
+  $falta = []; if (preg_replace('/[^0-9A-Za-z]/', '', (string)$c['cnpj']) === '') $falta[] = 'o CNPJ'; if (strlen($c['cep']) !== 8) $falta[] = 'o CEP'; if ($c['numero'] === '') $falta[] = 'o número do endereço'; if (!cob_emails($b['condominio_id'], 'cobranca')) $falta[] = 'quem recebe a cobrança';
   return ['texto' => "$d, referente a $mes. Vencimento: " . br($b['vencimento']) . '.', 'mes' => "$m/$a", 'tomador' => $c['razao'], 'cnpj' => $c['cnpj'],
     'endereco' => implode(', ', array_filter([cob_rua($c), $c['numero'], (string)$c['bairro'], strlen($c['cep']) === 8 ? 'CEP ' . substr($c['cep'], 0, 5) . '-' . substr($c['cep'], 5) : ''])), 'valor' => (float)$b['valor'],
     'servico' => trim((tx($n, 'servico_codigo') ?? '') . ' ' . (tx($n, 'servico_nome') ?? '')), 'ligada' => !empty($n->ativa), 'falta' => $falta];
