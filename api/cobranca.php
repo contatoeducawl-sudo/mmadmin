@@ -324,10 +324,11 @@ function cob_ajustar(object $p): array {
   if ($t('email_chave') !== '') { if (!preg_match('/^[\x21-\x7e]{10,400}$/D', $t('email_chave'))) throw new Recusa('Confira a chave do serviço de e-mail.'); $m['email_chave'] = $t('email_chave'); }
   if (isset($p->modo)) { if (!in_array($t('modo'), ['desligado', 'teste', 'real'], true)) throw new Recusa('Pedido inválido.'); $m['modo'] = $t('modo'); }
   $n = array_merge($v, $m);
-  if ($n['modo'] !== 'desligado' && ($n['email_chave'] === '' || $n['remetente'] === '')) throw new Recusa('Para ligar, falta a chave do serviço de e-mail e o e-mail do remetente.');
+  if (($n['modo'] === 'teste' || ($n['modo'] === 'real' && $n['auto'])) && ($n['email_chave'] === '' || $n['remetente'] === '')) throw new Recusa('Para ligar, falta a chave do serviço de e-mail e o e-mail do remetente.');
   if ($n['modo'] === 'teste' && $n['email_teste'] === '') throw new Recusa('Informe o e-mail que recebe os testes.');
   if ($n['auto'] && $n['modo'] !== 'desligado' && $n['asaas_' . ($n['modo'] === 'real' ? 'real' : 'teste')] === '') throw new Recusa('Para a cobrança automática, falta a chave do Asaas' . ($n['modo'] === 'teste' ? ' de testes.' : '.'));
   $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? '')); if (preg_match('/^((www\.)?mmadministracao\.com\.br|[a-z0-9-]+\.hostingersite\.com)$/D', $host)) $m['site'] = 'https://' . ($host === 'mmadministracao.com.br' ? 'www.' . $host : $host);
+  if (isset($m['site']) && $m['site'] !== $v['site']) $m['aviso_teste'] = $m['aviso_real'] = false;      // o portal mudou de endereço: o Asaas precisa avisar no novo
   cob_grava($m); $mudou = []; foreach ($m as $k => $x) if ($x !== $v[$k]) $mudou[$k] = preg_match('/^(email_chave|asaas_|webhook_)/', $k) ? '(chave trocada)' : $v[$k];
   if ($mudou) q("INSERT INTO historico (tabela, operacao, antes, quem, quem_email) VALUES ('cobranca', 'UPDATE', ?, ?, ?)", [js($mudou), Eu::id(), Eu::equipe()['email']]);
   if ($v['modo'] === 'teste') q("UPDATE compras SET email_em = NULL, email_para = NULL, email_erro = ? WHERE status = 'solicitado' AND email_para LIKE '[teste]%' AND ? <> 'teste'", [COB_ERA_TESTE, $n['modo']]);
@@ -339,7 +340,7 @@ function cob_ajustar(object $p): array {
 /* cadastra no Asaas o endereço que recebe o aviso de pagamento */
 function cob_ligar_aviso(): void {
   $a = cob_amb(); $c = cob_cfg(); $url = $c['site'] . '/api/asaas.php'; $tk = bin2hex(random_bytes(32)); $id = null;
-  foreach (asaas('GET', '/webhooks')->data ?? [] as $w) if (($w->url ?? '') === $url) $id = $w->id;
+  foreach (asaas('GET', '/webhooks')->data ?? [] as $w) if (($w->url ?? '') === $url || ($w->name ?? '') === 'Portal MM') $id = $w->id;
   $corpo = ['name' => 'Portal MM', 'url' => $url, 'email' => emails_ok(cob_fin()->email_avisos ?? [])[0] ?? $c['remetente'], 'enabled' => true, 'interrupted' => false, 'apiVersion' => 3, 'authToken' => $tk, 'sendType' => 'SEQUENTIALLY',
     'events' => ['PAYMENT_CONFIRMED', 'PAYMENT_RECEIVED', 'PAYMENT_REFUNDED', 'PAYMENT_DELETED', 'INVOICE_AUTHORIZED', 'INVOICE_ERROR', 'INVOICE_CANCELED']];
   cob_grava(["webhook_$a" => $tk]); asaas($id ? 'PUT' : 'POST', '/webhooks' . ($id ? '/' . rawurlencode($id) : ''), $corpo); cob_grava(["aviso_$a" => true]);
