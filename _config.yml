@@ -5,6 +5,7 @@ exclude:
   - api
   - android
   - README.md
+  - CLAUDE.md
   - .github
 include:
   - robots.txt
