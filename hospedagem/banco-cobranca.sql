@@ -39,3 +39,12 @@ CREATE TABLE IF NOT EXISTS asaas_avisos (
   quando DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   KEY asaas_av_quando (quando)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- condomínio com mais de uma cobrança (e nota) por mês, como o que tem subcondomínios: [{"texto": "...", "valor": 0}]
+ALTER TABLE fin_condominios ADD COLUMN IF NOT EXISTS divisao TEXT NOT NULL DEFAULT '[]' CHECK (JSON_VALID(divisao));
+ALTER TABLE cobrancas ADD COLUMN IF NOT EXISTS parte INT NOT NULL DEFAULT 0;
+-- a trava de uma cobrança por mês passa a valer para cada parte
+ALTER TABLE cobrancas ADD COLUMN IF NOT EXISTS mes_parte VARCHAR(110) AS (IF(mensal = 1 AND status <> 'cancelada', CONCAT(condominio_id,'|',competencia,'|',parte), NULL)) PERSISTENT;
+ALTER TABLE cobrancas ADD UNIQUE INDEX IF NOT EXISTS cobrancas_parte (mes_parte);
+ALTER TABLE cobrancas DROP INDEX IF EXISTS cobrancas_mes;
+ALTER TABLE cobrancas DROP COLUMN IF EXISTS mes_un;

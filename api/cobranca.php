@@ -202,7 +202,7 @@ function cob_previa_nota(array $b): array {
   $d = preg_replace('~\s+–\s+\d\d/\d{4}$~u', '', rtrim(trim((string)$b['descricao']), '. '));
   $mes = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][(int)$m - 1] . " de $a";
   $falta = []; if (preg_replace('/[^0-9A-Za-z]/', '', (string)$c['cnpj']) === '') $falta[] = 'o CNPJ'; if (strlen($c['cep']) !== 8) $falta[] = 'o CEP'; if ($c['numero'] === '') $falta[] = 'o número do endereço'; if (!cob_emails($b['condominio_id'], 'cobranca')) $falta[] = 'quem recebe a cobrança';
-  return ['texto' => "$d, referente a $mes. Vencimento: " . br($b['vencimento']) . '.', 'mes' => "$m/$a", 'tomador' => $c['razao'], 'cnpj' => $c['cnpj'],
+  return ['texto' => $d . (preg_match('/\breferente\b/iu', $d) ? ', mês de ' : ', referente a ') . "$mes. Vencimento: " . br($b['vencimento']) . '.', 'mes' => "$m/$a", 'tomador' => $c['razao'], 'cnpj' => $c['cnpj'],
     'endereco' => implode(', ', array_filter([cob_rua($c), $c['numero'], (string)$c['bairro'], strlen($c['cep']) === 8 ? 'CEP ' . substr($c['cep'], 0, 5) . '-' . substr($c['cep'], 5) : ''])), 'valor' => (float)$b['valor'],
     'servico' => trim((tx($n, 'servico_codigo') ?? '') . ' ' . (tx($n, 'servico_nome') ?? '')), 'ligada' => !empty($n->ativa), 'falta' => $falta];
 }
@@ -251,14 +251,18 @@ function cob_pdf_nota(array $b): array {
 }
 
 /* ---- valor mensal e reajuste anual (só Administração geral) ---- */
-function f_fin_indice(object $a): array {       // acumulado dos últimos 12 meses publicados
+function f_fin_indice(object $a): array {       // acumulado em 12 meses até o mês do aniversário (p_mes, aaaamm); se ele ainda não saiu, até o último publicado
+  $q = preg_match('/^\d{6}$/D', (string)($a->p_mes ?? '')) ? (string)$a->p_mes : '';
   if (!Eu::admin()) negar(); $i = (string)($a->p_indice ?? ''); $mes = fn(string $m) => substr($m, 4, 2) . '/' . substr($m, 0, 4); $nao = fn() => throw new Recusa('Não consegui consultar o índice agora. Digite a porcentagem.');
   if ($i === 'IPCA' || $i === 'INPC') {
-    [$s, $r] = cob_http('GET', 'https://servicodados.ibge.gov.br/api/v3/agregados/' . ($i === 'IPCA' ? '1737/periodos/-1/variaveis/2265' : '1736/periodos/-1/variaveis/2292') . '?localidades=N1[all]', []);
-    $l = (array)(json_decode($r)[0]->resultados[0]->series[0]->serie ?? []); $m = (string)array_key_first($l); if ($s !== 200 || !preg_match('/^\d{6}$/D', $m) || !is_numeric($l[$m])) $nao(); return ['pct' => round((float)$l[$m], 2), 'ate' => $mes($m), 'fonte' => 'IBGE'];
+    $le = function (string $per) use ($i): array { [$s, $r] = cob_http('GET', 'https://servicodados.ibge.gov.br/api/v3/agregados/' . ($i === 'IPCA' ? "1737/periodos/$per/variaveis/2265" : "1736/periodos/$per/variaveis/2292") . '?localidades=N1[all]', []); return $s === 200 ? (array)(json_decode($r)[0]->resultados[0]->series[0]->serie ?? []) : []; };
+    $l = $le('-1'); $m = (string)array_key_first($l); if ($q !== '' && $q < $m) { $l = $le($q); $m = $q; }
+    if (!preg_match('/^\d{6}$/D', $m) || !is_numeric($l[$m] ?? null)) $nao(); return ['pct' => round((float)$l[$m], 2), 'ate' => $mes($m), 'fonte' => 'IBGE'];
   }
   if ($i === 'IGPM') {
-    [$s, $r] = cob_http('GET', 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados/ultimos/12?formato=json', []); $l = json_decode($r); if ($s !== 200 || !is_array($l) || count($l) !== 12) $nao();
+    $le = function (string $x): array { [$s, $r] = cob_http('GET', "https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados$x", []); $l = json_decode($r); return $s === 200 && is_array($l) && count($l) === 12 ? $l : []; };
+    $l = $le('/ultimos/12?formato=json'); if (!$l) $nao(); $u = explode('/', (string)$l[11]->data);
+    if ($q !== '' && $q < $u[2] . $u[1]) { $f1 = new DateTime(substr($q, 0, 4) . '-' . substr($q, 4) . '-01'); $l = $le('?formato=json&dataInicial=' . (clone $f1)->modify('-11 months')->format('d/m/Y') . '&dataFinal=' . $f1->format('d/m/Y')); if (!$l) $nao(); }
     $f = 1.0; foreach ($l as $x) { if (!is_numeric($x->valor ?? null)) $nao(); $f *= 1 + (float)$x->valor / 100; } return ['pct' => round(($f - 1) * 100, 2), 'ate' => substr((string)$l[11]->data, 3), 'fonte' => 'Banco Central'];
   }
   throw new Recusa('Escolha o índice.');
@@ -268,11 +272,12 @@ function f_fin_reajustar(object $a): array {
   return junto(function () use ($a, $pct) {
     $f = uma('SELECT * FROM fin_condominios WHERE condominio_id = ? FOR UPDATE', [(string)($a->p_cond ?? '')]); if (!$f || (float)$f['valor_mensal'] <= 0) throw new Recusa('Cadastre o valor mensal primeiro.');
     if (number_format((float)($a->p_de ?? 0), 2, '.', '') !== $f['valor_mensal']) throw new Recusa('O valor mudou enquanto a tela estava aberta. Atualize a página.');
-    $para = number_format(round((float)$f['valor_mensal'] * (1 + $pct / 100), 2), 2, '.', ''); $hoje = hojeSP();
+    $sobe = fn(float $v) => round($v * (1 + $pct / 100), 2); $div = []; foreach (cob_partes($f) as $n => [$t, $v]) if ($n) $div[] = ['texto' => $t, 'valor' => $sobe($v)];     // dividida: cada parte sobe, e o total é a soma
+    $para = number_format($div ? array_sum(array_column($div, 'valor')) : $sobe((float)$f['valor_mensal']), 2, '.', ''); $hoje = hojeSP();
     // guarda o aniversário do contrato, mesmo que o reajuste seja aplicado uns dias antes ou depois
     $quando = $hoje; if ($b = $f['reajuste_em'] ?? $f['entrada']) { $mais = fn(string $d) => (new DateTime($d))->modify('+1 year')->format('Y-m-d'); $p = $mais($b); while ($mais($p) <= $hoje) $p = $mais($p); if (cob_dias($hoje, $p) <= 45) $quando = $p; }
     nova('fin_reajustes', ['condominio_id' => $f['condominio_id'], 'de' => $f['valor_mensal'], 'para' => $para, 'pct' => number_format($pct, 2, '.', ''), 'indice' => $f['indice'], 'vale_de' => $quando, 'quem' => Eu::quem()]);
-    return paraTela('fin_condominios', altera('fin_condominios', $f, ['valor_mensal' => $para, 'reajuste_em' => $quando]));
+    return paraTela('fin_condominios', altera('fin_condominios', $f, ['valor_mensal' => $para, 'reajuste_em' => $quando] + ($div ? ['divisao' => json_encode($div, JSON_UNESCAPED_UNICODE)] : [])));
   });
 }
 
@@ -407,8 +412,8 @@ function cob_rotina(): string {
     foreach (linhas('SELECT * FROM fin_condominios WHERE ativo = 1 AND valor_mensal > 0') as $f) $vez(0, function () use ($f, $hoje, $amb, &$n) {
       $v = substr($hoje, 0, 8) . sprintf('%02d', $f['dia_vencimento']); if ($v < $hoje) $v = (new DateTime(substr($hoje, 0, 8) . '01'))->modify('+1 month')->format('Y-m-') . sprintf('%02d', $f['dia_vencimento']);
       // se alguém cancelou a fatura do mês, ela não volta sozinha (as de teste não contam)
-      if (cob_dias($hoje, $v) > $f['dias_envio'] || ($f['entrada'] && $v < $f['entrada']) || valor("SELECT 1 FROM cobrancas WHERE condominio_id = ? AND competencia = ? AND mensal = 1 AND NOT (status = 'cancelada' AND ambiente <=> 'teste' AND ? = 'real') LIMIT 1", [$f['condominio_id'], substr($v, 0, 7) . '-01', $amb])) return;
-      junto(fn() => nova('cobrancas', ['condominio_id' => $f['condominio_id'], 'competencia' => substr($v, 0, 7) . '-01', 'mensal' => 1, 'descricao' => $f['descricao'] . ' – ' . substr($v, 5, 2) . '/' . substr($v, 0, 4), 'valor' => $f['valor_mensal'], 'vencimento' => $v, 'forma' => $f['forma']])); $n['geradas']++;
+      if (cob_dias($hoje, $v) > $f['dias_envio'] || ($f['entrada'] && $v < $f['entrada'])) return;
+      $n['geradas'] += count(junto(fn() => cob_do_mes($f, substr($v, 0, 7), $v, "NOT (status = 'cancelada' AND ambiente <=> 'teste' AND ? = 'real')", [$amb])));
     });
     // notas pedidas: confere se saíram (o aviso do Asaas pode ter se perdido) e entrega
     foreach (linhas("SELECT * FROM cobrancas WHERE nf_id IS NOT NULL AND ambiente = ? AND status IN ('aberta','paga') AND (nf_status = 'agendada' OR (nf_status = 'emitida' AND nf_email_em IS NULL)) AND criado_em > UTC_TIMESTAMP(3) - INTERVAL 90 DAY", [$amb]) as $b) $vez((int)$b['id'], function () use ($b, &$n) { if (cob_nota($b)['nf_email_em']) $n['notas']++; });
